@@ -24,6 +24,7 @@ describe('the saved Settings choices', () => {
       savedStorage({
         dashboardWidgets: { nowPlaying: false, destination: true, driverHours: false, weather: false },
         albumArt: false,
+        drivingFocus: true,
       }),
     )
     const { useCabin } = await import('./store')
@@ -36,6 +37,7 @@ describe('the saved Settings choices', () => {
       weather: false,
     })
     expect(useCabin.getState().albumArt).toBe(false)
+    expect(useCabin.getState().drivingFocus).toBe(true)
   })
 
   it('keep the older Job card’s choice on the destination card it joined', async () => {
@@ -77,6 +79,28 @@ describe('the saved Settings choices', () => {
     // The sidebar's clock: the player's own time, unless they chose the game's.
     expect(useCabin.getState().clock).toBe('real')
     expect(useCabin.getState().uiSoundVolume).toBe(1)
+    expect(useCabin.getState().drivingFocus).toBe(false)
+  })
+
+  it('keeps driving focus in the per-profile snapshot', async () => {
+    vi.stubGlobal('localStorage', savedStorage({}))
+    const { applyProfileSnapshot, getProfileSnapshot, useCabin } = await import('./store')
+    useCabin.getState().setDrivingFocus(true)
+    expect(getProfileSnapshot(useCabin.getState()).drivingFocus).toBe(true)
+    expect(applyProfileSnapshot({ drivingFocus: false })).toEqual({
+      drivingFocus: false,
+      clusterTripMode: 'rotate',
+      clusterTripInterval: 4,
+      clusterShiftCoach: false,
+      clusterMovingFocus: false,
+    })
+    expect(applyProfileSnapshot({})).toEqual({
+      drivingFocus: false,
+      clusterTripMode: 'rotate',
+      clusterTripInterval: 4,
+      clusterShiftCoach: false,
+      clusterMovingFocus: false,
+    })
   })
 
   it('drop the two extra cards from a column left at the old default of everything on', async () => {
@@ -211,6 +235,49 @@ describe('the saved Settings choices', () => {
     })
   })
 
+  it('apply cluster presets to both card visibility and placement', async () => {
+    vi.stubGlobal('localStorage', savedStorage({}))
+    const { useCabin } = await import('./store')
+    useCabin.getState().applyClusterPreset('minimal')
+    expect(useCabin.getState().clusterCards).toEqual({
+      trip: false,
+      fuel: false,
+      engine: false,
+      hours: false,
+      warnings: true,
+    })
+    useCabin.getState().applyClusterPreset('touring')
+    expect(useCabin.getState().clusterCards).toEqual({
+      trip: true,
+      fuel: true,
+      engine: true,
+      hours: true,
+      warnings: true,
+    })
+    expect(useCabin.getState().clusterLayout.left).toEqual(['hours', 'trip', 'engine'])
+  })
+
+  it('save cluster controls per profile and give older profiles safe defaults', async () => {
+    vi.stubGlobal('localStorage', savedStorage({}))
+    const { applyProfileSnapshot, getProfileSnapshot, useCabin } = await import('./store')
+    useCabin.getState().setClusterTripMode('average')
+    useCabin.getState().setClusterTripInterval(6)
+    useCabin.getState().setClusterShiftCoach(true)
+    useCabin.getState().setClusterMovingFocus(true)
+    expect(getProfileSnapshot(useCabin.getState())).toMatchObject({
+      clusterTripMode: 'average',
+      clusterTripInterval: 6,
+      clusterShiftCoach: true,
+      clusterMovingFocus: true,
+    })
+    expect(applyProfileSnapshot({ clusterTripMode: 'invalid', clusterTripInterval: 9 })).toMatchObject({
+      clusterTripMode: 'rotate',
+      clusterTripInterval: 4,
+      clusterShiftCoach: false,
+      clusterMovingFocus: false,
+    })
+  })
+
   it('swap a reading already on the cluster’s engine card into the slot it is picked for', async () => {
     vi.stubGlobal('localStorage', savedStorage({}))
     const { useCabin } = await import('./store')
@@ -244,6 +311,10 @@ describe('the saved Settings choices', () => {
     useCabin.getState().resetCluster()
     expect(useCabin.getState()).toMatchObject({
       clusterShown: true,
+      clusterTripMode: 'rotate',
+      clusterTripInterval: 4,
+      clusterShiftCoach: false,
+      clusterMovingFocus: false,
       clusterAccent: 'route',
       clusterTacho: true,
       clusterBrand: true,
@@ -296,8 +367,8 @@ describe('the saved Settings choices', () => {
   it('apply a ready-made cluster layout', async () => {
     vi.stubGlobal('localStorage', savedStorage({}))
     const { CLUSTER_LAYOUTS, useCabin } = await import('./store')
-    useCabin.getState().applyClusterLayout(CLUSTER_LAYOUTS.tank)
-    expect(useCabin.getState().clusterLayout).toEqual({ left: ['fuel', 'trip', 'engine'], right: ['hours'] })
+    useCabin.getState().applyClusterLayout(CLUSTER_LAYOUTS.touring)
+    expect(useCabin.getState().clusterLayout).toEqual({ left: ['hours', 'trip', 'engine'], right: ['fuel'] })
   })
 
   it('keep a saved cluster layout whole: one of each card, and a missing one back in its column', async () => {

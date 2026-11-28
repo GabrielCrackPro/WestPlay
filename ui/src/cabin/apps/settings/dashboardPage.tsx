@@ -33,6 +33,8 @@ export function DashboardPage() {
   const setSize = useCabin((state) => state.setDashboardWidgetSize)
   const autoOrder = useCabin((state) => state.autoOrder)
   const setAutoOrder = useCabin((state) => state.setAutoOrder)
+  const drivingFocus = useCabin((state) => state.drivingFocus)
+  const setDrivingFocus = useCabin((state) => state.setDrivingFocus)
   const order = useCabin((state) => state.dashboardOrder)
   const moveWidget = useCabin((state) => state.moveWidget)
   const moveWidgetTo = useCabin((state) => state.moveWidgetTo)
@@ -373,6 +375,9 @@ export function DashboardPage() {
       </Group>
       <Group footer={text.settings.autoOrderFooter}>
         <SwitchRow label={text.settings.autoOrder} on={autoOrder} onToggle={setAutoOrder} />
+      </Group>
+      <Group footer={text.settings.drivingFocusFooter}>
+        <SwitchRow label={text.settings.drivingFocus} on={drivingFocus} onToggle={setDrivingFocus} />
       </Group>
       {/* The Dashboard's second screen: offered or not, and which cards it keeps — a page of its own, so this one
           stays about the widgets beside the map. */}

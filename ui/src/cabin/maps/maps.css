@@ -908,6 +908,18 @@
   flex-direction: column;
 }
 
+.stop-suggestion + .stop-suggestion {
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.stop-suggestion-label {
+  display: block;
+  padding: 8px 4px 0;
+  color: var(--system-blue);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 650;
+}
+
 .map-tile .destination-row {
   display: flex;
   align-items: center;

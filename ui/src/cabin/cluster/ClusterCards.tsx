@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useText } from '../state/text'
 import { ClockIcon, DropIcon, FuelIcon, GaugeIcon, OdometerIcon, RangeIcon, RestIcon, TripIcon } from './ClusterIcons'
 import { type ClusterCardViews, meterZone } from './clusterCardViews'
+import { tripRotationMilliseconds, tripViewIndex } from './clusterFeatures'
 
 /**
  * The cluster's side cards and the figures they carry, worked out once for both places that draw them: the dash itself
@@ -17,31 +18,22 @@ interface CardBodyProps {
   compact?: boolean
 }
 
-/** How long each trip view is shown before rotating to the next one. */
-const TRIP_ROTATE_MS = 4000
-
-/** The trip card's body: cycles through trip readings like a real Scania Smart Display trip computer.
- *  It rotates between distance, average consumption, driving time, and odometer — each shown for a few
- *  seconds with a smooth fade transition, so the card shows one reading at a time rather than cramming
- *  all four at once. */
+/** The trip card: rotates through its four readings at the chosen pace, or keeps the player's chosen reading pinned. */
 export function TripCardBody({ views, compact = false }: CardBodyProps) {
   const words = useText().diagnostics
   const { trip } = views
-  const textSize = useCabin((state) => state.textSize)
+  const mode = useCabin((state) => state.clusterTripMode)
+  const interval = useCabin((state) => state.clusterTripInterval)
   const [index, setIndex] = useState(0)
 
-  // Rotate through views at regular intervals
+  // Rotate only in automatic mode; a pinned view has no timer to wake the cluster.
   useEffect(() => {
+    if (compact || mode !== 'rotate') return
     const id = setInterval(() => {
       setIndex((prev) => (prev + 1) % 4)
-    }, TRIP_ROTATE_MS)
+    }, tripRotationMilliseconds(interval))
     return () => clearInterval(id)
-  }, [])
-
-  // Reset to first view when text size changes (layout may shift)
-  useEffect(() => {
-    setIndex(0)
-  }, [textSize])
+  }, [compact, interval, mode])
 
   if (compact)
     return (
@@ -90,7 +82,7 @@ export function TripCardBody({ views, compact = false }: CardBodyProps) {
     },
   ]
 
-  const current = tripViews[index]
+  const current = tripViews[tripViewIndex(mode, index)]
 
   return (
     <>
@@ -109,7 +101,7 @@ export function TripCardBody({ views, compact = false }: CardBodyProps) {
           <span
             key={view.key}
             className="cluster-trip-dot"
-            data-active={i === index ? '' : undefined}
+            data-active={i === tripViewIndex(mode, index) ? '' : undefined}
           />
         ))}
       </div>

@@ -1,6 +1,6 @@
 import { shallow } from 'zustand/shallow'
 import { describe, expect, it } from 'vitest'
-import { figuresOf, headroomOf, hoursState, stopsOf } from './stopsPlan'
+import { figuresOf, headroomOf, hoursState, stopsOf, suggestionsOf } from './stopsPlan'
 import type { Ahead } from './alongRoute'
 import type { Destination, DestinationKind } from './places'
 
@@ -68,14 +68,44 @@ describe('the figures the page reads from the truck', () => {
   const truck = {
     x: 1234.5,
     z: -987.25,
-    fuelRange: 340_020,
+    fuelRange: 340.02,
     navigationDistance: 410_490,
+    navigationTime: 3600,
     restStop: 42.4,
     mandatoryBreak: 130.8,
+    fuelWarning: false,
+    batteryWarning: false,
+    oilPressureWarning: false,
+    brakeAirWarning: false,
+    wearEngine: 0,
+    wearWheels: 0,
+    wearTransmission: 0,
+    wearCabin: 0,
+    wearChassis: 0,
+    trailerWearWheels: 0,
+    trailerWearBody: 0,
+    trailerWearChassis: 0,
   }
 
   it('are the game’s own distances and clocks, and the step the truck is in', () => {
-    expect(figuresOf(truck)).toEqual({ at: '5:-4', range: 340_020, left: 410_490, rest: 42.4, breakIn: 130.8 })
+    expect(figuresOf(truck)).toEqual({
+      at: '5:-4',
+      range: 340_020,
+      left: 410_490,
+      rest: 42.4,
+      breakIn: 130.8,
+      routeTimeSeconds: 3600,
+      fuelWarning: false,
+      serviceNeeded: false,
+      serviceUrgent: false,
+    })
+  })
+
+  it('converts the game’s range from kilometres to metres and notices workshop-level wear', () => {
+    expect(figuresOf({ ...truck, fuelRange: 340.02 }).range).toBe(340_020)
+    expect(figuresOf({ ...truck, wearEngine: 0.5 })).toMatchObject({ serviceNeeded: true, serviceUrgent: false })
+    expect(figuresOf({ ...truck, wearEngine: 0.8 })).toMatchObject({ serviceNeeded: true, serviceUrgent: true })
+    expect(figuresOf({ ...truck, batteryWarning: true })).toMatchObject({ serviceNeeded: true, serviceUrgent: true })
   })
 
   // The crash (owner 2026-11-04): an array or object made afresh on every read never compares equal, so the page
@@ -83,5 +113,44 @@ describe('the figures the page reads from the truck', () => {
   it('read as values that compare equal while nothing shown has changed', () => {
     expect(shallow(figuresOf(truck), figuresOf(truck))).toBe(true)
     expect(shallow(figuresOf(truck), figuresOf({ ...truck, x: 1234.5 + 250 }))).toBe(false)
+  })
+})
+
+describe('recommended stops', () => {
+  const signals = {
+    at: '0:0',
+    range: 80_000,
+    left: 100_000,
+    rest: 60,
+    breakIn: -1,
+    routeTimeSeconds: 3600,
+    fuelWarning: false,
+    serviceNeeded: false,
+    serviceUrgent: false,
+  }
+
+  it('suggests a reachable fuel stop when the tank is short or tight against the route', () => {
+    const fuel = ahead('fuel', 'reachable', 2000)
+    const beyondRange = ahead('fuel', 'too far', 5000)
+    expect(suggestionsOf([beyondRange, fuel], signals)).toMatchObject([{ place: fuel, kind: 'fuel', urgency: 1 }])
+    expect(suggestionsOf([fuel], { ...signals, range: 500_000 })).toEqual([])
+    expect(suggestionsOf([beyondRange], signals)).toEqual([])
+  })
+
+  it('suggests a rest place only when the game clock is due and its route ETA fits', () => {
+    const soon = ahead('parking', 'before deadline', 1000)
+    const later = ahead('hotel', 'after deadline', 2000)
+    expect(suggestionsOf([soon, later], { ...signals, rest: 15 })).toMatchObject([{ place: soon, kind: 'rest' }])
+    expect(suggestionsOf([soon], { ...signals, rest: -1, breakIn: -1 })).toEqual([])
+    expect(suggestionsOf([soon], { ...signals, routeTimeSeconds: 0 })).toEqual([])
+  })
+
+  it('suggests the nearest workshop when measured wear calls for service', () => {
+    const workshop = ahead('service', 'workshop', 1000)
+    const later = ahead('service', 'later workshop', 2000)
+    expect(suggestionsOf([workshop, later], { ...signals, rest: -1, breakIn: -1, serviceNeeded: true })).toMatchObject([
+      { place: workshop, kind: 'service', urgency: 2 },
+    ])
+    expect(suggestionsOf([workshop], { ...signals, rest: -1, breakIn: -1 })).toEqual([])
   })
 })

@@ -337,6 +337,30 @@
   animation: gear-shift 220ms var(--motion-ease) both;
 }
 
+.cluster-shift-cue {
+  position: absolute;
+  bottom: 7%;
+  left: calc(50% - 78px * var(--cluster-scale, 1));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: calc(11px * var(--cluster-scale, 1));
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cluster-shift-cue span {
+  font-size: 19px;
+  line-height: 0.8;
+}
+
+.cluster-shift-cue b {
+  font-size: inherit;
+}
+
 @keyframes gear-shift {
   from {
     opacity: 0.4;

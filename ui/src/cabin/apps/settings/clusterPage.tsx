@@ -29,6 +29,8 @@ import { useClusterTelltales } from '../../cluster/telltales'
 import {
   CLUSTER_LAYOUTS,
   CLUSTER_LAYOUT_PRESETS,
+  CLUSTER_PRESET_CARDS,
+  CLUSTER_CARDS,
   CLUSTER_READINGS,
   CLUSTER_SIDE_CARDS,
   type ClusterCard,
@@ -36,6 +38,8 @@ import {
   type ClusterLayoutPreset,
   type ClusterSide,
   type ClusterSideCard,
+  type ClusterTripInterval,
+  type ClusterTripMode,
   useCabin,
   useLive,
 } from '../../state/store'
@@ -68,6 +72,14 @@ export function ClusterPage() {
   const setShown = useCabin((state) => state.setClusterShown)
   const gaugePercent = useCabin((state) => state.clusterGaugePercent)
   const setGaugePercent = useCabin((state) => state.setClusterGaugePercent)
+  const tripMode = useCabin((state) => state.clusterTripMode)
+  const setTripMode = useCabin((state) => state.setClusterTripMode)
+  const tripInterval = useCabin((state) => state.clusterTripInterval)
+  const setTripInterval = useCabin((state) => state.setClusterTripInterval)
+  const shiftCoach = useCabin((state) => state.clusterShiftCoach)
+  const setShiftCoach = useCabin((state) => state.setClusterShiftCoach)
+  const movingFocus = useCabin((state) => state.clusterMovingFocus)
+  const setMovingFocus = useCabin((state) => state.setClusterMovingFocus)
   const accent = useCabin((state) => state.clusterAccent)
   const setAccent = useCabin((state) => state.setClusterAccent)
   const tacho = useCabin((state) => state.clusterTacho)
@@ -89,6 +101,42 @@ export function ClusterPage() {
         <SwitchRow label={text.settings.clusterSwitch} on={shown} onToggle={setShown} />
       </Group>
       {shown && <ClusterLayoutEditor views={views} />}
+      {shown && (
+        <ChoiceRows<ClusterTripMode>
+          header={text.settings.clusterTripDisplay}
+          footer={text.settings.clusterTripDisplayFooter}
+          radio={text.settings.clusterTripDisplay}
+          value={tripMode}
+          options={[
+            { id: 'rotate', label: text.settings.clusterTripRotate },
+            { id: 'distance', label: text.settings.clusterTripDistance },
+            { id: 'average', label: text.settings.clusterTripAverage },
+            { id: 'time', label: text.settings.clusterTripTime },
+            { id: 'odometer', label: text.settings.clusterTripOdometer },
+          ]}
+          onPick={setTripMode}
+        />
+      )}
+      {shown && tripMode === 'rotate' && (
+        <ChoiceRows<ClusterTripInterval>
+          header={text.settings.clusterTripInterval}
+          footer={text.settings.clusterTripIntervalFooter}
+          radio={text.settings.clusterTripInterval}
+          value={tripInterval}
+          options={[
+            { id: 3, label: text.settings.clusterTripIntervalFast },
+            { id: 4, label: text.settings.clusterTripIntervalNormal },
+            { id: 6, label: text.settings.clusterTripIntervalSlow },
+          ]}
+          onPick={setTripInterval}
+        />
+      )}
+      {shown && (
+        <Group header={text.settings.clusterDrivingOptions} footer={text.settings.clusterDrivingOptionsFooter}>
+          <SwitchRow label={text.settings.clusterShiftCoach} on={shiftCoach} onToggle={setShiftCoach} />
+          <SwitchRow label={text.settings.clusterMovingFocus} on={movingFocus} onToggle={setMovingFocus} />
+        </Group>
+      )}
       {shown && (
         <Group header={text.settings.clusterDial} footer={text.settings.clusterDialFooter}>
           <SwitchRow label={text.settings.clusterTacho} on={tacho} onToggle={setTacho} />
@@ -134,7 +182,7 @@ function ClusterLayoutEditor({ views }: { views: ClusterCardViews }) {
   const setCard = useCabin((state) => state.setClusterCard)
   const readingSlots = useCabin((state) => state.clusterReadings)
   const setReading = useCabin((state) => state.setClusterReading)
-  const applyLayout = useCabin((state) => state.applyClusterLayout)
+  const applyPreset = useCabin((state) => state.applyClusterPreset)
   const units = useUnits()
   const placeCard = useCabin((state) => state.placeClusterCard)
   const moveCardTo = useCabin((state) => state.moveClusterCardTo)
@@ -173,12 +221,16 @@ function ClusterLayoutEditor({ views }: { views: ClusterCardViews }) {
     warnings: text.settings.clusterCardWarnings,
   }
   const presetNames: Record<ClusterLayoutPreset, string> = {
-    standard: text.settings.presetClusterStandard,
-    hours: text.settings.presetClusterHours,
-    tank: text.settings.presetClusterTank,
+    classic: text.settings.presetClusterClassic,
+    touring: text.settings.presetClusterTouring,
+    minimal: text.settings.presetClusterMinimal,
   }
   const activePreset =
-    CLUSTER_LAYOUT_PRESETS.find((preset) => matchesClusterLayout(CLUSTER_LAYOUTS[preset], layout)) ?? null
+    CLUSTER_LAYOUT_PRESETS.find(
+      (preset) =>
+        matchesClusterLayout(CLUSTER_LAYOUTS[preset], layout) &&
+        CLUSTER_CARDS.every((card) => cards[card] === CLUSTER_PRESET_CARDS[preset][card]),
+    ) ?? null
   const [drag, setDrag] = useState<ClusterCardDrag | null>(null)
   const press = useRef<ClusterCardPress | null>(null)
   // A drag ends with the browser's click on the card it started on: that click must not switch the card off.
@@ -492,9 +544,9 @@ function ClusterLayoutEditor({ views }: { views: ClusterCardViews }) {
               type="button"
               className="dashboard-layout-preset"
               aria-pressed={preset === activePreset}
-              onClick={() => applyLayout(CLUSTER_LAYOUTS[preset])}
+              onClick={() => applyPreset(preset)}
             >
-              <ClusterLayoutShot layout={CLUSTER_LAYOUTS[preset]} />
+              <ClusterLayoutShot layout={CLUSTER_LAYOUTS[preset]} cards={CLUSTER_PRESET_CARDS[preset]} />
               <span className="dashboard-preset-copy">
                 <span className="dashboard-preset-name">{presetNames[preset]}</span>
                 {preset === activePreset && (
@@ -751,17 +803,23 @@ function matchesClusterLayout(layout: ClusterLayout, other: ClusterLayout): bool
 }
 
 /** A preset's picture: the two columns of the dash's own size, each card a bar, and the dial between them. */
-function ClusterLayoutShot({ layout }: { layout: ClusterLayout }) {
+function ClusterLayoutShot({
+  layout,
+  cards,
+}: {
+  layout: ClusterLayout
+  cards: Record<ClusterCard, boolean>
+}) {
   return (
     <span className="cluster-layout-shot" aria-hidden>
       <span className="cluster-layout-shot-column">
-        {layout.left.map((card) => (
+        {layout.left.filter((card) => cards[card]).map((card) => (
           <i key={card} />
         ))}
       </span>
       <span className="cluster-layout-shot-dial" />
       <span className="cluster-layout-shot-column">
-        {layout.right.map((card) => (
+        {layout.right.filter((card) => cards[card]).map((card) => (
           <i key={card} />
         ))}
       </span>

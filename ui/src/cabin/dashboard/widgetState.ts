@@ -6,9 +6,10 @@ import { useMapData } from '../maps/mapData'
 import { useCabin, useLive } from '../state/store'
 import { useText } from '../state/text'
 import { anyTruckWarning } from '../state/warnings'
+import { focusedWidgetOrder } from './drivingFocus'
 import { destinationView } from './destination'
 import { driverHoursView } from './hours'
-import { useAnythingLoaded } from './useNowPlaying'
+import { useAnythingLoaded, useNowPlaying } from './useNowPlaying'
 
 /* What the Dashboard's widget column shows, for the widgets (widgets.tsx) and the Dashboard itself. */
 
@@ -84,6 +85,49 @@ export function useWidgetOrder(): DashboardWidget[] {
     }
     return [...ids].sort((a, b) => score[b] - score[a] || order.indexOf(a) - order.indexOf(b))
   }, [order, enabled, auto, late, soon, warn, restDue])
+}
+
+/** The reduced Dashboard in driving focus: warnings, an approaching job deadline, due hours, and audio controls. */
+export function useFocusedWidgetOrder(order: DashboardWidget[]): DashboardWidget[] {
+  const { late, soon, warning, restDue } = useLive(
+    useShallow((state) => {
+      const telemetry = state.telemetry
+      const job = state.job
+      const clock = telemetry?.gameTime ?? 0
+      const late = job !== null && job.deliveryTime > 0 && clock > job.deliveryTime
+      const soon = job !== null && job.deliveryTime > 0 && !late && job.deliveryTime - clock <= 20
+      return {
+        late,
+        soon,
+        warning: anyTruckWarning(telemetry),
+        restDue:
+          telemetry !== null &&
+          ((telemetry.restStop >= 0 && telemetry.restStop <= 60) ||
+            (telemetry.mandatoryBreak >= 0 && telemetry.mandatoryBreak <= 60)),
+      }
+    }),
+  )
+  const diagnostics = useDiagnosticsView()
+  const { showing } = useNowPlaying()
+  const hasDiagnosticWarning =
+    diagnostics !== null &&
+    [
+      diagnostics.coolantState,
+      diagnostics.airState,
+      diagnostics.fuelState,
+      diagnostics.adblueState,
+      diagnostics.batteryState,
+    ].some((state) => state !== 'ok')
+  return useMemo(
+    () =>
+      focusedWidgetOrder(order, {
+        warning: warning || hasDiagnosticWarning,
+        restDue,
+        deadlineDue: late || soon,
+        audioControls: showing !== null && showing !== 'video',
+      }),
+    [order, warning, hasDiagnosticWarning, restDue, late, soon, showing],
+  )
 }
 
 /** The diagnostics card's readings: the coolant and the brake air, then the fuel left in the tank, the AdBlue

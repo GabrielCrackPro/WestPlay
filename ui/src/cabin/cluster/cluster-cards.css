@@ -15,6 +15,15 @@
   padding: 0 4px;
 }
 
+/* In moving focus the dash gives the route and speed face the full width; the always-visible status rail is untouched. */
+.cluster-main[data-driving] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cluster-main[data-driving] > .cluster-side {
+  display: none;
+}
+
 .cluster-side {
   display: flex;
   flex-direction: column;

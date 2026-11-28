@@ -473,12 +473,18 @@
   white-space: nowrap;
 }
 
-/* The Dashboard's screen switch, in the map's free top corner on both screens. */
-.dashboard-switch {
+/* The Dashboard's focus and screen controls, in the map's free top corner on both screens. */
+.dashboard-controls {
   position: absolute;
   top: 0;
   right: 0;
   z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-switch {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -499,6 +505,16 @@
 .dashboard-switch svg {
   width: 20px;
   height: 20px;
+}
+
+.dashboard-focus {
+  width: 42px;
+  padding: 0;
+  justify-content: center;
+}
+
+.dashboard-focus.on {
+  background: var(--fill-strong);
 }
 
 .dashboard-switch:hover {

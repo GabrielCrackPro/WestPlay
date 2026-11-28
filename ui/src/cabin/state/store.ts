@@ -153,12 +153,17 @@ export interface ProfileSnapshot extends Record<string, unknown> {
   dashboardWidgetSizes: Record<string, string>
   dashboardOrder: string[]
   autoOrder: boolean
+  drivingFocus: boolean
   savedDashboardLayouts: unknown[]
   overviewShown: boolean
   overviewDefault: boolean
   overviewCards: Record<string, boolean>
   clusterShown: boolean
   clusterCards: Record<string, boolean>
+  clusterTripMode: ClusterTripMode
+  clusterTripInterval: ClusterTripInterval
+  clusterShiftCoach: boolean
+  clusterMovingFocus: boolean
   clusterGaugePercent: boolean
   clusterAccent: string
   clusterTacho: boolean
@@ -218,12 +223,17 @@ export function getProfileSnapshot(state: CabinState): ProfileSnapshot {
     dashboardWidgetSizes: state.dashboardWidgetSizes,
     dashboardOrder: state.dashboardOrder,
     autoOrder: state.autoOrder,
+    drivingFocus: state.drivingFocus,
     savedDashboardLayouts: state.savedDashboardLayouts,
     overviewShown: state.overviewShown,
     overviewDefault: state.overviewDefault,
     overviewCards: state.overviewCards,
     clusterShown: state.clusterShown,
     clusterCards: state.clusterCards,
+    clusterTripMode: state.clusterTripMode,
+    clusterTripInterval: state.clusterTripInterval,
+    clusterShiftCoach: state.clusterShiftCoach,
+    clusterMovingFocus: state.clusterMovingFocus,
     clusterGaugePercent: state.clusterGaugePercent,
     clusterAccent: state.clusterAccent,
     clusterTacho: state.clusterTacho,
@@ -284,12 +294,25 @@ export function applyProfileSnapshot(snapshot: Record<string, unknown>): Partial
   if (typeof snapshot.dashboardWidgetSizes === 'object') result.dashboardWidgetSizes = snapshot.dashboardWidgetSizes as any
   if (Array.isArray(snapshot.dashboardOrder)) result.dashboardOrder = snapshot.dashboardOrder as any
   if (typeof snapshot.autoOrder === 'boolean') result.autoOrder = snapshot.autoOrder
+  // Profiles created before Driving Focus existed start with the feature off, not the previous profile's choice.
+  result.drivingFocus = snapshot.drivingFocus === true
   if (Array.isArray(snapshot.savedDashboardLayouts)) result.savedDashboardLayouts = snapshot.savedDashboardLayouts as any
   if (typeof snapshot.overviewShown === 'boolean') result.overviewShown = snapshot.overviewShown
   if (typeof snapshot.overviewDefault === 'boolean') result.overviewDefault = snapshot.overviewDefault
   if (typeof snapshot.overviewCards === 'object') result.overviewCards = snapshot.overviewCards as any
   if (typeof snapshot.clusterShown === 'boolean') result.clusterShown = snapshot.clusterShown
   if (typeof snapshot.clusterCards === 'object') result.clusterCards = snapshot.clusterCards as any
+  result.clusterTripMode =
+    snapshot.clusterTripMode === 'distance' ||
+    snapshot.clusterTripMode === 'average' ||
+    snapshot.clusterTripMode === 'time' ||
+    snapshot.clusterTripMode === 'odometer'
+      ? snapshot.clusterTripMode
+      : 'rotate'
+  result.clusterTripInterval =
+    snapshot.clusterTripInterval === 3 || snapshot.clusterTripInterval === 6 ? snapshot.clusterTripInterval : 4
+  result.clusterShiftCoach = snapshot.clusterShiftCoach === true
+  result.clusterMovingFocus = snapshot.clusterMovingFocus === true
   if (typeof snapshot.clusterGaugePercent === 'boolean') result.clusterGaugePercent = snapshot.clusterGaugePercent
   if (typeof snapshot.clusterAccent === 'string') result.clusterAccent = snapshot.clusterAccent as any
   if (typeof snapshot.clusterTacho === 'boolean') result.clusterTacho = snapshot.clusterTacho
@@ -392,6 +415,12 @@ export type ClusterSideCard = 'trip' | 'engine' | 'hours' | 'fuel'
 
 export const CLUSTER_SIDE_CARDS: readonly ClusterSideCard[] = ['trip', 'engine', 'hours', 'fuel']
 
+/** What the trip card displays: each reading in turn, or one chosen reading kept in view. */
+export type ClusterTripMode = 'rotate' | 'distance' | 'average' | 'time' | 'odometer'
+
+/** Seconds between trip-card readings while it is set to rotate. */
+export type ClusterTripInterval = 3 | 4 | 6
+
 /** The cluster's two columns, by their side of the dial. */
 export type ClusterSide = 'left' | 'right'
 
@@ -401,21 +430,27 @@ export interface ClusterLayout {
   right: ClusterSideCard[]
 }
 
-/** A ready-made layout (Settings › Instrument Cluster): the dash as tuned, the driver's clocks read first, and the
- * tank moved beside the trip computer. Each is drawn to fit the dash's own height: the right column carries one card
- * beside the tank's readings, which fill it, and the rest keep the left. */
-export type ClusterLayoutPreset = 'standard' | 'hours' | 'tank'
+/** The ready-made Instrument Cluster layouts: Classic keeps the starter order; Touring puts driving hours first.
+ * Minimal keeps that saved order but hides optional side cards, leaving the permanent gauges and warning lamps. */
+export type ClusterLayoutPreset = 'classic' | 'touring' | 'minimal'
 
-export const CLUSTER_LAYOUT_PRESETS: readonly ClusterLayoutPreset[] = ['standard', 'hours', 'tank']
+export const CLUSTER_LAYOUT_PRESETS: readonly ClusterLayoutPreset[] = ['classic', 'touring', 'minimal']
 
 export const CLUSTER_LAYOUTS: Record<ClusterLayoutPreset, ClusterLayout> = {
-  standard: { left: ['trip', 'engine', 'hours'], right: ['fuel'] },
-  hours: { left: ['hours', 'trip', 'engine'], right: ['fuel'] },
-  tank: { left: ['fuel', 'trip', 'engine'], right: ['hours'] },
+  classic: { left: ['trip', 'engine', 'hours'], right: ['fuel'] },
+  touring: { left: ['hours', 'trip', 'engine'], right: ['fuel'] },
+  minimal: { left: ['trip', 'engine', 'hours'], right: ['fuel'] },
+}
+
+/** Presets keep warning telltales available; Minimal removes the movable information cards. */
+export const CLUSTER_PRESET_CARDS: Record<ClusterLayoutPreset, Record<ClusterCard, boolean>> = {
+  classic: { ...STARTER_CLUSTER_CARDS },
+  touring: { ...STARTER_CLUSTER_CARDS },
+  minimal: { trip: false, fuel: false, engine: false, hours: false, warnings: true },
 }
 
 /** The dash's own layout: the trip, the engine and the driver's hours down the left, the tank on the right. */
-const STARTER_CLUSTER_LAYOUT: ClusterLayout = CLUSTER_LAYOUTS.standard
+const STARTER_CLUSTER_LAYOUT: ClusterLayout = CLUSTER_LAYOUTS.classic
 
 /** The readings a dash new from the box draws: the three the card carried before the slots were the player's to
  * choose. */
@@ -497,6 +532,13 @@ interface CabinState {
    * Dashboard). Only the trucks it is built for show one. */
   clusterShown: boolean
   clusterCards: Record<ClusterCard, boolean>
+  /** The trip computer's reading selection and rotation pace (Settings › Instrument Cluster). */
+  clusterTripMode: ClusterTripMode
+  clusterTripInterval: ClusterTripInterval
+  /** Whether to show conservative RPM shift suggestions on the dial. */
+  clusterShiftCoach: boolean
+  /** Whether to hide side cards while moving, leaving the speed, route and warning rail prominent. */
+  clusterMovingFocus: boolean
   /** Whether the cluster's level gauges read the share of the tank they hold — the fuel and the AdBlue, as a
    * percentage — instead of the litres in it (Settings › Instrument Cluster). A temperature or a rate has no
    * share of a scale to give: those keep their own figures either way. */
@@ -551,6 +593,8 @@ interface CabinState {
    * them itself (Auto order): by what the drive needs (widgetState.ts's `useWidgetOrder`). */
   dashboardOrder: DashboardWidget[]
   autoOrder: boolean
+  /** Whether the Dashboard reduces optional widgets while the truck is moving. */
+  drivingFocus: boolean
   /** The player's own named Dashboard layouts (Settings › Dashboard), newest last. */
   savedDashboardLayouts: SavedDashboardLayout[]
   /** Home's apps in the player's order, and the ones hidden from it (Settings › Home Screen). */
@@ -629,6 +673,10 @@ interface CabinState {
   /** The Overview page's choices back to how a new Dashboard comes. */
   resetOverview(): void
   setClusterShown(shown: boolean): void
+  setClusterTripMode(mode: ClusterTripMode): void
+  setClusterTripInterval(interval: ClusterTripInterval): void
+  setClusterShiftCoach(on: boolean): void
+  setClusterMovingFocus(on: boolean): void
   /** Shows or hides one of the instrument cluster's cards. */
   setClusterCard(card: ClusterCard, shown: boolean): void
   /** Reads the cluster's level gauges as percentages, or as the units they hold. */
@@ -648,6 +696,8 @@ interface CabinState {
   moveClusterCardTo(card: ClusterSideCard, target: ClusterSideCard, after: boolean): void
   /** Applies one of the ready-made layouts. */
   applyClusterLayout(layout: ClusterLayout): void
+  /** Applies a named preset's card placement and visibility. */
+  applyClusterPreset(preset: ClusterLayoutPreset): void
   /** The Instrument Cluster page's choices back to how a new dash comes. */
   resetCluster(): void
   setClock(clock: Clock): void
@@ -658,6 +708,7 @@ interface CabinState {
   setReduceMotion(on: boolean): void
   setDiagnosticsPage(page: DiagnosticsPage): void
   setAutoOrder(on: boolean): void
+  setDrivingFocus(on: boolean): void
   /** Moves a widget up (`by` -1) or down (+1) the Dashboard's own order. */
   moveWidget(widget: DashboardWidget, by: number): void
   /** Drops a widget before another in the Dashboard's order, or after it (`after`): the layout editor's drag. */
@@ -748,6 +799,10 @@ type Persisted = Pick<
   | 'overviewCards'
   | 'clusterShown'
   | 'clusterCards'
+  | 'clusterTripMode'
+  | 'clusterTripInterval'
+  | 'clusterShiftCoach'
+  | 'clusterMovingFocus'
   | 'clusterGaugePercent'
   | 'clusterAccent'
   | 'clusterTacho'
@@ -763,6 +818,7 @@ type Persisted = Pick<
   | 'diagnosticsPage'
   | 'dashboardOrder'
   | 'autoOrder'
+  | 'drivingFocus'
   | 'savedDashboardLayouts'
   | 'homeOrder'
   | 'homeHidden'
@@ -909,6 +965,10 @@ export const useCabin = create<CabinState>()(
       overviewCards: { ...STARTER_OVERVIEW_CARDS },
       clusterShown: true,
       clusterCards: { ...STARTER_CLUSTER_CARDS },
+      clusterTripMode: 'rotate',
+      clusterTripInterval: 4,
+      clusterShiftCoach: false,
+      clusterMovingFocus: false,
       // The tank and the AdBlue as a share of what they hold: a level reads better as a percentage than as the
       // litres in it (owner 2026-11-11). Either way is a switch in Settings.
       clusterGaugePercent: true,
@@ -926,6 +986,7 @@ export const useCabin = create<CabinState>()(
       diagnosticsPage: 'overview',
       dashboardOrder: DEFAULT_WIDGET_ORDER,
       autoOrder: true,
+      drivingFocus: false,
       savedDashboardLayouts: [],
       homeOrder: [...RELEASED_APP_IDS],
       homeHidden: [],
@@ -992,6 +1053,10 @@ export const useCabin = create<CabinState>()(
           overviewCards: { ...STARTER_OVERVIEW_CARDS },
         }),
       setClusterShown: (clusterShown) => set({ clusterShown }),
+      setClusterTripMode: (clusterTripMode) => set({ clusterTripMode }),
+      setClusterTripInterval: (clusterTripInterval) => set({ clusterTripInterval }),
+      setClusterShiftCoach: (clusterShiftCoach) => set({ clusterShiftCoach }),
+      setClusterMovingFocus: (clusterMovingFocus) => set({ clusterMovingFocus }),
       setClusterCard: (card, shown) => set((state) => ({ clusterCards: { ...state.clusterCards, [card]: shown } })),
       setClusterGaugePercent: (clusterGaugePercent) => set({ clusterGaugePercent }),
       setClusterAccent: (clusterAccent) => set({ clusterAccent }),
@@ -1041,10 +1106,19 @@ export const useCabin = create<CabinState>()(
           return { clusterLayout: { ...layout, [side]: column } }
         }),
       applyClusterLayout: (layout) => set({ clusterLayout: copyClusterLayout(layout) }),
+      applyClusterPreset: (preset) =>
+        set({
+          clusterLayout: copyClusterLayout(CLUSTER_LAYOUTS[preset]),
+          clusterCards: { ...CLUSTER_PRESET_CARDS[preset] },
+        }),
       resetCluster: () =>
         set({
           clusterShown: true,
           clusterCards: { ...STARTER_CLUSTER_CARDS },
+          clusterTripMode: 'rotate',
+          clusterTripInterval: 4,
+          clusterShiftCoach: false,
+          clusterMovingFocus: false,
           clusterGaugePercent: true,
           clusterAccent: 'route',
           clusterTacho: true,
@@ -1066,6 +1140,7 @@ export const useCabin = create<CabinState>()(
       setReduceMotion: (reduceMotion) => set({ reduceMotion }),
       setDiagnosticsPage: (diagnosticsPage) => set({ diagnosticsPage }),
       setAutoOrder: (autoOrder) => set({ autoOrder }),
+      setDrivingFocus: (drivingFocus) => set({ drivingFocus }),
       moveWidget: (widget, by) =>
         set((state) => {
           const from = state.dashboardOrder.indexOf(widget)
@@ -1321,6 +1396,10 @@ export const useCabin = create<CabinState>()(
         overviewCards: state.overviewCards,
         clusterShown: state.clusterShown,
         clusterCards: state.clusterCards,
+        clusterTripMode: state.clusterTripMode,
+        clusterTripInterval: state.clusterTripInterval,
+        clusterShiftCoach: state.clusterShiftCoach,
+        clusterMovingFocus: state.clusterMovingFocus,
         clusterGaugePercent: state.clusterGaugePercent,
         clusterAccent: state.clusterAccent,
         clusterTacho: state.clusterTacho,
@@ -1336,6 +1415,7 @@ export const useCabin = create<CabinState>()(
         diagnosticsPage: state.diagnosticsPage,
         dashboardOrder: state.dashboardOrder,
         autoOrder: state.autoOrder,
+        drivingFocus: state.drivingFocus,
         savedDashboardLayouts: state.savedDashboardLayouts,
         homeOrder: state.homeOrder,
         homeHidden: state.homeHidden,
@@ -1397,6 +1477,7 @@ function sanitize(stored: Partial<Persisted> | undefined): Partial<Persisted> {
   }
   // Any id: one of the player's wallpapers is only known once the host lists them (one gone shows the default).
   if (typeof stored.wallpaperId === 'string') result.wallpaperId = stored.wallpaperId
+  if (typeof stored.drivingFocus === 'boolean') result.drivingFocus = stored.drivingFocus
   if (typeof stored.dashboardWidgets === 'object' && stored.dashboardWidgets !== null) {
     const widgets = stored.dashboardWidgets as Partial<Record<DashboardWidget, unknown>> & { job?: unknown }
     // The Job and Destination cards are one now: it's shown if either of them was.

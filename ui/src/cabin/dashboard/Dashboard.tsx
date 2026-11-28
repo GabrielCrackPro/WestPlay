@@ -1,11 +1,12 @@
 import { type ComponentType, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { launchingNow } from '../state/launch'
-import { type DashboardWidget, useCabin } from '../state/store'
+import { type DashboardWidget, useCabin, useLive } from '../state/store'
 import { useText } from '../state/text'
 import { Glance } from './Glance'
 import { MapView } from './MapView'
-import { useWidgetOrder } from './widgetState'
+import { drivingFocusActive } from './drivingFocus'
+import { useFocusedWidgetOrder, useWidgetOrder } from './widgetState'
 import {
   DestinationWidget,
   DiagnosticsWidget,
@@ -41,11 +42,18 @@ export function Dashboard() {
   // whether the Overview is offered, and whether the Dashboard opens on it.
   const overviewShown = useCabin((state) => state.overviewShown)
   const overviewDefault = useCabin((state) => state.overviewDefault)
+  const drivingFocus = useCabin((state) => state.drivingFocus)
+  const setDrivingFocus = useCabin((state) => state.setDrivingFocus)
   const [wanted, setWanted] = useState<'map' | 'overview'>(() => (overviewDefault ? 'overview' : 'map'))
-  const page = overviewShown && wanted === 'overview' ? 'overview' : 'map'
+  const focusActive = useLive((state) =>
+    drivingFocusActive(drivingFocus, state.telemetry?.speed ?? 0, state.telemetry?.paused ?? true),
+  )
+  const page = !focusActive && overviewShown && wanted === 'overview' ? 'overview' : 'map'
   const text = useText()
   // No widget to show (those turned on in Settings have nothing, and no route): the map has the whole width.
-  const order = useWidgetOrder()
+  const normalOrder = useWidgetOrder()
+  const focusedOrder = useFocusedWidgetOrder(normalOrder)
+  const order = focusActive ? focusedOrder : normalOrder
   const anyWidget = order.length > 0
   // Mounting as an app closes into the sidebar: the widgets are the transition's, so they don't animate in. Read
   // once, at mount: a live flag would start their entrance as the transition ended (a flash of the column).
@@ -81,18 +89,30 @@ export function Dashboard() {
       ) : (
         <Glance />
       )}
-      {overviewShown && (
+      <div className="dashboard-controls">
         <button
           type="button"
-          className="dashboard-switch glass"
-          aria-label={page === 'map' ? text.diagnostics.overview : text.apps.maps}
-          aria-pressed={page === 'overview'}
-          onClick={() => setWanted(page === 'map' ? 'overview' : 'map')}
+          className={`dashboard-switch dashboard-focus glass${drivingFocus ? ' on' : ''}`}
+          aria-label={text.settings.drivingFocus}
+          title={text.settings.drivingFocus}
+          aria-pressed={drivingFocus}
+          onClick={() => setDrivingFocus(!drivingFocus)}
         >
-          {page === 'map' ? <OverviewGlyph /> : <MapGlyph />}
-          <span>{page === 'map' ? text.diagnostics.overview : text.apps.maps}</span>
+          <FocusGlyph />
         </button>
-      )}
+        {overviewShown && !focusActive && (
+          <button
+            type="button"
+            className="dashboard-switch glass"
+            aria-label={page === 'map' ? text.diagnostics.overview : text.apps.maps}
+            aria-pressed={page === 'overview'}
+            onClick={() => setWanted(page === 'map' ? 'overview' : 'map')}
+          >
+            {page === 'map' ? <OverviewGlyph /> : <MapGlyph />}
+            <span>{page === 'map' ? text.diagnostics.overview : text.apps.maps}</span>
+          </button>
+        )}
+      </div>
     </section>
   )
 }
@@ -112,6 +132,17 @@ function MapGlyph() {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
       <path d="M9 4 3.5 6.5v13L9 17l6 2.5 5.5-2.5v-13L15 6.5 9 4Z" />
       <path d="M9 4v13M15 6.5v13" />
+    </svg>
+  )
+}
+
+/** The wheel-and-spokes mark for driving focus. */
+function FocusGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="m4.2 8.5 5.7 2.2m4.2 0 5.7-2.2M12 14.5V21" />
     </svg>
   )
 }

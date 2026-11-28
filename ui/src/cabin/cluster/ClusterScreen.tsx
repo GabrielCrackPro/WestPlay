@@ -55,6 +55,7 @@ import { useLingering } from './useLingering'
 import { usePlayed } from './usePlayed'
 import { useShownAppearance } from './useShownAppearance'
 import { PreTripChecklist } from './PreTripChecklist'
+import { clusterMovingFocusActive, shiftCueOf } from './clusterFeatures'
 import './cluster.css'
 import './telltales.css'
 
@@ -159,6 +160,8 @@ export function ClusterScreen() {
   const readingSlots = useCabin((state) => state.clusterReadings)
   // The cards either side of the dial, and the order they run down each column (Settings › Instrument Cluster).
   const layout = useCabin((state) => state.clusterLayout)
+  const shiftCoach = useCabin((state) => state.clusterShiftCoach)
+  const movingFocusEnabled = useCabin((state) => state.clusterMovingFocus)
   const reduceMotion = useMotionReduced()
   // The player's Text Size, taken at the panel's own scale (state/textSize.ts): the dash is drawn in the room the
   // step leaves it and zoomed to the texture, so the whole panel answers the setting without ever clipping.
@@ -318,9 +321,11 @@ export function ClusterScreen() {
   if (running === false) return null
 
   const t = telemetry
+  const movingFocus = clusterMovingFocusActive(movingFocusEnabled, t)
   const time = t ? formatGameTime(cabClock(t, clockShift)) : '--:--'
   const speed = t ? units.speed(t.speed) : 0
   const gear = formatGear(t?.displayedGear ?? 0)
+  const shiftCue = shiftCoach && t ? shiftCueOf(t.displayedGear, t.engineRpm, t.speed) : null
   const rpm = t ? Math.max(0, Math.min(1, t.engineRpm / RPM_MAX)) : 0
   // The truck's dash dimmer, 0 (all the way down) to 1 (full), as the panel's own lighting. A host that doesn't send
   // the reading, or a truck that never does, leaves the panel lit fully rather than dark.
@@ -472,6 +477,10 @@ export function ClusterScreen() {
     ),
   }
 
+  // During boot the shell must stay hidden so the boot screen is the only visible element.
+  // Once boot completes (booted), the shell fades in during the handover window.
+  const shellHidden = bootPhase !== null && !preTripShown
+
   return (
     <main
       className="cluster"
@@ -487,8 +496,8 @@ export function ClusterScreen() {
         className="cluster-shell"
         data-booting={bootPhase ? '' : undefined}
         initial={reduceMotion ? false : { opacity: 0, y: 3 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={reduceMotion ? { duration: 0 } : { duration: 0.26, ease: motionEase }}
+        animate={{ opacity: shellHidden ? 0 : 1, y: shellHidden ? 3 : 0 }}
+        transition={reduceMotion ? { duration: 0 } : { duration: 0.36, ease: motionEase }}
       >
         <motion.header
           className="cluster-status"
@@ -566,7 +575,7 @@ export function ClusterScreen() {
           </div>
         </motion.header>
 
-        <div className="cluster-main">
+        <div className="cluster-main" data-driving={movingFocus ? '' : undefined}>
           <motion.aside
             className="cluster-side"
             initial={reduceMotion ? false : 'hidden'}
@@ -625,14 +634,6 @@ export function ClusterScreen() {
                   : `${speed} ${units.labels.speed}`
               }
             >
-              {/* Boot screen: integrated into the dial area — the brand and Cabin Play mark appear inside the ring
-                  while the dial arc sweeps as progress, mirroring how real Scania Smart Displays show the brand
-                  as part of the dial's own display at power-up. */}
-              <AnimatePresence>
-                {bootPhase && !preTripShown && (
-                  <ClusterBootScreen phase={bootPhase} elapsed={bootElapsed} reduceMotion={reduceMotion} />
-                )}
-              </AnimatePresence>
               {/* Pre-trip checklist: integrated into the dial area (Feature 5) */}
               <AnimatePresence>
                 {preTripShown && (
@@ -698,6 +699,21 @@ export function ClusterScreen() {
                 >
                   <span key={gear}>{gear}</span>
                 </motion.div>
+                {shiftCue && (
+                  <motion.div
+                    key={shiftCue}
+                    className="cluster-shift-cue"
+                    data-shift={shiftCue}
+                    role="img"
+                    aria-label={shiftCue === 'up' ? text.settings.clusterShiftUp : text.settings.clusterShiftDown}
+                    initial={reduceMotion ? false : { opacity: 0, y: 2 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={reduceMotion ? { duration: 0 } : { duration: 0.24, ease: motionEase }}
+                  >
+                    <span aria-hidden>{shiftCue === 'up' ? '↑' : '↓'}</span>
+                    <b>{shiftCue === 'up' ? text.settings.clusterShiftUp : text.settings.clusterShiftDown}</b>
+                  </motion.div>
+                )}
                 {/* The retarder's step beside the gear while one is held: the telltale in the status bar says the brake
                     is working, this says how much of it — in the face's open bottom, where the arc's gap has room for
                     it next to the gear and nothing else lives. */}
@@ -932,6 +948,14 @@ export function ClusterScreen() {
           </AnimatePresence>
         </div>
       </motion.div>
+
+      {/* Boot screen: rendered outside the shell so it is visible while the shell stays hidden during boot.
+          Once boot completes, the shell fades in and the boot screen fades out during the handover. */}
+      <AnimatePresence>
+        {bootPhase && !preTripShown && (
+          <ClusterBootScreen phase={bootPhase} elapsed={bootElapsed} reduceMotion={reduceMotion} />
+        )}
+      </AnimatePresence>
 
       {/* The truck's night: the panel dims as the cabin's screen does, so it doesn't glare in a dark cab. */}
       {nightDim > 0 && <div className="cluster-night" style={{ opacity: nightDim }} aria-hidden />}

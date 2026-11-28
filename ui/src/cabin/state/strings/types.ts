@@ -120,6 +120,10 @@ export interface Strings {
     /** The Stops page: its name and list, and the tank against the route left. */
     stops: string
     stopsAhead: string
+    suggestedStops: string
+    suggestedFuel: string
+    suggestedRest: string
+    suggestedService: string
     toGo: string
     rangeSpare: (distance: string) => string
     rangeTight: (distance: string) => string
@@ -560,6 +564,8 @@ export interface Strings {
     /** The Dashboard's own order (Auto order, and moving a widget up or down it). */
     autoOrder: string
     autoOrderFooter: string
+    drivingFocus: string
+    drivingFocusFooter: string
     moveUp: string
     moveDown: string
     dashboard: string
@@ -623,9 +629,31 @@ export interface Strings {
     /** What the right column carries whatever the layout (the tank's companions), as the preview draws it. */
     clusterLayoutFixed: string
     clusterPresets: string
-    presetClusterStandard: string
-    presetClusterHours: string
-    presetClusterTank: string
+    presetClusterClassic: string
+    presetClusterTouring: string
+    presetClusterMinimal: string
+    /** The trip computer's automatic rotation, fixed reading, and chosen rotation pace. */
+    clusterTripDisplay: string
+    clusterTripDisplayFooter: string
+    clusterTripRotate: string
+    clusterTripDistance: string
+    clusterTripAverage: string
+    clusterTripTime: string
+    clusterTripOdometer: string
+    clusterTripInterval: string
+    clusterTripIntervalFooter: string
+    clusterTripIntervalFast: string
+    clusterTripIntervalNormal: string
+    clusterTripIntervalSlow: string
+    /** Optional shift suggestions and the reduced moving layout. */
+    clusterDrivingOptions: string
+    clusterDrivingOptionsFooter: string
+    clusterShiftCoach: string
+    clusterShiftCoachFooter: string
+    clusterShiftUp: string
+    clusterShiftDown: string
+    clusterMovingFocus: string
+    clusterMovingFocusFooter: string
     clusterSideLeft: string
     clusterSideRight: string
     /** The Instrument Cluster page's own reset, back to how a new dash comes. */

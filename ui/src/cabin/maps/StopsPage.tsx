@@ -10,13 +10,13 @@ import { liveRouteProgress, showNearbyPins } from './liveMap'
 import { usePlacePick } from './placePick'
 import { useMapPanel } from './mapPanel'
 import { usePlaces } from './places'
-import { figuresOf, headroomOf, hoursState, stopsOf, type Headroom } from './stopsPlan'
+import { figuresOf, headroomOf, hoursState, stopsOf, suggestionsOf, type Headroom } from './stopsPlan'
 import './maps.css'
 
 /**
  * Maps' Stops page: the truck's range against the route left, the game's rest stop and mandatory break, and the
- * fuel and resting places beside the road ahead with how far along the route each one is. A place opens its card
- * as a tap on the map does (MapSearch), so a stop is one press from being added to the game's route.
+ * fuel, rest and service places beside the road ahead with how far along the route each one is. A place opens its
+ * card as a tap on the map does (MapSearch), so a stop is one press from being added to the game's route.
  *
  * It reads only what the cab already has: the game's own distances and range, its rest clocks, and the map's
  * places along the route (alongRoute.ts).
@@ -35,6 +35,7 @@ export function StopsPage() {
     const live = liveRouteProgress()
     return live ? stopsOf(placesAhead(places, live.spans, live.progress)) : []
   }, [open, places, data])
+  const suggestions = useMemo(() => (data ? suggestionsOf(stops, data) : []), [data, stops])
   // The stops on show as pins over the map, and away again as the page closes.
   const pinPlaces = useMemo(() => stops.map(({ place }) => place), [stops])
   useEffect(() => {
@@ -59,6 +60,11 @@ export function StopsPage() {
   )
 
   const toggle = () => show(open ? null : 'stops')
+  const suggestionLabels = {
+    fuel: text.destinations.suggestedFuel,
+    rest: text.destinations.suggestedRest,
+    service: text.destinations.suggestedService,
+  }
   return (
     <>
       <button
@@ -84,6 +90,27 @@ export function StopsPage() {
             {/* The range means something against a route: without one, the clocks and the places' reach stand. */}
             {data && data.left > 0 && <RangeCard range={data.range} left={data.left} text={text} />}
             {data && <HoursCard rest={data.rest} breakIn={data.breakIn} text={text} />}
+            {suggestions.length > 0 && (
+              <section>
+                <h3>{text.destinations.suggestedStops}</h3>
+                <div className="destinations-list">
+                  {suggestions.map(({ place: suggestion, kind }) => (
+                    <div className="stop-suggestion" key={`${kind}:${suggestion.place.node}`}>
+                      <span className="stop-suggestion-label">{suggestionLabels[kind]}</span>
+                      <PlaceRow
+                        place={suggestion.place}
+                        from={null}
+                        along={suggestion.along}
+                        onChoose={(chosen) => {
+                          usePlacePick.getState().pick(chosen)
+                          show(null)
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
             {stops.length > 0 ? (
               <section>
                 <h3>{text.destinations.stopsAhead}</h3>

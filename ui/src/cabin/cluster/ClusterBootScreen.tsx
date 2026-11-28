@@ -66,7 +66,7 @@ export function ClusterBootScreen({ phase, elapsed, reduceMotion }: ClusterBootS
       transition={reduceMotion ? { duration: 0 } : { duration: seconds(200), ease: motionEase }}
       exit={{
         opacity: 0,
-        transition: { duration: seconds(HANDOVER_MS) * 0.3, ease: motionEase },
+        transition: { duration: seconds(HANDOVER_MS) * 0.7, ease: motionEase },
       }}
       aria-hidden
     >
