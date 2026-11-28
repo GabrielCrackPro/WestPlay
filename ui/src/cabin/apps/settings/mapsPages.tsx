@@ -14,11 +14,13 @@ import {
   type MapRouteWeight,
   type MapStyle,
 } from '../../maps/routeLook'
+import { mapStylePreviewColors } from '../../maps/style'
 import { STOP_CARD_FUEL_LEVELS, STOP_CARD_REST_MINUTES } from '../../maps/nearbyStop'
+import { useLook } from '../../state/hooks'
 import { MAP_DETAILS, MAP_RECENTRES, type MapDetail, useCabin } from '../../state/store'
 import { useText } from '../../state/text'
 import { useUnits } from '../../state/units'
-import { MapDisplayGlyph, MapPinsGlyph, MapRouteGlyph, MapTrafficGlyph } from './glyphs'
+import { CheckGlyph, MapDisplayGlyph, MapPinsGlyph, MapRouteGlyph, MapTrafficGlyph } from './glyphs'
 import { ChoiceRows, Group, NavRow, Page, SwitchRow } from './rows'
 import { useSettings } from './settings'
 
@@ -27,7 +29,56 @@ type Words = ReturnType<typeof useText>
 
 function mapStyleNames(text: Words): Record<MapStyle, string> {
   const words = text.destinations
-  return { standard: words.mapStyleStandard, satellite: words.mapStyleSatellite, terrain: words.mapStyleTerrain }
+  return {
+    standard: words.mapStyleStandard,
+    highContrast: words.mapStyleAccessible,
+    muted: words.mapStyleMuted,
+    nightNavigation: words.mapStyleNightNavigation,
+    minimal: words.mapStyleMinimal,
+  }
+}
+
+function mapStyleDescriptions(text: Words): Record<MapStyle, string> {
+  const words = text.destinations
+  return {
+    standard: words.mapStyleStandardDetail,
+    highContrast: words.mapStyleAccessibleDetail,
+    muted: words.mapStyleMutedDetail,
+    nightNavigation: words.mapStyleNightNavigationDetail,
+    minimal: words.mapStyleMinimalDetail,
+  }
+}
+
+function MapStylePreview({ style, appearance }: { style: MapStyle; appearance: 'light' | 'dark' }) {
+  const colors = mapStylePreviewColors(appearance, style)
+  return (
+    <svg className="map-style-preview" viewBox="0 0 124 66" aria-hidden="true">
+      <rect width="124" height="66" rx="12" fill={colors.ground} />
+      <path d="M80 0h44v30c-14-2-26-7-33-15S83 5 80 0Z" fill={colors.water} />
+      <path
+        d="M4 57 42 13l26 17 20-21 29 18"
+        fill="none"
+        stroke={colors.localRoad}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M-8 43c22 9 44 6 62-4s42-13 78 1"
+        fill="none"
+        stroke={colors.majorRoad}
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M-8 43c22 9 44 6 62-4s42-13 78 1"
+        fill="none"
+        stroke={colors.route}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <circle cx="58" cy="39" r="3" fill={colors.route} stroke={colors.ground} strokeWidth="1.5" />
+    </svg>
+  )
 }
 
 /** The map's words for each choice: they live across the app's own words and the destinations'. */
@@ -129,6 +180,7 @@ export function MapsPage() {
 export function MapDisplayPage() {
   const text = useText()
   const words = text.destinations
+  const { appearance } = useLook()
   const detail = useCabin((state) => state.mapDetail)
   const setDetail = useCabin((state) => state.setMapDetail)
   const style = useCabin((state) => state.mapStyle)
@@ -151,6 +203,7 @@ export function MapDisplayPage() {
   const setRecentre = useCabin((state) => state.setMapRecentre)
   const details = detailNames(text)
   const styles = mapStyleNames(text)
+  const styleDescriptions = mapStyleDescriptions(text)
   return (
     <Page title={text.settings.mapsDisplay}>
       <ChoiceRows
@@ -160,13 +213,30 @@ export function MapDisplayPage() {
         value={detail}
         onPick={setDetail}
       />
-      <ChoiceRows
-        header={words.mapStyle}
-        radio={words.mapStyle}
-        options={MAP_STYLES.map((each) => ({ id: each, label: styles[each] }))}
-        value={style}
-        onPick={setStyle}
-      />
+      <Group header={words.mapStyle} radio={words.mapStyle}>
+        {MAP_STYLES.map((each) => (
+          <button
+            key={each}
+            type="button"
+            role="radio"
+            aria-checked={style === each}
+            aria-label={`${styles[each]}: ${styleDescriptions[each]}`}
+            className="settings-row map-style-option"
+            onClick={() => setStyle(each)}
+          >
+            <MapStylePreview style={each} appearance={appearance} />
+            <span className="settings-copy">
+              <span className="settings-label">{styles[each]}</span>
+              <span className="settings-detail">{styleDescriptions[each]}</span>
+            </span>
+            {style === each && (
+              <span className="settings-check" aria-hidden>
+                <CheckGlyph />
+              </span>
+            )}
+          </button>
+        ))}
+      </Group>
       {/* The night switch and the hour it starts at, side by side on the page: the choice under the switch is that
           switch's own, so the pair reads as one thing rather than two. */}
       <Group>

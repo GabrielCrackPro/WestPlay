@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parsePlaceIcon, placeIconName, towards, wrapName } from './placeIcons'
+import { parsePlaceIcon, placeIconName, placeBadgeShape, towards, wrapName } from './placeIcons'
 
 describe('place icons', () => {
   it('names images for a kind, and a name, and reads them back', () => {
@@ -18,6 +18,14 @@ describe('place icons', () => {
     expect(wrapName('Vilniaus Popieriaus Fabrikas', measure, 200, 3)).toEqual(['Vilniaus Popieriaus', 'Fabrikas'])
     expect(wrapName('ACC', measure, 200, 3)).toEqual(['ACC'])
     expect(wrapName('a b c d', measure, 10, 2)).toEqual(['a', 'b c d'])
+  })
+
+  it('keeps square-shaped place badges square in every pin style', () => {
+    expect(placeBadgeShape('parking')).toBe('square')
+    expect(placeBadgeShape('ferry')).toBe('square')
+    expect(placeBadgeShape('train')).toBe('square')
+    expect(placeBadgeShape('fuel')).toBe('circle')
+    expect(placeBadgeShape('garage-sale')).toBe('circle')
   })
 
   it('moves a colour towards white or black', () => {

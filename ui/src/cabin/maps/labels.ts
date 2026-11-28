@@ -6,6 +6,13 @@ export interface LabelBox {
   height: number
 }
 
+/** Small settlements are omitted in the Minimal map; missing population data stays visible. */
+const MINIMAL_CITY_POPULATION = 10000
+
+export function showInMinimal(population: number): boolean {
+  return !Number.isFinite(population) || population <= 0 || population >= MINIMAL_CITY_POPULATION
+}
+
 /**
  * Which names to show, so none overlap: taken in order of importance (the biggest place first), each kept
  * if its box, grown by `padding`, touches none already kept. `boxes` are in that order; `null` for a name

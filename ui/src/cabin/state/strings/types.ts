@@ -63,6 +63,14 @@ export interface Strings {
     /** The Dashboard map's strip of the next services along the route. */
     servicesAhead: string
     recents: string
+    saveFavorite: string
+    editFavorite: string
+    favoriteName: string
+    favoriteNameHint: string
+    saveFavoriteName: string
+    cancelFavorite: string
+    removeFavorite: string
+    favoriteUnavailable: string
     /** The Maps app's button: the whole route at once, from above. */
     wholeRoute: string
     /** Settings › Maps: how much the map draws, and how it behaves. */
@@ -99,8 +107,15 @@ export interface Strings {
     mapScale: string
     mapStyle: string
     mapStyleStandard: string
-    mapStyleSatellite: string
-    mapStyleTerrain: string
+    mapStyleStandardDetail: string
+    mapStyleAccessible: string
+    mapStyleAccessibleDetail: string
+    mapStyleMuted: string
+    mapStyleMutedDetail: string
+    mapStyleNightNavigation: string
+    mapStyleNightNavigationDetail: string
+    mapStyleMinimal: string
+    mapStyleMinimalDetail: string
     mapNightFrom: string
     /** ETA milestone alerts. */
     etaMinutesAway: (minutes: number) => string
@@ -556,8 +571,7 @@ export interface Strings {
     units: string
     unitsFooter: string
     unitsGame: string
-    /** The list's sections: how the screen looks, what the cab's own displays show, the navigation (the map and the
-     * game's voice over it), and the apps. */
+    /** The Settings list's Personalize, Driving, Navigation, and Apps group headings. */
     screenSection: string
     cabSection: string
     navSection: string
@@ -768,6 +782,7 @@ export interface Strings {
     back: string
     /** General: the app's version, and the controls to reset or back up the player's choices. */
     general: string
+    /** The Settings list's less-frequent System tools group heading. */
     generalSection: string
     version: string
     resetAllSettings: string

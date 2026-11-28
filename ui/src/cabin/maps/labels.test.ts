@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { labelLines, placeLabels, scriptOf } from './labels'
+import { labelLines, placeLabels, scriptOf, showInMinimal } from './labels'
 
 const box = (x: number, y: number, width = 100, height = 30) => ({ x, y, width, height })
 
@@ -29,6 +29,18 @@ describe('labelLines', () => {
     expect(labelLines('Αθήνα', 'Atina')).toEqual({ first: 'Αθήνα', second: 'Atina' })
     // The other way round too: a Latin name for a player reading Cyrillic.
     expect(labelLines('Berlin', 'Берлин')).toEqual({ first: 'Berlin', second: 'Берлин' })
+  })
+})
+
+describe('showInMinimal', () => {
+  it('keeps larger settlements and labels without reliable population data', () => {
+    expect(showInMinimal(10000)).toBe(true)
+    expect(showInMinimal(0)).toBe(true)
+    expect(showInMinimal(Number.NaN)).toBe(true)
+  })
+
+  it('hides known smaller settlements', () => {
+    expect(showInMinimal(9999)).toBe(false)
   })
 })
 

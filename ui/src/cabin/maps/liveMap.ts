@@ -27,7 +27,7 @@ import {
   zoomOffsetFor,
 } from './camera'
 import { buildingFilter, type Canopy, canopiesOver } from './buildings'
-import { labelLines, placeLabels } from './labels'
+import { labelLines, placeLabels, showInMinimal } from './labels'
 import { drawPlaceIcon, parsePlaceIcon } from './placeIcons'
 import type { MapData } from './mapData'
 import { loadView, type SavedView, saveView } from './mapView'
@@ -49,17 +49,19 @@ import {
 } from './route'
 import { guidanceOf } from './guidance'
 import { type PinPlace, pinFeatures } from './nearbyPins'
-import type { MapMarker } from './routeLook'
+import type { MapMarker, MapStyle } from './routeLook'
 import {
   BUILDING_LAYER,
   MAP_SOURCE,
   mapStyle,
   NEARBY_SOURCE,
   OFFERED_SOURCE,
+  PLAYER_CLUSTERS_LAYER,
   PLAYERS_SOURCE,
   paintFor,
   placeImagesFor,
   placeKindFilter,
+  layoutFor,
   ROUTE_HEAD_SOURCE,
   ROUTE_SOURCE,
   routeOverrides,
@@ -115,6 +117,34 @@ const ROUTE_HEAD_STEP = 0.5
 /** How often, at most, the raised roads are read again from the tiles as they load, ms. */
 const RAISED_EVERY_MS = 500
 
+/** Count badges are local images so TruckersMP clustering needs no remote glyph/font service. */
+function playerClusterCount(id: string): string | null {
+  const match = /^westplay-player-cluster-(\d{1,2}|99\+)$/.exec(id)
+  return match?.[1] ?? null
+}
+
+function drawPlayerCluster(count: string): ImageData {
+  const canvas = document.createElement('canvas')
+  canvas.width = 72
+  canvas.height = 72
+  const context = canvas.getContext('2d')
+  if (!context) return new ImageData(canvas.width, canvas.height)
+  context.scale(2, 2)
+  context.beginPath()
+  context.arc(18, 18, 16, 0, Math.PI * 2)
+  context.fillStyle = '#0a84ff'
+  context.fill()
+  context.lineWidth = 2
+  context.strokeStyle = '#ffffff'
+  context.stroke()
+  context.fillStyle = '#ffffff'
+  context.font = `700 ${count.length > 2 ? 10 : 13}px "Instrument Sans", sans-serif`
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillText(count, 18, 18)
+  return context.getImageData(0, 0, canvas.width, canvas.height)
+}
+
 type Mode = 'follow' | 'browse' | 'return'
 
 interface LiveMap {
@@ -151,11 +181,13 @@ interface LiveMap {
   /** The canopies the truck is under, left out of the raised buildings (their ids, joined), and when they
    * were last looked for. */
   canopies: { hidden: string; at: number }
-  /** Place names, most important first, with their size on screen. */
-  labels: { marker: maplibregl.Marker; at: [number, number]; width: number; height: number }[]
+  /** Place names, most important first, with their size and population. */
+  labels: { marker: maplibregl.Marker; at: [number, number]; width: number; height: number; population: number }[]
   /** The appearance the page wants, and the one the map is painted in (they differ until it's restyled). */
   wanted: Appearance
   painted: Appearance
+  wantedStyle: MapStyle
+  paintedStyle: MapStyle
   /** The owned garages' cities the place icons show as the player's (`null`: not applied yet). */
   garagesShown: string | null
   /** TruckersMP's other players: how many were last drawn, when, and when the part of the map shown was last
@@ -266,12 +298,13 @@ function collectSamples() {
   })
 }
 
-function create(data: MapData, appearance: Appearance): LiveMap {
+function create(data: MapData, appearance: Appearance, style: MapStyle): LiveMap {
   const element = document.createElement('div')
   element.className = 'road-map'
+  element.classList.toggle('night-navigation', style === 'nightNavigation')
   const map = new maplibregl.Map({
     container: element,
-    style: mapStyle(appearance, data),
+    style: mapStyle(appearance, data, style),
     center: data.centre,
     zoom: 15,
     pitch: PITCH,
@@ -320,7 +353,7 @@ function create(data: MapData, appearance: Appearance): LiveMap {
     line(first, 'map-label-first')
     if (second) line(second, 'map-label-second')
     const marker = new maplibregl.Marker({ element, pitchAlignment: 'viewport', rotationAlignment: 'viewport' })
-    return { marker: marker.setLngLat(label.at), at: label.at, ...measured({ first, second }) }
+    return { marker: marker.setLngLat(label.at), at: label.at, population: label.population, ...measured({ first, second }) }
   })
   // Measured again once the type for every name is in: the fonts for other scripts load only when a page
   // first needs them, and until then the sizes are a fallback font's.
@@ -386,6 +419,8 @@ function create(data: MapData, appearance: Appearance): LiveMap {
     labels,
     wanted: appearance,
     painted: appearance,
+    wantedStyle: style,
+    paintedStyle: style,
     garagesShown: null,
     playersShown: 0,
     playersDrawn: 0,
@@ -420,12 +455,18 @@ function create(data: MapData, appearance: Appearance): LiveMap {
   // Place icons are drawn when the map first needs each (placeIcons.ts), and again once the type for their
   // names is in.
   map.on('styleimagemissing', ({ id }: { id: string }) => {
+    const count = playerClusterCount(id)
+    if (count !== null) {
+      if (!map.hasImage(id)) map.addImage(id, drawPlayerCluster(count), { pixelRatio: 2 })
+      return
+    }
     const icon = parsePlaceIcon(id)
     if (!icon || map.hasImage(id)) return
     const pixelRatio = window.devicePixelRatio || 1
+    const appearance = created.paintedStyle === 'nightNavigation' ? 'dark' : created.painted
     map.addImage(
       id,
-      drawPlaceIcon(icon.kind, icon.name, created.painted, pixelRatio, fontFamily, nameScale(), outlinedPins()),
+      drawPlaceIcon(icon.kind, icon.name, appearance, pixelRatio, fontFamily, nameScale(), outlinedPins()),
       { pixelRatio },
     )
   })
@@ -464,8 +505,8 @@ const DETAIL_FPS: Record<MapDetail, number> = { high: MAP_FPS, balanced: 45, low
  * the other players' trucks and the traffic shown or not. Retried each frame until the style has loaded.
  */
 function syncMapSettings(target: LiveMap) {
-  const { mapDetail, mapTrucks, mapTraffic } = useCabin.getState()
-  const key = `${mapDetail}:${mapTrucks}:${mapTraffic}`
+  const { mapDetail, mapTrucks, mapTraffic, mapStyle } = useCabin.getState()
+  const key = `${mapDetail}:${mapTrucks}:${mapTraffic}:${mapStyle}`
   if (target.settingsShown === key) return
   // Nothing is applied to a style still loading (and nothing is marked as applied): the next frame tries again.
   if (!target.map.isStyleLoaded()) return
@@ -475,8 +516,9 @@ function syncMapSettings(target: LiveMap) {
     }
   }
   // The buildings' own layer only exists once the map has its data, and the traffic's and the players' too.
-  show(BUILDING_LAYER, mapDetail !== 'low')
+  show(BUILDING_LAYER, mapDetail !== 'low' && mapStyle !== 'minimal')
   show('players', mapTrucks)
+  show(PLAYER_CLUSTERS_LAYER, mapTrucks)
   show('traffic', mapTraffic)
   show('traffic-estimated', mapTraffic)
   target.settingsShown = key
@@ -492,7 +534,8 @@ function syncMapLook(target: LiveMap) {
   const key = `${mapRoute}:${mapWeight}:${mapMarker}:${mapMarkerSize}`
   if (target.lookShown === key) return
   try {
-    for (const { layer, property, value } of routeOverrides(target.painted, mapRoute, mapWeight)) {
+    const appearance = target.paintedStyle === 'nightNavigation' ? 'dark' : target.painted
+    for (const { layer, property, value } of routeOverrides(appearance, mapRoute, mapWeight)) {
       if (target.map.getLayer(layer)) target.map.setPaintProperty(layer, property, value)
     }
   } catch {
@@ -656,6 +699,7 @@ function listen(target: LiveMap) {
   // it landed on (a pin, or one of the map's own place icons) and opens its card.
   map.on('click', (event) => {
     if (!target.interactive) return
+    if (expandPlayerCluster(target, event.point)) return
     if (target.offeredPick) {
       pickOffered(target, event.point, target.offeredPick)
       return
@@ -698,6 +742,25 @@ function browse(target: LiveMap) {
   useMapBrowsing.setState({ browsing: true })
 }
 
+/** A tap on a count badge zooms into the group; individual truck dots remain map decoration. */
+function expandPlayerCluster(target: LiveMap, point: maplibregl.Point): boolean {
+  const [feature] = target.map.queryRenderedFeatures(point, { layers: [PLAYER_CLUSTERS_LAYER] })
+  if (!feature || feature.geometry.type !== 'Point') return false
+  const clusterId = feature.properties?.cluster_id
+  const source = target.map.getSource<GeoJSONSource>(PLAYERS_SOURCE)
+  if (typeof clusterId !== 'number' || !source) return false
+  const center = feature.geometry.coordinates as [number, number]
+  void source
+    .getClusterExpansionZoom(clusterId)
+    .then((zoom) => {
+      if (target.map.getSource(PLAYERS_SOURCE) !== source) return
+      browse(target)
+      target.map.easeTo({ center, zoom: Math.min(zoom, MAX_ZOOM), duration: 420 })
+    })
+    .catch(() => {})
+  return true
+}
+
 function follow(target: LiveMap) {
   target.mode = 'follow'
   target.glide = null
@@ -731,12 +794,18 @@ function setInteractive(target: LiveMap, interactive: boolean) {
  * loaded" check also waits for every tile, which never settles while driving: a switch made then was lost.)
  */
 function syncAppearance(target: LiveMap) {
-  if (target.painted === target.wanted) return
+  if (target.painted === target.wanted && target.paintedStyle === target.wantedStyle) return
   try {
-    for (const { layer, property, value } of paintFor(target.wanted)) {
+    for (const { layer, property, value } of paintFor(target.wanted, target.wantedStyle)) {
       target.map.setPaintProperty(layer, property, value)
     }
+    for (const { layer, property, value } of layoutFor(target.wantedStyle)) {
+      if (target.map.getLayer(layer)) target.map.setLayoutProperty(layer, property, value)
+    }
     target.painted = target.wanted
+    target.paintedStyle = target.wantedStyle
+    target.element.classList.toggle('night-navigation', target.paintedStyle === 'nightNavigation')
+    target.labelsPlacedFor = null
     // The player's own route colour and weight go on over the appearance's: they're theirs, not the look's.
     target.lookShown = ''
     // Names' colours follow the appearance.
@@ -957,7 +1026,8 @@ export function showTraffic(stretches: readonly TrafficStretch[], estimated = fa
 }
 
 /** Draws the place icons the map has again, for its appearance (names' colours) and type. */
-function redrawPlaceIcons({ map, painted }: LiveMap) {
+function redrawPlaceIcons({ map, painted, paintedStyle }: LiveMap) {
+  const appearance = paintedStyle === 'nightNavigation' ? 'dark' : painted
   const pixelRatio = window.devicePixelRatio || 1
   const fontFamily = getComputedStyle(document.body).fontFamily
   for (const id of map.listImages()) {
@@ -965,7 +1035,7 @@ function redrawPlaceIcons({ map, painted }: LiveMap) {
     if (icon?.name) {
       map.updateImage(
         id,
-        drawPlaceIcon(icon.kind, icon.name, painted, pixelRatio, fontFamily, nameScale(), outlinedPins()),
+        drawPlaceIcon(icon.kind, icon.name, appearance, pixelRatio, fontFamily, nameScale(), outlinedPins()),
       )
     }
   }
@@ -986,15 +1056,17 @@ export function showLiveMap(
   interactive: boolean,
 ): () => void {
   collectSamples()
+  const style = useCabin.getState().mapStyle
   if (live?.data !== data) {
     if (frame !== null) cancelAnimationFrame(frame)
     frame = null
     live?.map.remove()
-    live = create(data, appearance)
+    live = create(data, appearance, style)
     // Development: the map, for inspecting it from the browser's console.
     if (import.meta.env.DEV) Object.assign(window, { westplayMap: live.map })
   }
   live.wanted = appearance
+  live.wantedStyle = style
   syncAppearance(live)
   const entry = { element: host, interactive }
   hosts.push(entry)
@@ -1187,6 +1259,12 @@ export function setLiveMapAppearance(appearance: Appearance) {
   syncAppearance(live)
 }
 
+export function setLiveMapStyle(style: MapStyle) {
+  if (!live) return
+  live.wantedStyle = style
+  syncAppearance(live)
+}
+
 /**
  * Shows the whole route ahead at once, from above (the Maps app's button): the player checks its shape, then
  * the arrow brings the chase view back. Nothing without a route drawn.
@@ -1300,14 +1378,16 @@ export function zoomLiveMap(direction: 1 | -1) {
  */
 function showLabels(target: LiveMap) {
   const { map, labels } = target
+  const minimal = target.paintedStyle === 'minimal'
   const centre = map.getCenter().toArray() as [number, number]
   const { clientWidth: width, clientHeight: height } = map.getContainer()
   // Only when the view has changed: placing them projects every name.
-  const view = `${centre} ${map.getZoom()} ${map.getBearing()} ${map.getPitch()} ${width}x${height}`
+  const view = `${target.paintedStyle} ${centre} ${map.getZoom()} ${map.getBearing()} ${map.getPitch()} ${width}x${height}`
   if (view === target.labelsPlacedFor) return
   target.labelsPlacedFor = view
   const range = labelRange(map.getZoom(), width)
   const boxes = labels.map((label) => {
+    if (minimal && !showInMinimal(label.population)) return null
     if (metresBetween(centre, label.at) > range) return null
     const { x, y } = map.project(label.at)
     if (x < -label.width || x > width + label.width || y < -label.height || y > height + label.height) return null

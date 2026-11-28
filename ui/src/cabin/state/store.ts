@@ -355,7 +355,9 @@ export function applyProfileSnapshot(snapshot: Record<string, unknown>): Partial
   if (typeof snapshot.mapOver === 'boolean') result.mapOver = snapshot.mapOver
   if (typeof snapshot.mapCompass === 'boolean') result.mapCompass = snapshot.mapCompass
   if (typeof snapshot.mapScale === 'boolean') result.mapScale = snapshot.mapScale
-  if (snapshot.mapStyle !== undefined) result.mapStyle = snapshot.mapStyle as any
+  if (snapshot.mapStyle !== undefined) {
+    result.mapStyle = MAP_STYLES.includes(snapshot.mapStyle as MapStyle) ? (snapshot.mapStyle as MapStyle) : 'standard'
+  }
   if (typeof snapshot.mapNightStart === 'number') result.mapNightStart = snapshot.mapNightStart as any
   if (snapshot.mapPins !== undefined) result.mapPins = snapshot.mapPins as any
   if (typeof snapshot.mapPinFuel === 'boolean') result.mapPinFuel = snapshot.mapPinFuel

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLook } from '../state/hooks'
-import { setLiveMapAppearance, showLiveMap } from './liveMap'
+import { useCabin } from '../state/store'
+import { setLiveMapAppearance, setLiveMapStyle, showLiveMap } from './liveMap'
 import type { MapData } from './mapData'
 import './maps.css'
 
@@ -12,6 +13,7 @@ import './maps.css'
 export function RoadMap({ data, interactive }: { data: MapData; interactive: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const { appearance } = useLook()
+  const style = useCabin((state) => state.mapStyle)
   // The appearance as of now, for when the map is shown (outside render).
   const appearanceRef = useRef(appearance)
   useLayoutEffect(() => {
@@ -25,6 +27,7 @@ export function RoadMap({ data, interactive }: { data: MapData; interactive: boo
 
   // Light and dark: restyled in place, fading like the rest of the UI.
   useEffect(() => setLiveMapAppearance(appearance), [appearance])
+  useEffect(() => setLiveMapStyle(style), [style])
 
-  return <div ref={host} className="road-map-host" />
+  return <div ref={host} className={`road-map-host${style === 'nightNavigation' ? ' night-navigation' : ''}`} />
 }

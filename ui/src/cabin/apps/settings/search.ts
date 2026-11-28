@@ -14,9 +14,9 @@ export interface SettingsEntry {
  * (Appearance, Dashboard, Home Screen, Sound) and the map's and the player's. Built from the cabin's words, so a
  * search matches what the player sees, in their language.
  *
- * A row's `section` is where it is, as a result says it: a row on the list names the list's own section (Screen, The
- * Cab, Navigation, Apps), and a row within a page names that page — so "Off" under Dashboard reads "Dashboard",
- * never "The Cab" beside the row that opens it.
+ * A row's `section` is where it is, as a result says it: a row on the list names the list's own group (Personalize,
+ * Driving, Navigation, Apps, System), and a row within a page names that page — so "Off" under Dashboard reads
+ * "Dashboard", never "Driving" beside the row that opens it.
  */
 export function settingsEntries(text: Strings): SettingsEntry[] {
   const s = text.settings

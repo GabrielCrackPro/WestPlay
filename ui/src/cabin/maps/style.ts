@@ -10,7 +10,13 @@ import type { Appearance } from '../state/appearance'
 import type { MapData } from './mapData'
 import { PLACE_ICON_PREFIX, PLACE_ICON_SIZE, SHADOW_ROOM } from './placeIcons'
 import { pixelsPerMetre } from './projection'
-import { type MapRouteColour, type MapRouteWeight, ROUTE_COLOURS, ROUTE_WEIGHT_SCALE } from './routeLook'
+import {
+  type MapRouteColour,
+  type MapRouteWeight,
+  type MapStyle,
+  ROUTE_COLOURS,
+  ROUTE_WEIGHT_SCALE,
+} from './routeLook'
 
 /**
  * The map's look, in the spirit of Apple Maps: calm ground, white streets with faint casings, fast roads in
@@ -105,6 +111,11 @@ interface Palette {
   route: { fill: string; casing: string }
   /** A route offered but not picked (Directions), and its edge. */
   offered: { fill: string; casing: string }
+  /** Stronger width differences for road classes, used by the color-accessible treatment. */
+  roadWidthScale?: Partial<Record<Exclude<RoadClass, 'rail'>, number>>
+  /** Minimal treatment hides minor roads and 3D buildings without removing navigation layers. */
+  hideMinorRoads?: boolean
+  hideBuildings?: boolean
 }
 
 const PALETTES: Record<Appearance, Palette> = {
@@ -134,38 +145,203 @@ const PALETTES: Record<Appearance, Palette> = {
     route: { fill: '#2f7cf6', casing: '#1559c9' },
     offered: { fill: '#a9c7f5', casing: '#7d9fd6' },
   },
-  // Apple's dark map (sampled from the owner's screenshots of it, 2026-10-22): slate-blue ground, its
-  // buildings a lighter slate, deep blue water, teal parks; the roads light lines further out and dark
-  // bands closer in, darker than the ground, with no shadow.
+  // AMOLED dark map: pure-black ground with restrained navy surfaces, teal parks, and roads that stay
+  // legible at every zoom; the route remains the brightest navigation cue.
   dark: {
-    ground: '#374d64',
-    water: '#1b3479',
-    areas: ['#33465c', '#3b5169', '#4d6785', '#005d5b'],
-    buildings: '#455f7d',
+    ground: '#000000',
+    water: '#07111b',
+    areas: ['#090d13', '#101722', '#18232f', '#07352a'],
+    buildings: '#202a35',
     roads: {
-      rail: { fill: '#56667e', casing: '#56667e' },
-      minor: { fill: '#2e343f', casing: '#29303a' },
-      local: { fill: '#2e343f', casing: '#29303a' },
-      trunk: { fill: '#2e343f', casing: '#29303a' },
-      motorway: { fill: '#2e343f', casing: '#29303a' },
+      rail: { fill: '#3b4654', casing: '#3b4654' },
+      minor: { fill: '#28313c', casing: '#202832' },
+      local: { fill: '#28313c', casing: '#202832' },
+      trunk: { fill: '#28313c', casing: '#202832' },
+      motorway: { fill: '#28313c', casing: '#202832' },
     },
     roadsFar: {
-      rail: { fill: '#56667e', casing: '#56667e' },
-      minor: { fill: '#56667e', casing: '#334459' },
-      local: { fill: '#63738b', casing: '#334459' },
-      trunk: { fill: '#6d7e97', casing: '#334459' },
-      motorway: { fill: '#7888a2', casing: '#334459' },
+      rail: { fill: '#3b4654', casing: '#3b4654' },
+      minor: { fill: '#3b4654', casing: '#111820' },
+      local: { fill: '#4b5969', casing: '#111820' },
+      trunk: { fill: '#59697a', casing: '#111820' },
+      motorway: { fill: '#68798b', casing: '#111820' },
     },
     roadShadow: 'rgb(0 0 0 / 0)',
-    tunnel: '#334457',
+    tunnel: '#101923',
     route: { fill: '#3d8bff', casing: '#1b4a96' },
     // Lighter than the ground (the old dark grey-blue vanished into the slate).
     offered: { fill: '#7f9bcb', casing: '#45608f' },
   },
 }
 
-export function groundColor(appearance: Appearance): string {
-  return PALETTES[appearance].ground
+/** Alternative treatments use only the vector data WestPlay has; routes and place pins remain prominent. */
+function paletteFor(appearance: Appearance, style: MapStyle): Palette {
+  const base = PALETTES[appearance]
+  if (style === 'standard') return base
+
+  if (style === 'highContrast') {
+    return appearance === 'light'
+      ? {
+          ...base,
+          ground: '#fbfaf6',
+          water: '#b7e0f3',
+          areas: ['#e8e9e4', '#f0f1ed', '#e4e6e1', '#dce9d5'],
+          roads: {
+            rail: { fill: '#647282', casing: '#647282' },
+            minor: { fill: '#ffffff', casing: '#aab4bd' },
+            local: { fill: '#ffffff', casing: '#65788b' },
+            trunk: { fill: '#f5a15d', casing: '#a74800' },
+            motorway: { fill: '#4d79a5', casing: '#203f61' },
+          },
+          roadWidthScale: { minor: 0.86, local: 1, trunk: 1.24, motorway: 1.48 },
+          roadShadow: 'rgb(25 28 34 / 0.48)',
+          tunnel: '#d8d2c7',
+        }
+      : {
+          ...base,
+          water: '#071a2a',
+          areas: ['#0c1118', '#121a23', '#1b2631', '#102d27'],
+          roads: {
+            rail: { fill: '#8b98a6', casing: '#8b98a6' },
+            minor: { fill: '#566271', casing: '#121a23' },
+            local: { fill: '#8997a5', casing: '#121a23' },
+            trunk: { fill: '#ffc078', casing: '#75431c' },
+            motorway: { fill: '#8acbfa', casing: '#284c69' },
+          },
+          roadsFar: {
+            rail: { fill: '#aab5bf', casing: '#aab5bf' },
+            minor: { fill: '#6d7a88', casing: '#111820' },
+            local: { fill: '#9aa8b5', casing: '#111820' },
+            trunk: { fill: '#ffd19a', casing: '#111820' },
+            motorway: { fill: '#b1e0ff', casing: '#111820' },
+          },
+          roadWidthScale: { minor: 0.86, local: 1, trunk: 1.24, motorway: 1.48 },
+          roadShadow: 'rgb(0 0 0 / 0)',
+        }
+  }
+
+  if (style === 'muted') {
+    return appearance === 'light'
+      ? {
+          ...base,
+          ground: '#f3f2ef',
+          water: '#d8e0e3',
+          areas: ['#e7e7e4', '#e7e7e4', '#e2e3e0', '#dce4d8'],
+          buildings: '#d9dad6',
+          roads: {
+            rail: { fill: '#bcbdbd', casing: '#bcbdbd' },
+            minor: { fill: '#ffffff', casing: '#e4e4e2' },
+            local: { fill: '#ffffff', casing: '#d8d9d8' },
+            trunk: { fill: '#b0b2b4', casing: '#a9abad' },
+            motorway: { fill: '#a6a8aa', casing: '#9fa1a4' },
+          },
+          roadShadow: 'rgb(40 40 38 / 0.3)',
+          tunnel: '#dedbd3',
+        }
+      : {
+          ...base,
+          water: '#080d12',
+          areas: ['#080b0f', '#0b1015', '#10161b', '#0b2019'],
+          buildings: '#151a20',
+          roads: {
+            rail: { fill: '#323941', casing: '#323941' },
+            minor: { fill: '#20262d', casing: '#151a20' },
+            local: { fill: '#252c34', casing: '#151a20' },
+            trunk: { fill: '#2b333d', casing: '#151a20' },
+            motorway: { fill: '#323b46', casing: '#151a20' },
+          },
+          roadsFar: {
+            rail: { fill: '#343b43', casing: '#343b43' },
+            minor: { fill: '#252b32', casing: '#11161b' },
+            local: { fill: '#2c333b', casing: '#11161b' },
+            trunk: { fill: '#343c46', casing: '#11161b' },
+            motorway: { fill: '#3b444f', casing: '#11161b' },
+          },
+          roadShadow: 'rgb(0 0 0 / 0)',
+          tunnel: '#0b1015',
+        }
+  }
+
+  if (style === 'nightNavigation') {
+    return {
+      ...PALETTES.dark,
+      water: '#03080d',
+      areas: ['#030507', '#070b10', '#0b1016', '#06150f'],
+      buildings: '#0c1117',
+      roads: {
+        rail: { fill: '#202a34', casing: '#202a34' },
+        minor: { fill: '#1b242e', casing: '#080c11' },
+        local: { fill: '#273542', casing: '#080c11' },
+        trunk: { fill: '#637b8f', casing: '#111b24' },
+        motorway: { fill: '#a9becd', casing: '#263744' },
+      },
+      roadsFar: {
+        rail: { fill: '#333f4b', casing: '#333f4b' },
+        minor: { fill: '#28323d', casing: '#080c11' },
+        local: { fill: '#3e4f60', casing: '#080c11' },
+        trunk: { fill: '#879eaf', casing: '#111b24' },
+        motorway: { fill: '#d0dce5', casing: '#263744' },
+      },
+      roadShadow: 'rgb(0 0 0 / 0)',
+      tunnel: '#05090e',
+    }
+  }
+
+  return {
+    ...base,
+    ground: appearance === 'light' ? '#f5f4f0' : '#000000',
+    water: appearance === 'light' ? '#dce4e8' : '#070b10',
+    areas:
+      appearance === 'light'
+        ? ['#ececea', '#efefed', '#e9e9e7', '#e1e7de']
+        : ['#070a0e', '#0a0e13', '#0d1218', '#0a1711'],
+    buildings: appearance === 'light' ? '#e5e5e1' : '#11161b',
+    roads:
+      appearance === 'light'
+        ? {
+            rail: { fill: '#aeb4b8', casing: '#aeb4b8' },
+            minor: { fill: '#ffffff', casing: '#e2e3e2' },
+            local: { fill: '#ffffff', casing: '#d9dad9' },
+            trunk: { fill: '#b8bbbe', casing: '#b0b3b6' },
+            motorway: { fill: '#aeb2b6', casing: '#a6aaae' },
+          }
+        : {
+            rail: { fill: '#343a42', casing: '#343a42' },
+            minor: { fill: '#20252b', casing: '#15191e' },
+            local: { fill: '#252b32', casing: '#15191e' },
+            trunk: { fill: '#303740', casing: '#15191e' },
+            motorway: { fill: '#373f48', casing: '#15191e' },
+          },
+    roadsFar:
+      appearance === 'dark'
+        ? {
+            rail: { fill: '#343a42', casing: '#343a42' },
+            minor: { fill: '#252b32', casing: '#11161b' },
+            local: { fill: '#2c333b', casing: '#11161b' },
+            trunk: { fill: '#343c46', casing: '#11161b' },
+            motorway: { fill: '#3b444f', casing: '#11161b' },
+          }
+        : undefined,
+    roadShadow: appearance === 'light' ? 'rgb(40 40 38 / 0.3)' : 'rgb(0 0 0 / 0)',
+    tunnel: appearance === 'light' ? '#dedbd3' : '#0b1015',
+    hideMinorRoads: true,
+    hideBuildings: true,
+  }
+}
+
+export function groundColor(appearance: Appearance, style: MapStyle = 'standard'): string {
+  return paletteFor(appearance, style).ground
+}
+
+export function mapStylePreviewColors(appearance: Appearance, style: MapStyle) {
+  const palette = paletteFor(appearance, style)
+  return {
+    ground: palette.ground,
+    water: palette.water,
+    localRoad: palette.roads.local.fill,
+    majorRoad: palette.roads.motorway.fill,
+    route: palette.route.fill,
+  }
 }
 
 type DrawnClass = Exclude<RoadClass, 'rail'>
@@ -249,8 +425,10 @@ const TYPICAL_WIDTH: Record<DrawnClass, number> = { motorway: 16, trunk: 12, loc
 function roadWidth(
   roadClass: DrawnClass,
   extra: number | ((zoom: number) => number),
+  palette: Palette,
 ): DataDrivenPropertyValueSpecification<number> {
   const extraAt = typeof extra === 'number' ? () => extra : extra
+  const widthScale = palette.roadWidthScale?.[roadClass] ?? 1
   const lanes: ExpressionSpecification = [
     'min',
     1.2,
@@ -260,7 +438,11 @@ function roadWidth(
     zoom,
     [
       '+',
-      ['max', ['*', pixels, lanes], ['*', ['get', 'width'], pixelsPerMetre(zoom)]],
+      [
+        '*',
+        ['max', ['*', pixels, lanes], ['*', ['get', 'width'], pixelsPerMetre(zoom)]],
+        widthScale,
+      ],
       extraAt(zoom),
     ] as ExpressionSpecification,
   ])
@@ -279,6 +461,7 @@ function buildingLayer(palette: Palette): LayerSpecification {
     source: MAP_SOURCE,
     'source-layer': 'building',
     minzoom: BUILDING_ZOOM,
+    layout: { visibility: palette.hideBuildings ? 'none' : 'visible' },
     paint: {
       'fill-extrusion-color': palette.buildings,
       'fill-extrusion-height': ['get', 'height'],
@@ -345,11 +528,15 @@ function levelLayers(palette: Palette, roads: DrawnClass[], level: number): Laye
     source: MAP_SOURCE,
     'source-layer': 'road',
     filter: ['all', filter(roadClass), ['!', IN_TUNNEL]],
-    layout: { 'line-cap': cap, 'line-join': 'round' },
+    layout: {
+      'line-cap': cap,
+      'line-join': 'round',
+      ...(palette.hideMinorRoads && roadClass === 'minor' ? { visibility: 'none' as const } : {}),
+    },
     paint: {
       'line-color': palette.roadShadow,
       // Barely there zoomed out (a whole network of shadows turns to smudge), full from street level.
-      'line-width': roadWidth(roadClass, (zoom) => Math.min(7, Math.max(0, (zoom - 11) * 1.75))),
+      'line-width': roadWidth(roadClass, (zoom) => Math.min(7, Math.max(0, (zoom - 11) * 1.75)), palette),
       'line-blur': ['interpolate', ['linear'], ['zoom'], 11, 0.5, 15, 5],
       'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 1],
       'line-translate': [0, 2],
@@ -363,8 +550,13 @@ function levelLayers(palette: Palette, roads: DrawnClass[], level: number): Laye
     source: MAP_SOURCE,
     'source-layer': 'road',
     filter: filter(roadClass),
-    layout: { 'line-cap': cap, 'line-join': 'round', 'line-sort-key': ['case', IN_TUNNEL, 0, 1] },
-    paint: { 'line-color': color(roadClass, 'casing'), 'line-width': roadWidth(roadClass, 2) },
+    layout: {
+      'line-cap': cap,
+      'line-join': 'round',
+      'line-sort-key': ['case', IN_TUNNEL, 0, 1],
+      ...(palette.hideMinorRoads && roadClass === 'minor' ? { visibility: 'none' as const } : {}),
+    },
+    paint: { 'line-color': color(roadClass, 'casing'), 'line-width': roadWidth(roadClass, 2, palette) },
   }))
   const fills: LayerSpecification[] = roads.map((roadClass) => ({
     id: `road-${roadClass}${suffix}`,
@@ -372,8 +564,13 @@ function levelLayers(palette: Palette, roads: DrawnClass[], level: number): Laye
     source: MAP_SOURCE,
     'source-layer': 'road',
     filter: filter(roadClass),
-    layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['case', IN_TUNNEL, 0, 1] },
-    paint: { 'line-color': color(roadClass, 'fill'), 'line-width': roadWidth(roadClass, 0) },
+    layout: {
+      'line-cap': 'round',
+      'line-join': 'round',
+      'line-sort-key': ['case', IN_TUNNEL, 0, 1],
+      ...(palette.hideMinorRoads && roadClass === 'minor' ? { visibility: 'none' as const } : {}),
+    },
+    paint: { 'line-color': color(roadClass, 'fill'), 'line-width': roadWidth(roadClass, 0, palette) },
   }))
   return [...shadows, ...casings, ...fills]
 }
@@ -470,6 +667,8 @@ export const OFFERED_SOURCE = 'westplay-offered'
 export const TRAFFIC_SOURCE = 'westplay-traffic'
 /** TruckersMP's other players (truckersmp.ts): points. */
 export const PLAYERS_SOURCE = 'westplay-players'
+/** Count badges for clustered TruckersMP players. */
+export const PLAYER_CLUSTERS_LAYER = 'player-clusters'
 /** The places a list offers (Destinations' Find nearby and its search, nearbyPins.ts): points, drawn as the
  * badge of their kind, over the map's own places. */
 export const NEARBY_SOURCE = 'westplay-nearby'
@@ -502,14 +701,31 @@ function trafficLayers(): LayerSpecification[] {
   return [layer('traffic-estimated', true), layer('traffic', false)]
 }
 
-/** The other players' trucks: small dots in Apple's blue with a white edge, see-through so they hide nothing
- * under them (owner 2026-10-21), the same on either appearance, under the road numbers and places. */
+/** Other trucks are grouped into blue count badges at city zoom; at closer zoom their individual dots show. */
 function playerLayers(): LayerSpecification[] {
   return [
+    {
+      id: PLAYER_CLUSTERS_LAYER,
+      type: 'symbol',
+      source: PLAYERS_SOURCE,
+      filter: ['has', 'point_count'],
+      layout: {
+        'icon-image': [
+          'concat',
+          'westplay-player-cluster-',
+          ['case', ['>', ['get', 'point_count'], 99], '99+', ['to-string', ['get', 'point_count']]],
+        ],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-pitch-alignment': 'viewport',
+        'icon-rotation-alignment': 'viewport',
+      },
+    },
     {
       id: 'players',
       type: 'circle',
       source: PLAYERS_SOURCE,
+      filter: ['!', ['has', 'point_count']],
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 13, 4, 16, 6, 18, 9],
         'circle-color': '#0a84ff',
@@ -710,8 +926,12 @@ const COMPANY_MIN_ZOOM = 13
 const TRANSIT_MIN_ZOOM = 10
 
 /** The map's style, drawing `data`'s tiles (`null`: no source, for reading paint properties alone). */
-export function mapStyle(appearance: Appearance, data: MapData | null): StyleSpecification {
-  const palette = PALETTES[appearance]
+export function mapStyle(
+  appearance: Appearance,
+  data: MapData | null,
+  style: MapStyle = 'standard',
+): StyleSpecification {
+  const palette = paletteFor(appearance, style)
   const roads = roadLayers(palette)
   const [ground, ...raised] = roads.levels
   return {
@@ -734,7 +954,14 @@ export function mapStyle(appearance: Appearance, data: MapData | null): StyleSpe
           [ROUTE_HEAD_SOURCE]: { type: 'geojson', data: NO_LINE },
           [OFFERED_SOURCE]: { type: 'geojson', data: NO_LINE },
           [TRAFFIC_SOURCE]: { type: 'geojson', data: NO_LINE },
-          [PLAYERS_SOURCE]: { type: 'geojson', data: NO_LINE },
+          [PLAYERS_SOURCE]: {
+            type: 'geojson',
+            data: NO_LINE,
+            cluster: true,
+            clusterRadius: 44,
+            clusterMaxZoom: 13,
+            clusterMinPoints: 2,
+          },
           [NEARBY_SOURCE]: { type: 'geojson', data: NO_LINE },
         }
       : {},
@@ -780,13 +1007,16 @@ export function mapStyle(appearance: Appearance, data: MapData | null): StyleSpe
 }
 
 /** Every paint property of the style for `appearance`, to restyle a live map (at once, see TRANSITION). */
-export function paintFor(appearance: Appearance): { layer: string; property: string; value: unknown }[] {
+export function paintFor(
+  appearance: Appearance,
+  style: MapStyle = 'standard',
+): { layer: string; property: string; value: unknown }[] {
   // With the layers only a map with its data has (the routes offered, traffic, players), too: they'd keep
   // the appearance the map was made in otherwise (owner 2026-10-21: the other routes offered stayed dark
   // in light mode).
-  const palette = PALETTES[appearance]
+  const palette = paletteFor(appearance, style)
   const layers = [
-    ...mapStyle(appearance, null).layers,
+    ...mapStyle(appearance, null, style).layers,
     ...offeredLayers(palette),
     ...trafficLayers(),
     ...playerLayers(),
@@ -802,4 +1032,19 @@ export function paintFor(appearance: Appearance): { layer: string; property: str
 
 /** Paint changes (light ↔ dark) are instant: the whole screen crossfades as the appearance changes, the map
  * with it (state/launch.ts). */
+/** Layout changes that cannot be handled by paint alone when the selected treatment changes on a live map. */
+export function layoutFor(style: MapStyle): { layer: string; property: 'visibility'; value: 'visible' | 'none' }[] {
+  const visibility = style === 'minimal' ? 'none' : 'visible'
+  const changes: { layer: string; property: 'visibility'; value: 'visible' | 'none' }[] = [
+    { layer: BUILDING_LAYER, property: 'visibility', value: visibility },
+  ]
+  for (let level = 0; level < ROAD_LEVELS; level++) {
+    const suffix = level === 0 ? '' : `-${level}`
+    for (const layer of [`road-minor-shadow${suffix}`, `road-minor-casing${suffix}`, `road-minor${suffix}`]) {
+      changes.push({ layer, property: 'visibility', value: visibility })
+    }
+  }
+  return changes
+}
+
 export const TRANSITION = { duration: 0, delay: 0 }

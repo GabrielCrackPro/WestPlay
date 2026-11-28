@@ -83,11 +83,30 @@ const SQUARE_KINDS: ReadonlySet<PlaceKind> = new Set(['parking', 'ferry', 'train
 /** A square badge's corner radius, as a share of its side (Apple's transit squares). */
 const SQUARE_CORNER = 0.26
 
+export function placeBadgeShape(kind: PlaceKind): 'circle' | 'square' {
+  return SQUARE_KINDS.has(kind) ? 'square' : 'circle'
+}
+
+function badgePath(
+  context: CanvasRenderingContext2D,
+  kind: PlaceKind,
+  centre: { x: number; y: number },
+  radius: number,
+) {
+  context.beginPath()
+  if (placeBadgeShape(kind) === 'square') {
+    const side = radius * 2
+    context.roundRect(centre.x - radius, centre.y - radius, side, side, side * SQUARE_CORNER)
+  } else {
+    context.arc(centre.x, centre.y, radius, 0, Math.PI * 2)
+  }
+}
+
 /** The glyph's colour: white, or near black on a light badge. */
 const GLYPH_COLOURS: Partial<Record<PlaceKind, string>> = { dealer: '#2a2208' }
 
 /** Behind names, so they read over roads: the map's ground (style.ts). */
-const HALOS: Record<Appearance, string> = { light: 'rgb(244 241 235 / 0.92)', dark: 'rgb(55 77 100 / 0.92)' }
+const HALOS: Record<Appearance, string> = { light: 'rgb(244 241 235 / 0.92)', dark: 'rgb(0 0 0 / 0.94)' }
 
 /** The image name for a place of `kind`, named `name` or not. */
 export function placeIconName(kind: PlaceKind, name?: string): string {
@@ -164,22 +183,15 @@ export function drawPlaceIcon(
   fill.addColorStop(0, outlined ? OUTLINE_FILL[appearance] : towards(COLOURS[kind], 255, 0.18))
   fill.addColorStop(1, outlined ? OUTLINE_FILL[appearance] : COLOURS[kind])
   context.fillStyle = fill
-  context.beginPath()
-  if (SQUARE_KINDS.has(kind)) {
-    const side = radius * 2
-    context.roundRect(centre.x - radius, centre.y - radius, side, side, side * SQUARE_CORNER)
-  } else {
-    context.arc(centre.x, centre.y, radius, 0, Math.PI * 2)
-  }
+  badgePath(context, kind, centre, radius)
   context.fill()
   context.restore()
   if (outlined) {
-    context.beginPath()
-    context.arc(centre.x, centre.y, radius - OUTLINE_WIDTH / 2, 0, Math.PI * 2)
+    badgePath(context, kind, centre, radius - OUTLINE_WIDTH / 2)
     context.strokeStyle = COLOURS[kind]
     context.lineWidth = OUTLINE_WIDTH
   } else {
-    context.strokeStyle = 'rgb(0 0 0 / 0.18)'
+    context.strokeStyle = appearance === 'dark' ? 'rgb(255 255 255 / 0.4)' : 'rgb(0 0 0 / 0.18)'
     context.lineWidth = 1
   }
   context.stroke()
@@ -191,7 +203,7 @@ export function drawPlaceIcon(
   glyph.height = canvas.height
   const pen = glyph.getContext('2d')
   if (pen) {
-    const scale = (PLACE_ICON_SIZE * 0.62) / 24
+    const scale = (PLACE_ICON_SIZE * 0.68) / 24
     pen.scale(pixelRatio, pixelRatio)
     pen.translate(centre.x - 12 * scale, centre.y - 12 * scale)
     pen.scale(scale, scale)

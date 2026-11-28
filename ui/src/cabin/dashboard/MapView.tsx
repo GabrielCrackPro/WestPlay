@@ -40,6 +40,7 @@ export function MapView({ interactive = false }: { interactive?: boolean }) {
   const limitAvailable = useLive((state) => (state.telemetry?.navigationSpeedLimit ?? 0) > 0)
   const data = useMapData()
   const hvtMap = useLive((state) => state.hvtMap)
+  const mapStyle = useCabin((state) => state.mapStyle)
   const showLimit = useCabin((state) => state.mapLimit)
   const warnOver = useCabin((state) => state.mapOver)
   const text = useText()
@@ -86,7 +87,9 @@ export function MapView({ interactive = false }: { interactive?: boolean }) {
   }
 
   return (
-    <div className={`map-tile${interactive ? '' : ' dashboard'}${night ? ' night' : ''}`}>
+    <div
+      className={`map-tile${interactive ? '' : ' dashboard'}${night ? ' night' : ''}${mapStyle === 'nightNavigation' ? ' night-navigation' : ''}`}
+    >
       {data ? (
         <RoadMap data={data} interactive={interactive} />
       ) : data === undefined ? (

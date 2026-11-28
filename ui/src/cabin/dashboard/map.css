@@ -3,7 +3,11 @@
 /* The map follows the appearance (dark map in dark mode, daytime map in light mode); the whole screen
    crossfades as it changes (state/launch.ts). */
 .map-tile {
-  --map-ground: #374d64;
+  --map-ground: #000000;
+  --map-glass: rgb(7 9 13 / 0.82);
+  --map-glass-rim: rgb(255 255 255 / 0.14);
+  --glass: var(--map-glass);
+  --glass-rim: var(--map-glass-rim);
   position: relative;
   flex: 1;
   border-radius: var(--panel-radius);
@@ -92,6 +96,22 @@
 
 .appearance-light .map-tile {
   --map-ground: #f4f1eb;
+  --map-glass: rgb(255 255 255 / 0.84);
+  --map-glass-rim: rgb(255 255 255 / 0.76);
+}
+
+.map-tile.night-navigation {
+  --map-ground: #000;
+  --map-glass: rgb(9 13 18 / 0.9);
+  --map-glass-rim: rgb(255 255 255 / 0.08);
+}
+
+.appearance-light .map-tile.night-navigation .map-light {
+  opacity: 0;
+}
+
+.map-tile.night-navigation .map-controls .glass {
+  color: #f3f6fa;
 }
 
 .appearance-light .map-light {
@@ -164,13 +184,13 @@
   font-size: calc(24px * var(--text-scale, 1));
   font-weight: 500;
   color: #fff;
-  background: rgb(20 22 26 / 0.55);
+  background: var(--map-glass);
   box-shadow: 0 2px 12px rgb(0 0 0 / 0.18);
 }
 
 .appearance-light .eta-pill {
   color: #14161a;
-  background: rgb(255 255 255 / 0.78);
+  background: var(--map-glass);
   box-shadow: 0 2px 12px rgb(0 0 0 / 0.1);
 }
 
@@ -213,7 +233,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: rgb(20 22 26 / 0.7);
+  background: var(--map-glass);
   color: #fff;
   font-size: calc(20px * var(--text-scale, 1));
   font-weight: 700;
@@ -222,7 +242,7 @@
 
 .appearance-light .drive-badge {
   color: #14161a;
-  background: rgb(255 255 255 / 0.85);
+  background: var(--map-glass);
 }
 
 .drive-badge.hazard {
@@ -266,7 +286,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgb(20 22 26 / 0.7);
+  background: var(--map-glass);
   color: #fff;
   transition:
     color var(--motion-duration) var(--motion-ease),
@@ -279,7 +299,7 @@
 
 .appearance-light .speed-badge {
   color: #14161a;
-  background: rgb(255 255 255 / 0.88);
+  background: var(--map-glass);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
 }
 

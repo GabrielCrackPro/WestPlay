@@ -1,7 +1,15 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec'
 import { describe, expect, it } from 'vitest'
 import type { MapData } from './mapData'
-import { mapStyle } from './style'
+import { MAP_STYLES } from './routeLook'
+import {
+  groundColor,
+  layoutFor,
+  mapStyle,
+  mapStylePreviewColors,
+  PLAYER_CLUSTERS_LAYER,
+  PLAYERS_SOURCE,
+} from './style'
 
 const data: MapData = {
   tiles: 'http://localhost/map/tiles-1/{z}/{x}/{y}.pbf',
@@ -16,9 +24,56 @@ const data: MapData = {
 }
 
 describe('the map style', () => {
+  it('uses an AMOLED-black ground in dark mode only', () => {
+    expect(groundColor('dark')).toBe('#000000')
+    expect(groundColor('light')).not.toBe('#000000')
+  })
+
+  it.each(MAP_STYLES.filter((style) => style !== 'standard'))('applies the selected %s vector palette', (style) => {
+    const standard = mapStyle('light', data)
+    const selected = mapStyle('light', data, style)
+    expect(selected.layers[0]).not.toEqual(standard.layers[0])
+  })
+
+  it('keeps Night Navigation AMOLED-black regardless of the app appearance', () => {
+    expect(groundColor('light', 'nightNavigation')).toBe('#000000')
+    expect(mapStylePreviewColors('light', 'nightNavigation').ground).toBe('#000000')
+  })
+
+  it('hides secondary roads and raised buildings only in Minimal', () => {
+    const minimal = mapStyle('light', data, 'minimal')
+    const layers = new Map(minimal.layers.map((layer) => [layer.id, layer]))
+    for (const id of ['building', 'road-minor-shadow', 'road-minor-casing', 'road-minor']) {
+      expect(layers.get(id)?.layout?.visibility).toBe('none')
+    }
+    expect(layoutFor('standard').every(({ value }) => value === 'visible')).toBe(true)
+    expect(layoutFor('minimal').every(({ value }) => value === 'none')).toBe(true)
+  })
+
+  it('clusters TruckersMP players into count badges and keeps individual dots at close zoom', () => {
+    const style = mapStyle('dark', data)
+    expect(style.sources[PLAYERS_SOURCE]).toMatchObject({
+      cluster: true,
+      clusterRadius: 44,
+      clusterMaxZoom: 13,
+      clusterMinPoints: 2,
+    })
+    const layers = new Map(style.layers.map((layer) => [layer.id, layer]))
+    expect(layers.get(PLAYER_CLUSTERS_LAYER)).toMatchObject({
+      type: 'symbol',
+      filter: ['has', 'point_count'],
+    })
+    expect(layers.get('players')).toMatchObject({
+      type: 'circle',
+      filter: ['!', ['has', 'point_count']],
+    })
+  })
+
   // A style MapLibre refuses draws no map at all: the tunnels' colour wrapped round the dark map's zoom curve
   // did (a zoom curve may only be an expression's outermost), and the cab showed none (owner 2026-10-22).
   it.each(['light', 'dark'] as const)('is one MapLibre takes, in %s', (appearance) => {
-    expect(validateStyleMin(mapStyle(appearance, data)).map((error) => error.message)).toEqual([])
+    for (const style of MAP_STYLES) {
+      expect(validateStyleMin(mapStyle(appearance, data, style)).map((error) => error.message)).toEqual([])
+    }
   })
 })

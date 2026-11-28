@@ -51,9 +51,9 @@ const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '2.1.4'
  * and pill switches, in Apple's colours (shell/apple.css). Only the player's own CarPlay choices live here;
  * WestPlay's management (the cab's sound, the companion's options) belongs to the companion window.
  *
- * Its list is in four sections, by the question a driver is asking: Screen (Appearance with Text Size, Wallpaper, App
- * Icons), The Cab (Dashboard with its Overview, Instrument Cluster, Units & Clock), Navigation (Maps, the game's GPS
- * Voice), and Apps (Home Screen, Now Playing, Sound with its Equalizer, Voice Assistant).
+ * Its list is grouped by what a driver wants to adjust: Personalize (Appearance, Wallpaper, App Icons), Driving
+ * (Dashboard, Instrument Cluster, Units & Clock), Navigation (Maps and the game's GPS Voice), Apps (Home Screen,
+ * Now Playing, Sound, Voice Assistant), and System (version, storage, and reset).
  */
 export function SettingsApp() {
   const text = useText()
@@ -300,22 +300,7 @@ function ListPage() {
         <>
           {/* Profile card: iCloud-style card at the top showing the current driver profile. */}
           <ProfileCard onOpen={() => open('profiles')} />
-          {/* General: version, reset, export/import, storage — the first thing a driver reaches for when
-              something feels off. */}
-          <Group header={text.settings.generalSection}>
-            <NavRow
-              tile="var(--apple-gray)"
-              icon={<GeneralGlyph />}
-              label={text.settings.general}
-              onOpen={() => open('general')}
-            />
-          </Group>
-          {/* The list in four sections, by the question a driver is asking: how the screen looks, what the truck's
-              own displays show, the navigation, and the apps. The cab's displays sit together — the dash, its
-              Overview, the cluster — with the units and clock every reading is in, one page of their own rather than
-              a footnote under Appearance. Navigation is apart from them because it follows the route rather than the
-              cab: the map, and the game's own voice speaking over it, whose music dip and on-screen sign are that
-              page's. */}
+          {/* Personalize the cabin's appearance and home-screen identity together. */}
           <Group header={text.settings.screenSection}>
             <NavRow
               tile="var(--apple-blue)"
@@ -402,6 +387,15 @@ function ListPage() {
               label={text.settings.voiceAssistant}
               value={voice ? text.diagnostics.on : text.diagnostics.off}
               onOpen={() => open('voice')}
+            />
+          </Group>
+          {/* System tools are deliberately last: they're less frequently used and include reset controls. */}
+          <Group header={text.settings.generalSection}>
+            <NavRow
+              tile="var(--apple-gray)"
+              icon={<GeneralGlyph />}
+              label={text.settings.general}
+              onOpen={() => open('general')}
             />
           </Group>
         </>

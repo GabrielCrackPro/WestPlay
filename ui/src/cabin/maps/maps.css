@@ -62,7 +62,12 @@
 
 .appearance-dark .map-label {
   color: #d9dce1;
-  -webkit-text-stroke-color: rgb(55 77 100 / 0.9);
+  -webkit-text-stroke-color: rgb(0 0 0 / 0.94);
+}
+
+.road-map.night-navigation .map-label {
+  color: #d9dce1;
+  -webkit-text-stroke-color: rgb(0 0 0 / 0.94);
 }
 
 /* The Maps app's buttons (MapControls.tsx): at the right edge, glass a little denser than elsewhere so it
@@ -83,13 +88,13 @@
 
 .map-controls .glass {
   color: #fff;
-  background: rgb(20 22 26 / 0.6);
+  background: var(--map-glass);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
 }
 
 .appearance-light .map-controls .glass {
   color: #14161a;
-  background: rgb(255 255 255 / 0.82);
+  background: var(--map-glass);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
 }
 
@@ -228,7 +233,7 @@
   border-radius: 999px;
   overflow: hidden;
   color: #fff;
-  background: rgb(20 22 26 / 0.62);
+  background: var(--map-glass);
   font-size: calc(15px * var(--text-scale, 1));
   font-weight: 650;
   line-height: 1.3;
@@ -238,7 +243,7 @@
 
 .appearance-light .map-destination-name {
   color: #14161a;
-  background: rgb(255 255 255 / 0.85);
+  background: var(--map-glass);
 }
 
 /* The chip at the map's edge pointing at a destination off screen (liveMap's updateEdge): turned to it, with
@@ -252,7 +257,7 @@
   padding: 6px 12px;
   border-radius: 999px;
   color: #fff;
-  background: rgb(20 22 26 / 0.7);
+  background: var(--map-glass);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
   font-size: calc(16px * var(--text-scale, 1));
   font-weight: 650;
@@ -280,7 +285,7 @@
 
 .appearance-light .map-destination-edge {
   color: #14161a;
-  background: rgb(255 255 255 / 0.85);
+  background: var(--map-glass);
 }
 
 .appearance-light .map-destination-edge-arrow {
@@ -299,6 +304,34 @@
   box-shadow:
     0 8px 24px rgb(0 0 0 / 0.25),
     inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+/* Map overlays share the map's own glass surface; blue stays as a navigation accent, not a full card fill. */
+.map-tile .guidance {
+  --glass: var(--map-glass);
+  --glass-rim: var(--map-glass-rim);
+  color: #f3f6fa;
+  border: 1px solid color-mix(in srgb, var(--map-glass-rim) 82%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--map-glass-rim),
+    0 8px 24px rgb(0 0 0 / 0.24);
+}
+
+.appearance-light .map-tile .guidance {
+  color: #17191d;
+  box-shadow:
+    inset 0 1px 0 var(--map-glass-rim),
+    0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+.map-tile .guidance-banner .guidance-distance,
+.map-tile .nearby-stop-distance {
+  color: #91c6ff;
+}
+
+.appearance-light .map-tile .guidance-banner .guidance-distance,
+.appearance-light .map-tile .nearby-stop-distance {
+  color: #006bd6;
 }
 
 .guidance.closing {
@@ -401,7 +434,7 @@
   gap: 10px;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid rgb(255 255 255 / 0.25);
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
   font-size: calc(22px * var(--text-scale, 1));
   font-weight: 600;
 }
@@ -461,6 +494,11 @@
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+  color: #91c6ff;
+}
+
+.appearance-light .nearby-stop-glyph {
+  color: #006bd6;
 }
 
 .nearby-stop-text {
@@ -485,7 +523,7 @@
 .nearby-stop-detail {
   margin-top: 3px;
   overflow: hidden;
-  color: rgb(255 255 255 / 0.82);
+  color: color-mix(in srgb, currentColor 72%, transparent);
   font-size: calc(16px * var(--text-scale, 1));
   font-weight: 500;
   text-overflow: ellipsis;
@@ -575,7 +613,7 @@
   position: absolute;
   z-index: 3;
   color: #fff;
-  background: rgb(20 22 26 / 0.6);
+  background: var(--map-glass);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
 }
 
@@ -583,7 +621,7 @@
 .appearance-light .map-tile .map-stops-button,
 .appearance-light .map-tile .map-search {
   color: #14161a;
-  background: rgb(255 255 255 / 0.82);
+  background: var(--map-glass);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
 }
 
@@ -789,12 +827,12 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: rgb(28 30 34 / 0.88);
+  background: var(--map-glass);
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.28);
 }
 
 .appearance-light .map-tile .map-search {
-  background: rgb(250 250 252 / 0.92);
+  background: var(--map-glass);
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.12);
 }
 
@@ -808,7 +846,7 @@
 }
 
 .appearance-light .map-tile .map-search {
-  background: rgb(250 250 252 / 0.9);
+  background: var(--map-glass);
 }
 
 .map-search-top {
@@ -848,7 +886,7 @@
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .destinations section {
@@ -858,9 +896,10 @@
 }
 
 .destinations h3 {
-  margin: 4px 4px 2px;
-  font-size: calc(20px * var(--text-scale, 1));
-  font-weight: 700;
+  margin: 4px 8px 3px;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 650;
+  letter-spacing: 0.025em;
   color: var(--text-dim);
 }
 
@@ -923,19 +962,31 @@
 .map-tile .destination-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 4px;
+  gap: 11px;
+  min-height: 58px;
+  padding: 7px 10px;
   text-align: left;
-  border-radius: 16px;
+  border-radius: 13px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms var(--motion-ease);
 }
 
 .map-tile .destination-row + .destination-row {
-  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--map-glass-rim) 42%, transparent);
   border-radius: 0;
 }
 
+.map-tile .destination-row:hover {
+  background: color-mix(in srgb, var(--map-glass-rim) 20%, transparent);
+}
+
 .map-tile .destination-row:active {
-  background: var(--field);
+  background: color-mix(in srgb, var(--map-glass-rim) 34%, transparent);
+}
+
+.map-tile .destination-row:focus-visible {
+  outline: 2px solid var(--system-blue);
+  outline-offset: -2px;
 }
 
 .destination-text {
@@ -953,18 +1004,18 @@
 }
 
 .destination-name {
-  font-size: calc(23px * var(--text-scale, 1));
+  font-size: calc(21px * var(--text-scale, 1));
   font-weight: 600;
 }
 
 .destination-detail {
-  font-size: calc(18px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
   color: var(--text-dim);
 }
 
 .destination-distance {
   flex: none;
-  font-size: calc(19px * var(--text-scale, 1));
+  font-size: calc(17px * var(--text-scale, 1));
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
@@ -972,28 +1023,50 @@
 .destinations-nearby {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px 6px;
+  gap: 7px 6px;
 }
 
 .map-tile .destinations-nearby button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  font-size: calc(17px * var(--text-scale, 1));
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 6px 3px;
+  border: 1px solid color-mix(in srgb, var(--map-glass-rim) 40%, transparent);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--map-glass-rim) 14%, transparent);
+  font-size: calc(14px * var(--text-scale, 1));
   font-weight: 600;
+  line-height: 1.15;
   text-align: center;
+  transition:
+    background-color 150ms var(--motion-ease),
+    border-color 150ms var(--motion-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.map-tile .destinations-nearby button:hover,
+.map-tile .destinations-nearby button:active {
+  background: color-mix(in srgb, var(--map-glass-rim) 32%, transparent);
+  border-color: color-mix(in srgb, var(--map-glass-rim) 70%, transparent);
+}
+
+.map-tile .destinations-nearby button:focus-visible {
+  outline: 2px solid var(--system-blue);
+  outline-offset: 1px;
 }
 
 .map-tile .destinations-nearby .place-badge {
-  width: 56px;
-  height: 56px;
+  width: 42px;
+  height: 42px;
 }
 
 .map-tile .destinations-nearby .place-badge.city {
-  width: 50px;
-  height: 50px;
-  margin: 3px;
+  width: 38px;
+  height: 38px;
+  margin: 2px;
 }
 
 .map-tile .destinations-back {
@@ -1034,29 +1107,35 @@
 .destination-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .destination-card-head {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.destination-card-title {
+  flex: 1;
+  min-width: 0;
 }
 
 .destination-card-head .place-badge {
-  width: 60px;
-  height: 60px;
+  width: 50px;
+  height: 50px;
 }
 
 .destination-card-head .place-badge.city {
-  width: 54px;
-  height: 54px;
-  margin: 3px;
+  width: 46px;
+  height: 46px;
+  margin: 2px;
 }
 
 .destination-card-head h2 {
   margin: 0;
-  font-size: calc(30px * var(--text-scale, 1));
+  font-size: calc(25px * var(--text-scale, 1));
   font-weight: 700;
   line-height: 1.15;
 }
@@ -1064,8 +1143,86 @@
 .destination-card-head p,
 .destination-away {
   margin: 0;
-  font-size: calc(20px * var(--text-scale, 1));
+  font-size: calc(16px * var(--text-scale, 1));
   color: var(--text-dim);
+}
+
+.map-tile .destination-favorite-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--map-glass-rim) 48%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--map-glass-rim) 18%, transparent);
+  color: var(--system-blue);
+  font-size: calc(17px * var(--text-scale, 1));
+  font-weight: 650;
+}
+
+.destination-favorite-toggle svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.destination-favorite-toggle[data-saved] {
+  color: #f0ad22;
+}
+
+.destination-favorite-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, var(--map-glass-rim) 38%, transparent);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--map-glass-rim) 16%, transparent);
+}
+
+.destination-favorite-editor .text-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.destination-favorite-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.map-tile .destination-favorite-actions .destination-action {
+  flex: 1;
+  min-width: 92px;
+  height: 48px;
+}
+
+.map-tile .destination-favorite-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: #ff6b5e;
+  font-size: calc(16px * var(--text-scale, 1));
+  font-weight: 600;
+}
+
+.destination-favorite-remove svg {
+  width: 19px;
+  height: 19px;
+}
+
+.destination-row-unavailable {
+  opacity: 0.72;
 }
 
 .destination-actions {
@@ -1084,14 +1241,15 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-right: 10px;
-  border-radius: 16px;
-  border: 2px solid transparent;
-  background: var(--field);
+  padding-right: 8px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--map-glass-rim) 45%, transparent);
+  background: color-mix(in srgb, var(--map-glass-rim) 18%, transparent);
 }
 
 .map-tile .direction[data-picked] {
-  border-color: #2f7cf6;
+  border-color: color-mix(in srgb, var(--system-blue) 82%, transparent);
+  background: color-mix(in srgb, var(--system-blue) 11%, transparent);
 }
 
 /* The row itself picks the route (its time and what it's planned for). */
@@ -1141,10 +1299,11 @@
 /* Go: CarPlay's green, and the quieter second choice beside it. */
 .map-tile .destination-action {
   flex: 1;
-  height: 60px;
-  border-radius: 18px;
-  background: var(--field);
-  font-size: calc(23px * var(--text-scale, 1));
+  height: 54px;
+  border: 1px solid color-mix(in srgb, var(--map-glass-rim) 46%, transparent);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--map-glass-rim) 18%, transparent);
+  font-size: calc(21px * var(--text-scale, 1));
   font-weight: 650;
   transition: background-color 160ms var(--motion-ease), box-shadow 160ms var(--motion-ease);
 }
@@ -1176,14 +1335,14 @@
   font-size: calc(23px * var(--text-scale, 1));
   font-weight: 650;
   color: #fff;
-  background: rgb(20 22 26 / 0.7);
+  background: var(--map-glass);
   animation: confirmation 2.5s var(--motion-ease) both;
   pointer-events: none;
 }
 
 .appearance-light .map-confirmation {
   color: #14161a;
-  background: rgb(255 255 255 / 0.85);
+  background: var(--map-glass);
 }
 
 @keyframes confirmation {
@@ -1374,7 +1533,7 @@
   border-top: none;
   border-radius: 0 0 6px 6px;
   padding: 2px 8px;
-  background: rgb(20 22 26 / 0.5);
+  background: var(--map-glass);
   color: #fff;
   font-size: calc(12px * var(--text-scale, 1));
   font-weight: 600;

@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { formatTripDistance, formatTripTime } from '../../shared/format'
 import type { PlannedRoute, RouteAction, RouteAnswer } from '../../shared/host'
 import { useKeyboard } from '../keyboard/store'
+import { TextField } from '../keyboard/TextField'
 import { usePlacePick } from './placePick'
 import { TrashGlyph } from '../shell/TrashGlyph'
 import { useLive } from '../state/store'
@@ -30,6 +31,7 @@ import { cabClock } from '../../shared/host'
 import { corridorOf, trafficAlong } from './traffic'
 import { setRouteCorridor, useTruckersMp } from './truckersmp'
 import { getCachedRoutes, putCachedRoutes } from './routeCache'
+import { favoriteForPlace, favoriteKey, resolveFavorites, useFavorites } from './favorites'
 
 /** The kinds Find nearby offers, in its order. */
 const NEARBY: DestinationKind[] = ['fuel', 'parking', 'service', 'hotel', 'company', 'dealer', 'ferry', 'city']
@@ -85,7 +87,10 @@ export function Destinations({ query, field, onDone }: DestinationsProps) {
   const [kind, setKind] = useState<DestinationKind | null>(null)
   // A place tapped on the map (MapSearch opened the panel for it): its card, right away — including a pick that was
   // already waiting as this panel mounted.
-  const [chosen, setChosen] = useState<Destination | null>(() => usePlacePick.getState().picked?.place ?? null)
+  const [chosen, setChosen] = useState<{ place: Destination; title?: string } | null>(() => {
+    const place = usePlacePick.getState().picked?.place
+    return place ? { place } : null
+  })
   useEffect(() => {
     // The mount's pick (if any) is already the chosen card; clear it so coming back doesn't show it again.
     if (usePlacePick.getState().picked) {
@@ -95,15 +100,15 @@ export function Destinations({ query, field, onDone }: DestinationsProps) {
     return usePlacePick.subscribe((state) => {
       if (!state.picked) return
       useKeyboard.getState().detach(field)
-      setChosen(state.picked.place)
+      setChosen({ place: state.picked.place })
       setKind(null)
       usePlacePick.getState().clear()
     })
   }, [field])
   // Choosing a list or a place puts the keyboard away, as on the iPhone: what's chosen has the room.
-  const choose = (place: Destination) => {
+  const choose = (place: Destination, title?: string) => {
     useKeyboard.getState().detach(field)
-    setChosen(place)
+    setChosen({ place, title })
   }
   const open = (kind: DestinationKind) => {
     useKeyboard.getState().detach(field)
@@ -112,7 +117,7 @@ export function Destinations({ query, field, onDone }: DestinationsProps) {
 
   // Which view shows, and how deep it is (Home or the results, a list, a place): a deeper one slides in from
   // the right, a shallower one from the left. The results change in place as the player types.
-  const view = chosen ? `place:${chosen.node}` : query.trim() ? 'results' : kind ? `kind:${kind}` : 'home'
+  const view = chosen ? `place:${chosen.place.node}` : query.trim() ? 'results' : kind ? `kind:${kind}` : 'home'
   const depth = chosen ? 2 : kind && !query.trim() ? 1 : 0
   const [shown, setShown] = useState({ view, depth, direction: '' })
   if (shown.view !== view) {
@@ -124,9 +129,16 @@ export function Destinations({ query, field, onDone }: DestinationsProps) {
   let content
   let pins: Destination[] = []
   if (chosen) {
-    pins = [chosen]
+    pins = [chosen.place]
     content = (
-      <PlaceCard place={chosen} from={from} along={along?.get(chosen)} onBack={() => setChosen(null)} onDone={onDone} />
+      <PlaceCard
+        place={chosen.place}
+        title={chosen.title}
+        from={from}
+        along={along?.get(chosen.place)}
+        onBack={() => setChosen(null)}
+        onDone={onDone}
+      />
     )
   } else if (places === undefined) {
     content = <p className="destinations-note">{text.destinations.loading}</p>
@@ -192,7 +204,7 @@ function Home({
   places: Destination[]
   from: [number, number] | null
   onKind(kind: DestinationKind): void
-  onChoose(place: Destination): void
+  onChoose(place: Destination, title?: string): void
   onDone(message: string): void
 }) {
   const text = useText()
@@ -200,8 +212,11 @@ function Home({
   const headquarters = useLive((state) => state.headquarters)
   const recents = useRecents((state) => state.places)
   const clearRecents = useRecents((state) => state.clear)
+  const savedFavorites = useFavorites((state) => state.favorites)
+  const removeFavorite = useFavorites((state) => state.remove)
   const { job, route } = useRouteState()
   const garages = ownGarages(places, owned, headquarters)
+  const resolvedFavorites = resolveFavorites(savedFavorites, places)
   const [ending, setEnding] = useState<string | null>(null)
 
   return (
@@ -220,9 +235,36 @@ function Home({
         </button>
       )}
       {ending && <p className="destinations-note error">{ending}</p>}
-      {garages.length > 0 && (
+      {(resolvedFavorites.length > 0 || garages.length > 0) && (
         <section>
           <h3>{text.destinations.favourites}</h3>
+          {resolvedFavorites.map((favorite) =>
+            favorite.placeOnMap ? (
+              <PlaceRow
+                key={favorite.key}
+                place={favorite.placeOnMap}
+                title={favorite.name}
+                from={from}
+                onChoose={(place) => onChoose(place, favorite.name)}
+              />
+            ) : (
+              <div key={favorite.key} className="destination-row destination-row-unavailable">
+                <PlaceBadge kind={favorite.place.kind} />
+                <span className="destination-text">
+                  <span className="destination-name">{favorite.name}</span>
+                  <span className="destination-detail">{text.destinations.favoriteUnavailable}</span>
+                </span>
+                <button
+                  type="button"
+                  className="destination-favorite-remove"
+                  aria-label={`${text.destinations.removeFavorite}: ${favorite.name}`}
+                  onClick={() => removeFavorite(favorite.key)}
+                >
+                  <TrashGlyph />
+                </button>
+              </div>
+            ),
+          )}
           {garages.map((garage) => (
             <PlaceRow
               key={garage.node}
@@ -311,7 +353,7 @@ function PlaceList({
   places: Destination[]
   from: [number, number] | null
   along?: Map<Destination, number>
-  onChoose(place: Destination): void
+  onChoose(place: Destination, title?: string): void
 }) {
   const detours = useDetours(places, along !== undefined)
   return (
@@ -351,11 +393,13 @@ export function PlaceRow({
 }) {
   const text = useText()
   const kindName = text.destinations.kinds[place.kind]
-  const name = title ?? nameOf(place, kindName)
+  const actualName = nameOf(place, kindName)
+  const name = title ?? actualName
   // What it is and where, without saying either twice ("Garage · Bari", "Taranto · City"), and what it adds.
   const detail = [
     kindName !== name ? kindName : null,
-    place.city !== name ? place.city : null,
+    actualName !== name ? actualName : null,
+    place.city !== name && place.city !== actualName ? place.city : null,
     detour !== undefined ? detourText(detour, text) : null,
   ].filter(Boolean)
   return (
@@ -376,12 +420,14 @@ export function PlaceRow({
 
 function PlaceCard({
   place,
+  title,
   from,
   along,
   onBack,
   onDone,
 }: {
   place: Destination
+  title?: string
   from: [number, number] | null
   /** How far along the route it is (metres), on a route. */
   along?: number
@@ -390,8 +436,14 @@ function PlaceCard({
 }) {
   const text = useText()
   const remember = useRecents((state) => state.remember)
+  const savedFavorites = useFavorites((state) => state.favorites)
+  const favorite = favoriteForPlace(place, savedFavorites)
+  const saveFavorite = useFavorites((state) => state.save)
+  const removeFavorite = useFavorites((state) => state.remove)
   const { job, route } = useRouteState()
   const [asking, setAsking] = useState(false)
+  const [editingFavorite, setEditingFavorite] = useState(false)
+  const [favoriteName, setFavoriteName] = useState('')
   // Go first offers the routes there (Directions, as Apple Maps): WestPlay's own, the one picked then handed
   // to the game's GPS (PLAN.md: Navigation plan, B). `finding` while they're planned.
   const [directions, setDirections] = useState<
@@ -410,6 +462,8 @@ function PlaceCard({
   const [problem, setProblem] = useState<{ text: string; id: number } | null>(null)
   const kindName = text.destinations.kinds[place.kind]
   const name = nameOf(place, kindName)
+  const displayName = title ?? name
+  const favoriteField = `map-favorite:${favoriteKey(place)}`
   // Without a job: Go, and on a route also Add stop; on a job only stops.
   const actions: ('go' | 'addStop')[] = job ? ['addStop'] : route ? ['go', 'addStop'] : ['go']
   // Validate destination: check if coordinates are within the map bounds.
@@ -441,6 +495,15 @@ function PlaceCard({
   }
   const pick = (index: number) =>
     setDirections((shown) => (typeof shown === 'object' && shown !== null ? { ...shown, picked: index } : shown))
+  const saveNamedFavorite = () => {
+    if (!favoriteName.trim()) return
+    saveFavorite(place, favoriteName, favorite ? favoriteKey(favorite.place) : undefined)
+    setEditingFavorite(false)
+  }
+  const cancelFavoriteEdit = () => {
+    useKeyboard.getState().detach(favoriteField)
+    setEditingFavorite(false)
+  }
   // On the map as they're offered or another is picked, once the card has its narrower Directions width (the
   // map frames them beside it); a line tapped there picks it too.
   useEffect(() => {
@@ -513,13 +576,74 @@ function PlaceCard({
       </button>
       <div className="destination-card-head">
         <PlaceBadge kind={place.kind} />
-        <div>
-          <h2>{name}</h2>
+        <div className="destination-card-title">
+          <h2>{displayName}</h2>
           <p>
-            {[kindName !== name ? kindName : null, place.city !== name ? place.city : null].filter(Boolean).join(' · ')}
+            {
+              [
+                kindName !== displayName ? kindName : null,
+                name !== displayName ? name : null,
+                place.city !== displayName && place.city !== name ? place.city : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            }
           </p>
         </div>
+        <button
+          type="button"
+          className="destination-favorite-toggle"
+          data-saved={favorite ? '' : undefined}
+          aria-label={favorite ? text.destinations.editFavorite : text.destinations.saveFavorite}
+          aria-pressed={!!favorite}
+          onClick={() => {
+            setFavoriteName(favorite?.name ?? displayName)
+            setEditingFavorite(true)
+          }}
+        >
+          <FavoriteGlyph saved={!!favorite} />
+          <span>{favorite ? text.destinations.editFavorite : text.destinations.saveFavorite}</span>
+        </button>
       </div>
+      {editingFavorite && (
+        <div className="destination-favorite-editor">
+          <TextField
+            id={favoriteField}
+            value={favoriteName}
+            onChange={setFavoriteName}
+            onSubmit={saveNamedFavorite}
+            hint={text.destinations.favoriteNameHint}
+            label={text.destinations.favoriteName}
+            selectOnShow
+          />
+          <div className="destination-favorite-actions">
+            <button
+              type="button"
+              className="destination-action primary"
+              disabled={!favoriteName.trim()}
+              onClick={saveNamedFavorite}
+            >
+              {text.destinations.saveFavoriteName}
+            </button>
+            <button type="button" className="destination-action" onClick={cancelFavoriteEdit}>
+              {text.destinations.cancelFavorite}
+            </button>
+            {favorite && (
+              <button
+                type="button"
+                className="destination-favorite-remove"
+                onClick={() => {
+                  removeFavorite(favoriteKey(favorite.place))
+                  cancelFavoriteEdit()
+                }}
+              >
+                <TrashGlyph />
+                {text.destinations.removeFavorite}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {along !== undefined ? (
         <p className="destination-away">
           {text.destinations.alongTheRoute(formatTripDistance(along * MAP_SCALE, text.decimal))}
@@ -574,6 +698,17 @@ function PlaceCard({
         </div>
       )}
     </div>
+  )
+}
+
+function FavoriteGlyph({ saved }: { saved: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"
+        fill={saved ? 'currentColor' : 'none'}
+      />
+    </svg>
   )
 }
 

@@ -130,6 +130,14 @@ describe('the saved Settings choices', () => {
     })
   })
 
+  it('falls back to the standard vector style for older profile snapshots', async () => {
+    vi.stubGlobal('localStorage', savedStorage({}))
+    const { applyProfileSnapshot } = await import('./store')
+    expect(applyProfileSnapshot({ mapStyle: 'satellite' }).mapStyle).toBe('standard')
+    expect(applyProfileSnapshot({ mapStyle: 'terrain' }).mapStyle).toBe('standard')
+    expect(applyProfileSnapshot({ mapStyle: 'muted' }).mapStyle).toBe('muted')
+  })
+
   it('loads the optional reverse articulation warning from cabin storage', async () => {
     vi.stubGlobal('localStorage', savedStorage({ reverseArticulationWarning: true, reverseArticulationThreshold: 30 }))
     const { useCabin } = await import('./store')
