@@ -21,6 +21,8 @@ function truck(brandId: string, id: string): TruckInfo {
     fuelCapacity: 0,
     fuelWarningFactor: 0,
     retarderSteps: 0,
+    wheelCount: 0,
+    wheelPositions: [],
   }
 }
 

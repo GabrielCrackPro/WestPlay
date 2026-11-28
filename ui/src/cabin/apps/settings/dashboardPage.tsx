@@ -2,6 +2,7 @@ import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { TextField } from '../../keyboard/TextField'
 import { EMPTY, useDestinationView, useDiagnosticsView, useDriverHoursView } from '../../dashboard/widgetState'
 import { useNowPlayingTrack } from '../../dashboard/useNowPlaying'
+import { REVERSE_ARTICULATION_THRESHOLDS, type ReverseArticulationThreshold } from '../../dashboard/reverseAssist'
 import { weatherView } from '../../dashboard/weather'
 import {
   DASHBOARD_LAYOUTS,
@@ -20,7 +21,7 @@ import {
 import { useText } from '../../state/text'
 import { useUnits } from '../../state/units'
 import { CheckGlyph } from './glyphs'
-import { Group, NavRow, Page, SwitchRow } from './rows'
+import { ChoiceRows, Group, NavRow, Page, SwitchRow } from './rows'
 import { useSettings } from './settings'
 
 /** Which widgets the Dashboard shows and the order and size they come in (Auto order: the drive's own), and its
@@ -35,6 +36,10 @@ export function DashboardPage() {
   const setAutoOrder = useCabin((state) => state.setAutoOrder)
   const drivingFocus = useCabin((state) => state.drivingFocus)
   const setDrivingFocus = useCabin((state) => state.setDrivingFocus)
+  const reverseArticulationWarning = useCabin((state) => state.reverseArticulationWarning)
+  const setReverseArticulationWarning = useCabin((state) => state.setReverseArticulationWarning)
+  const reverseArticulationThreshold = useCabin((state) => state.reverseArticulationThreshold)
+  const setReverseArticulationThreshold = useCabin((state) => state.setReverseArticulationThreshold)
   const order = useCabin((state) => state.dashboardOrder)
   const moveWidget = useCabin((state) => state.moveWidget)
   const moveWidgetTo = useCabin((state) => state.moveWidgetTo)
@@ -379,6 +384,23 @@ export function DashboardPage() {
       <Group footer={text.settings.drivingFocusFooter}>
         <SwitchRow label={text.settings.drivingFocus} on={drivingFocus} onToggle={setDrivingFocus} />
       </Group>
+      <Group footer={text.settings.reverseArticulationWarningFooter}>
+        <SwitchRow
+          label={text.settings.reverseArticulationWarning}
+          on={reverseArticulationWarning}
+          onToggle={setReverseArticulationWarning}
+        />
+      </Group>
+      {reverseArticulationWarning && (
+        <ChoiceRows<ReverseArticulationThreshold>
+          header={text.settings.reverseArticulationThreshold}
+          footer={text.settings.reverseArticulationThresholdFooter}
+          radio={text.settings.reverseArticulationThreshold}
+          value={reverseArticulationThreshold}
+          options={REVERSE_ARTICULATION_THRESHOLDS.map((id) => ({ id, label: `${id}°` }))}
+          onPick={setReverseArticulationThreshold}
+        />
+      )}
       {/* The Dashboard's second screen: offered or not, and which cards it keeps — a page of its own, so this one
           stays about the widgets beside the map. */}
       <Group footer={text.settings.overviewFooter}>

@@ -80,15 +80,36 @@ describe('the saved Settings choices', () => {
     expect(useCabin.getState().clock).toBe('real')
     expect(useCabin.getState().uiSoundVolume).toBe(1)
     expect(useCabin.getState().drivingFocus).toBe(false)
+    expect(useCabin.getState().reverseArticulationWarning).toBe(false)
+    expect(useCabin.getState().reverseArticulationThreshold).toBe(45)
   })
 
-  it('keeps driving focus in the per-profile snapshot', async () => {
-    vi.stubGlobal('localStorage', savedStorage({}))
+  it('keeps Dashboard driving aids in the per-profile snapshot', async () => {
+    const storage = savedStorage({})
+    vi.stubGlobal('localStorage', storage)
     const { applyProfileSnapshot, getProfileSnapshot, useCabin } = await import('./store')
     useCabin.getState().setDrivingFocus(true)
-    expect(getProfileSnapshot(useCabin.getState()).drivingFocus).toBe(true)
-    expect(applyProfileSnapshot({ drivingFocus: false })).toEqual({
+    useCabin.getState().setReverseArticulationWarning(true)
+    useCabin.getState().setReverseArticulationThreshold(60)
+    expect(getProfileSnapshot(useCabin.getState())).toMatchObject({
+      drivingFocus: true,
+      reverseArticulationWarning: true,
+      reverseArticulationThreshold: 60,
+    })
+    expect(JSON.parse(storage.getItem('westplay.cabin') ?? '{}').state).toMatchObject({
+      reverseArticulationWarning: true,
+      reverseArticulationThreshold: 60,
+    })
+    expect(
+      applyProfileSnapshot({
+        drivingFocus: false,
+        reverseArticulationWarning: true,
+        reverseArticulationThreshold: 30,
+      }),
+    ).toEqual({
       drivingFocus: false,
+      reverseArticulationWarning: true,
+      reverseArticulationThreshold: 30,
       clusterTripMode: 'rotate',
       clusterTripInterval: 4,
       clusterShiftCoach: false,
@@ -96,11 +117,31 @@ describe('the saved Settings choices', () => {
     })
     expect(applyProfileSnapshot({})).toEqual({
       drivingFocus: false,
+      reverseArticulationWarning: false,
+      reverseArticulationThreshold: 45,
       clusterTripMode: 'rotate',
       clusterTripInterval: 4,
       clusterShiftCoach: false,
       clusterMovingFocus: false,
     })
+    expect(applyProfileSnapshot({ reverseArticulationThreshold: 75 })).toMatchObject({
+      reverseArticulationWarning: false,
+      reverseArticulationThreshold: 45,
+    })
+  })
+
+  it('loads the optional reverse articulation warning from cabin storage', async () => {
+    vi.stubGlobal('localStorage', savedStorage({ reverseArticulationWarning: true, reverseArticulationThreshold: 30 }))
+    const { useCabin } = await import('./store')
+    expect(useCabin.getState().reverseArticulationWarning).toBe(true)
+    expect(useCabin.getState().reverseArticulationThreshold).toBe(30)
+  })
+
+  it('uses the default threshold when cabin storage has an unknown value', async () => {
+    vi.stubGlobal('localStorage', savedStorage({ reverseArticulationWarning: true, reverseArticulationThreshold: 75 }))
+    const { useCabin } = await import('./store')
+    expect(useCabin.getState().reverseArticulationWarning).toBe(true)
+    expect(useCabin.getState().reverseArticulationThreshold).toBe(45)
   })
 
   it('drop the two extra cards from a column left at the old default of everything on', async () => {

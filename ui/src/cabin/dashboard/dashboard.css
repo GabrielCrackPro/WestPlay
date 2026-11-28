@@ -34,6 +34,10 @@
   display: none;
 }
 
+.screen.dashboard[data-reversing='true'] > .widgets {
+  width: 25%;
+}
+
 /* The cards are read from the driver's seat: their secondary words keep a good deal more contrast than the rest of
    the cabin's dim text, so a label or a distance doesn't fade into the glass (owner 2026-11-04: some of the widgets
    were hard to read while driving). */

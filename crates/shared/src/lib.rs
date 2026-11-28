@@ -30,8 +30,9 @@ pub const BRIDGE_MAGIC: u32 = u32::from_le_bytes(*b"WPB7");
 /// The bridge's layout version: bumped whenever what it holds changes shape (a field added to [`Bridge`] or to
 /// anything in it), since an app and a plugin either side of such a change lay its blocks out differently
 /// while both say the same version. 25: `Telemetry` grew the engine, brake and wear readings. 30: it grew the
-/// hazard warning. 31: the host grew the cluster frame's generation and sequence.
-pub const BRIDGE_VERSION: u32 = 31;
+/// hazard warning. 31: the host grew the cluster frame's generation and sequence. 32: `Telemetry` grew the
+/// optional trailer world placement and the truck/trailer configuration's wheel positions.
+pub const BRIDGE_VERSION: u32 = 32;
 
 /// Size of the app's frames, and the base size of the screen textures in the mod (`westplay_setup::game_mod`
 /// builds them from these).
@@ -675,6 +676,11 @@ pub struct Telemetry {
     pub trailer_wear_chassis: f32,
     /// Whether the hazard warning lights are on (the SDK's `truck.hazard.warning`).
     pub hazard: bool,
+    /// The first trailer's world placement, when the SDK publishes it. `x` and `z` are metres; heading is in turns.
+    pub trailer_pose_known: bool,
+    pub trailer_x: f64,
+    pub trailer_z: f64,
+    pub trailer_heading: f32,
 }
 
 /// Identity of the current truck, from the SDK's "truck" configuration.
@@ -708,7 +714,13 @@ pub struct TruckInfo {
     /// The retarder's steps (the configuration's `retarder.steps`), 0 when the truck has none: its level's
     /// range.
     pub retarder_steps: u32,
+    /// Wheel positions in vehicle space, from `wheels.count` and indexed `wheel.position` configuration values.
+    pub wheel_count: u32,
+    pub wheel_positions: [[f32; 3]; MAX_WHEEL_POSITIONS],
 }
+
+/// The maximum number of wheel positions retained from one vehicle configuration.
+pub const MAX_WHEEL_POSITIONS: usize = 32;
 
 /// Identity of the trailer under the truck, from the SDK's "trailer" configuration. The game reports the
 /// chain's and the body's names for its first trailer only, and an empty attribute set when none is hitched.
@@ -727,8 +739,10 @@ pub struct TrailerInfo {
     pub body_type: FixedStr<32>,
     /// Its licence plate, as the game shows it (to find it among the save's trailers).
     pub plate: FixedStr<32>,
-    /// How many wheels it rides on (each axle's pair counted).
+    /// Number of wheel positions reported by the game's `wheels.count` configuration attribute.
     pub wheel_count: u32,
+    /// Wheel positions in trailer space, indexed by the game's `wheel.position` attribute.
+    pub wheel_positions: [[f32; 3]; MAX_WHEEL_POSITIONS],
 }
 
 /// The player's current job, from the SDK's "job" configuration. Names come localized by the game.

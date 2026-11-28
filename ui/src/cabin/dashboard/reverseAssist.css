@@ -1,0 +1,1451 @@
+.reverse-assist.map-tile {
+  --reverse-ink: var(--text);
+  --reverse-muted: var(--text-dim);
+  --reverse-grid: color-mix(in srgb, var(--text) 9%, transparent);
+  --reverse-outline: color-mix(in srgb, var(--text) 35%, transparent);
+  --reverse-panel: color-mix(in srgb, var(--text) 7%, transparent);
+  --reverse-accent: var(--apple-green);
+  --reverse-warning: var(--apple-orange);
+  --reverse-trailer: color-mix(in srgb, #4aa4b6 72%, var(--text));
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 20px);
+  padding: clamp(16px, 2.2vw, 30px);
+  border: 1px solid var(--glass-rim);
+  color: var(--text);
+  background: var(--glass);
+  backdrop-filter: blur(30px) saturate(170%);
+}
+
+.reverse-assist-header,
+.reverse-assist-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.reverse-assist-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+
+.reverse-assist-gear {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 1px solid rgb(242 191 103 / 55%);
+  border-radius: 17px;
+  color: var(--reverse-warning);
+  background: rgb(242 191 103 / 10%);
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.reverse-assist-live-state {
+  color: var(--reverse-muted);
+  font-size: clamp(12px, 1.2vw, 15px);
+}
+
+.reverse-assist-live-state {
+  flex: none;
+  padding: 8px 11px;
+  border: 1px solid rgb(242 191 103 / 32%);
+  border-radius: 999px;
+  color: var(--reverse-warning);
+  background: rgb(242 191 103 / 8%);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.reverse-assist-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+}
+
+.reverse-assist-graphic {
+  width: min(100%, 1080px);
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+
+.reverse-assist-grid {
+  fill: none;
+  stroke: var(--reverse-grid);
+  stroke-width: 1;
+}
+
+.reverse-assist-centerline {
+  fill: none;
+  stroke: var(--reverse-grid);
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.reverse-assist-guide {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 5;
+  transition: d 180ms ease-out;
+}
+
+.reverse-assist-guide-left {
+  stroke: var(--reverse-accent);
+}
+
+.reverse-assist-guide-right {
+  stroke: var(--reverse-warning);
+}
+
+.reverse-assist-swept-area {
+  fill: url(#reverse-path-fill);
+  stroke: none;
+}
+
+.reverse-assist-fill-start {
+  stop-color: var(--reverse-accent);
+  stop-opacity: 0.15;
+}
+
+.reverse-assist-fill-end {
+  stop-color: var(--reverse-accent);
+  stop-opacity: 0.015;
+}
+
+.reverse-assist-trailer rect:first-child,
+.reverse-assist-truck > rect:first-child {
+  fill: var(--reverse-panel);
+  stroke: var(--reverse-outline);
+  stroke-width: 2;
+}
+
+.reverse-assist-trailer path,
+.reverse-assist-truck > path {
+  fill: none;
+  stroke: var(--reverse-outline);
+  stroke-width: 2;
+}
+
+.reverse-assist-trailer .reverse-assist-axle-line {
+  stroke-dasharray: 3 6;
+}
+
+.reverse-assist-truck .reverse-assist-cab {
+  fill: #263d45;
+  stroke: var(--reverse-accent);
+}
+
+.reverse-assist-truck .reverse-assist-windscreen {
+  fill: rgb(101 224 195 / 17%);
+  stroke: var(--reverse-accent);
+  stroke-width: 1.5;
+}
+
+.reverse-assist-truck .reverse-assist-bumper {
+  stroke: var(--reverse-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.reverse-assist-wheel {
+  fill: #0b1419;
+  stroke: var(--reverse-outline);
+  stroke-width: 1.5;
+}
+
+.reverse-assist-light {
+  fill: var(--reverse-warning);
+}
+
+.reverse-assist-footer {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.75fr) minmax(240px, 1.25fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 52px);
+  flex: none;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 9%);
+}
+
+.reverse-assist-steering-label,
+.reverse-assist-steering-directions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reverse-assist-steering-label {
+  margin-bottom: 10px;
+  color: var(--reverse-muted);
+  font-size: 13px;
+}
+
+.reverse-assist-steering-label b {
+  color: var(--reverse-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.reverse-assist-steering-track {
+  position: relative;
+  height: 8px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+}
+
+.reverse-assist-steering-center {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 1px;
+  background: rgb(255 255 255 / 40%);
+}
+
+.reverse-assist-steering-marker {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #14242b;
+  border-radius: 50%;
+  background: var(--reverse-accent);
+  box-shadow: 0 0 0 3px rgb(101 224 195 / 18%);
+  transform: translate(-50%, -50%);
+  transition: left 120ms ease-out;
+}
+
+.reverse-assist-steering-directions {
+  margin-top: 7px;
+  color: var(--reverse-muted);
+  font-size: 11px;
+}
+
+.reverse-assist-caveat {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--reverse-warning);
+}
+
+.reverse-assist-caveat-mark {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.reverse-assist-caveat strong {
+  display: block;
+  color: var(--reverse-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.reverse-assist-caveat p {
+  margin: 4px 0 0;
+  color: var(--reverse-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.appearance-light .reverse-assist.map-tile {
+  --reverse-grid: color-mix(in srgb, var(--text) 10%, transparent);
+  --reverse-outline: color-mix(in srgb, var(--text) 35%, transparent);
+  --reverse-panel: color-mix(in srgb, var(--text) 7%, transparent);
+  background: var(--glass);
+}
+
+.appearance-light .reverse-assist-truck .reverse-assist-cab {
+  fill: #dce5df;
+}
+
+.appearance-light .reverse-assist-truck .reverse-assist-windscreen {
+  fill: rgb(8 124 106 / 14%);
+}
+
+.appearance-light .reverse-assist-steering-center {
+  background: rgb(35 50 56 / 38%);
+}
+
+.appearance-light .reverse-assist-steering-marker {
+  border-color: #e4e6df;
+}
+
+html[data-motion='reduced'] .reverse-assist-guide,
+html[data-motion='reduced'] .reverse-assist-steering-marker {
+  transition: none;
+}
+
+@media (max-width: 700px) {
+  .reverse-assist.map-tile {
+    padding: 16px;
+  }
+
+  .reverse-assist-header {
+    gap: 10px;
+  }
+
+  .reverse-assist-gear {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    font-size: 20px;
+  }
+
+  .reverse-assist-live-state {
+    padding: 7px 8px;
+    font-size: 9px;
+  }
+
+  .reverse-assist-footer {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-top: 12px;
+  }
+
+  .reverse-assist-caveat p {
+    font-size: 11px;
+  }
+}
+
+.appearance-dark .reverse-assist.map-tile {
+  --glass: rgb(16 18 24 / 0.56);
+  --glass-rim: rgb(255 255 255 / 0.22);
+}
+
+.reverse-assist-header {
+  gap: 18px;
+}
+
+.reverse-assist-gear {
+  width: 54px;
+  height: 54px;
+  border-color: color-mix(in srgb, var(--reverse-warning) 45%, transparent);
+  border-radius: 17px;
+  color: var(--reverse-warning);
+  background: color-mix(in srgb, var(--reverse-warning) 12%, transparent);
+  font-size: 24px;
+}
+
+.reverse-assist-live-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border-color: color-mix(in srgb, var(--reverse-warning) 35%, transparent);
+  border-radius: 999px;
+  color: var(--reverse-ink);
+  background: color-mix(in srgb, var(--reverse-warning) 9%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.reverse-assist-live-state i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--reverse-warning);
+}
+
+.reverse-assist-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(230px, 0.72fr);
+  flex: 1;
+  gap: clamp(12px, 1.8vw, 22px);
+  min-height: 0;
+}
+
+.reverse-assist-visual,
+.reverse-assist-readout {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.reverse-assist-visual {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(12px, 1.7vw, 20px);
+}
+
+.reverse-assist-visual-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  color: var(--reverse-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reverse-assist-direction {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--reverse-accent);
+}
+
+.reverse-assist-direction b {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.reverse-assist-graphic {
+  width: min(100%, 1080px);
+  height: 100%;
+  min-height: 0;
+  margin: auto;
+}
+
+.reverse-assist-guide {
+  stroke: var(--reverse-accent);
+  stroke-width: 5;
+}
+
+.reverse-assist-swept-area {
+  opacity: 0.9;
+}
+
+.reverse-assist-front-label {
+  fill: var(--reverse-muted);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 1.5px;
+}
+
+.reverse-assist-readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 2.4vh, 26px);
+  padding: clamp(16px, 2vw, 24px);
+}
+
+.reverse-assist-steering-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.reverse-assist-steering-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reverse-assist-kicker {
+  color: var(--reverse-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reverse-assist-steering-heading strong {
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.reverse-assist-percent {
+  color: var(--reverse-accent);
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-variant-numeric: tabular-nums;
+}
+
+.reverse-assist-steering-track {
+  height: 10px;
+  border-color: color-mix(in srgb, var(--text) 14%, transparent);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.reverse-assist-steering-center {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.reverse-assist-steering-marker {
+  width: 17px;
+  height: 17px;
+  border-color: var(--glass);
+  background: var(--reverse-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--reverse-accent) 20%, transparent);
+}
+
+.reverse-assist-steering-directions {
+  margin-top: 9px;
+  font-size: 12px;
+}
+
+.reverse-assist-steering > p {
+  margin: 16px 0 0;
+  color: var(--reverse-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.reverse-assist-trailer-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reverse-assist-status-mark {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--reverse-accent);
+  background: color-mix(in srgb, var(--reverse-accent) 13%, transparent);
+  font-size: 15px;
+}
+
+.reverse-assist-limitations {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.reverse-assist-caveat-mark {
+  width: 23px;
+  height: 23px;
+  color: var(--reverse-warning);
+  font-size: 13px;
+}
+
+.reverse-assist-limitations strong {
+  display: block;
+  color: var(--reverse-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.reverse-assist-limitations p {
+  margin: 4px 0 0;
+  color: var(--reverse-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.appearance-light .reverse-assist-steering-marker {
+  border-color: #fff;
+}
+
+.reverse-assist-content {
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.8fr);
+}
+
+.reverse-assist-history {
+  fill: none;
+  stroke: var(--reverse-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+}
+
+.reverse-assist-history-start {
+  fill: var(--reverse-accent);
+  stroke: var(--glass);
+  stroke-width: 3;
+}
+
+.reverse-assist-guide {
+  stroke-dasharray: 10 11;
+  stroke-linecap: round;
+}
+
+.reverse-assist-swept-area {
+  opacity: 0.32;
+}
+
+.reverse-assist-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.reverse-assist-metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.reverse-assist-metric span {
+  color: var(--reverse-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.reverse-assist-metric strong {
+  overflow: hidden;
+  color: var(--reverse-ink);
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.reverse-assist-angle-alert {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--reverse-warning) 42%, transparent);
+  border-radius: 14px;
+  color: var(--reverse-warning);
+  background: color-mix(in srgb, var(--reverse-warning) 10%, transparent);
+  font-size: 13px;
+}
+
+.reverse-assist-angle-alert span {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.reverse-assist-angle-alert strong {
+  color: var(--reverse-ink);
+  font-weight: 650;
+}
+
+.reverse-assist-metric small {
+  color: var(--reverse-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 1000px) {
+  .reverse-assist-content {
+    grid-template-columns: minmax(0, 1.15fr) minmax(175px, 0.85fr);
+    gap: 10px;
+  }
+
+  .reverse-assist-readout {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .reverse-assist-metrics {
+    gap: 7px;
+  }
+
+  .reverse-assist-metric {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .reverse-assist.map-tile {
+    padding: 14px;
+  }
+
+  .reverse-assist-content {
+    grid-template-columns: minmax(0, 1.25fr) minmax(210px, 0.9fr);
+    gap: 12px;
+  }
+
+  .reverse-assist-readout {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .reverse-assist-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .reverse-assist-gear {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 20px;
+  }
+
+  .reverse-assist-live-state {
+    gap: 6px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+
+  .reverse-assist-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .reverse-assist-readout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .reverse-assist-steering {
+    grid-column: 1 / -1;
+  }
+
+  .reverse-assist-steering-heading {
+    margin-bottom: 10px;
+  }
+
+  .reverse-assist-steering > p {
+    margin-top: 10px;
+  }
+
+  .reverse-assist-trailer-status,
+  .reverse-assist-limitations {
+    align-self: start;
+    padding-top: 10px;
+  }
+}
+
+@media (max-height: 560px) {
+  .reverse-assist.map-tile {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .reverse-assist-gear {
+    width: 42px;
+    height: 42px;
+  }
+
+  .reverse-assist-readout {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .reverse-assist-steering-heading {
+    margin-bottom: 10px;
+  }
+
+  .reverse-assist-steering > p {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 700px) {
+  .reverse-assist-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .reverse-assist-readout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reverse-assist-metrics,
+  .reverse-assist-steering {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Keep the reverse view as legible as the Dashboard's other glass cards, with a visual key for both paths. */
+.reverse-assist.map-tile {
+  --reverse-muted: color-mix(in srgb, var(--text) 86%, transparent);
+  --reverse-grid: color-mix(in srgb, var(--text) 13%, transparent);
+  --reverse-outline: color-mix(in srgb, var(--text) 42%, transparent);
+  --reverse-preview: var(--apple-orange);
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.reverse-assist-live-state {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.reverse-assist-visual,
+.reverse-assist-readout {
+  border-color: color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: var(--panel-radius);
+  background: color-mix(in srgb, var(--glass) 78%, var(--text) 5%);
+}
+
+.reverse-assist-visual-heading {
+  color: var(--text);
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.reverse-assist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 12px;
+  color: var(--text);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.reverse-assist-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reverse-assist-legend i {
+  display: inline-block;
+  width: 26px;
+  height: 0;
+  flex: none;
+  border-top: 4px solid var(--reverse-accent);
+  border-radius: 999px;
+}
+
+.reverse-assist-legend .reverse-assist-legend-steering {
+  border-top-color: var(--reverse-preview);
+  border-top-style: dashed;
+}
+
+.reverse-assist-legend .reverse-assist-legend-trailer {
+  border-top-color: var(--reverse-trailer);
+  border-top-style: dotted;
+}
+
+.reverse-assist-guide {
+  stroke: var(--reverse-preview);
+  stroke-width: 6;
+}
+
+.reverse-assist-swept-area {
+  opacity: 0.64;
+}
+
+.reverse-assist-fill-start {
+  stop-color: var(--reverse-preview);
+  stop-opacity: 0.14;
+}
+
+.reverse-assist-fill-end {
+  stop-color: var(--reverse-preview);
+  stop-opacity: 0.01;
+}
+
+.reverse-assist-history {
+  stroke-width: 6;
+  opacity: 1;
+}
+
+.reverse-assist-breadcrumb {
+  fill: var(--reverse-accent);
+}
+
+.reverse-assist-trailer-history {
+  fill: none;
+  stroke: var(--reverse-trailer);
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+  stroke-width: 5;
+  opacity: 0.95;
+}
+
+.reverse-assist-trailer-history-end {
+  fill: var(--reverse-trailer);
+  stroke: var(--glass);
+  stroke-width: 2;
+}
+
+.reverse-assist-steering-preview {
+  transition: opacity 180ms ease-out;
+}
+
+.reverse-assist-steering-preview[data-active='false'] {
+  opacity: 0.18;
+}
+
+.reverse-assist-scale text,
+.reverse-assist-not-to-scale {
+  fill: var(--reverse-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  paint-order: stroke;
+  stroke: var(--glass);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+}
+
+.reverse-assist-scale path {
+  fill: none;
+  stroke: var(--reverse-muted);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.reverse-assist-not-to-scale {
+  font-size: 10px;
+  opacity: 0.78;
+}
+
+.reverse-assist-readout {
+  justify-content: flex-start;
+  gap: clamp(14px, 2vh, 22px);
+}
+
+.reverse-assist-metrics {
+  gap: 10px;
+}
+
+.reverse-assist-metric {
+  gap: 7px;
+  padding: 12px;
+  border-color: color-mix(in srgb, var(--text) 17%, transparent);
+  border-radius: calc(var(--panel-radius) * 0.72);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.reverse-assist-metric span {
+  color: var(--reverse-muted);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.reverse-assist-metric strong {
+  font-size: calc(23px * var(--text-scale, 1));
+  line-height: 1.15;
+}
+
+.reverse-assist-metric:nth-child(3) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.reverse-assist-metric:nth-child(3) strong {
+  font-size: calc(20px * var(--text-scale, 1));
+}
+
+.reverse-assist-metric small {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.reverse-assist-steering {
+  padding: 15px;
+  border: 1px solid color-mix(in srgb, var(--text) 17%, transparent);
+  border-radius: var(--panel-radius);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.reverse-assist-steering-heading {
+  margin-bottom: 14px;
+}
+
+.reverse-assist-kicker,
+.reverse-assist-steering-directions {
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.reverse-assist-steering-heading strong {
+  font-size: calc(27px * var(--text-scale, 1));
+}
+
+.reverse-assist-percent {
+  font-size: calc(32px * var(--text-scale, 1));
+}
+
+.reverse-assist-steering-track {
+  height: 12px;
+}
+
+.reverse-assist-steering-marker {
+  width: 20px;
+  height: 20px;
+}
+
+.reverse-assist-steering-directions {
+  margin-top: 11px;
+}
+
+.reverse-assist-trailer-status {
+  padding-top: 12px;
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.35;
+}
+
+.reverse-assist-status-mark {
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+}
+
+.reverse-assist-limitations {
+  padding-top: 12px;
+}
+
+.reverse-assist-limitations strong {
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.reverse-assist-limitations p {
+  margin-top: 5px;
+  color: var(--reverse-muted);
+  font-size: calc(15px * var(--text-scale, 1));
+  line-height: 1.45;
+}
+
+@media (max-width: 1000px) {
+  .reverse-assist-content {
+    grid-template-columns: minmax(0, 1.15fr) minmax(210px, 0.85fr);
+  }
+
+  .reverse-assist-readout {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .reverse-assist-metrics {
+    gap: 8px;
+  }
+
+  .reverse-assist-metric {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 700px) {
+  .reverse-assist-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(220px, 1fr) auto;
+  }
+
+  .reverse-assist-readout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reverse-assist-metrics,
+  .reverse-assist-steering {
+    grid-column: 1 / -1;
+  }
+
+  .reverse-assist-limitations,
+  .reverse-assist-trailer-status {
+    align-self: start;
+  }
+}
+
+@media (max-height: 560px) {
+  .reverse-assist.map-tile {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .reverse-assist-readout {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .reverse-assist-legend {
+    margin-top: 8px;
+  }
+}
+
+.reverse-assist.map-tile {
+  --reverse-muted: color-mix(in srgb, var(--text) 78%, transparent);
+  --reverse-preview: var(--apple-orange);
+  gap: clamp(10px, 1.5vh, 16px);
+  padding: clamp(14px, 1.6vw, 22px);
+  border: 0;
+  background: var(--map-ground);
+  box-shadow: var(--shadow-raised-large);
+  backdrop-filter: none;
+}
+
+.reverse-assist-header {
+  gap: 12px;
+}
+
+.reverse-assist-gear {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.reverse-assist-legend {
+  flex: none;
+  gap: 12px;
+  margin: 0;
+  color: var(--reverse-muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-weight: 600;
+}
+
+.reverse-assist-legend span {
+  gap: 6px;
+}
+
+.reverse-assist-legend i {
+  width: 18px;
+  border-top-width: 3px;
+}
+
+.reverse-assist-content {
+  grid-template-columns: minmax(0, 1.8fr) minmax(190px, 0.62fr);
+  gap: clamp(12px, 1.8vw, 20px);
+}
+
+.reverse-assist-visual,
+.reverse-assist-readout {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.reverse-assist-visual {
+  padding: 0;
+}
+
+.reverse-assist-graphic {
+  width: 100%;
+  max-width: none;
+}
+
+.reverse-assist-guide {
+  stroke-dasharray: 11 10;
+  stroke-width: 4.5;
+}
+
+.reverse-assist-swept-area {
+  opacity: 0.28;
+}
+
+.reverse-assist-history {
+  stroke-width: 5;
+}
+
+.reverse-assist-trailer-body {
+  fill: color-mix(in srgb, var(--map-ground) 80%, var(--reverse-accent) 20%);
+  stroke: color-mix(in srgb, var(--text) 45%, transparent);
+  stroke-width: 2.5;
+}
+
+.reverse-assist-trailer-roof {
+  fill: color-mix(in srgb, var(--text) 5%, transparent);
+  stroke: color-mix(in srgb, var(--text) 14%, transparent);
+  stroke-width: 1;
+}
+
+.reverse-assist-trailer-ribs,
+.reverse-assist-trailer-rails,
+.reverse-assist-trailer-doors,
+.reverse-assist-trailer-axle,
+.reverse-assist-landing-gear,
+.reverse-assist-coupling,
+.reverse-assist-chassis,
+.reverse-assist-axles,
+.reverse-assist-cab-detail,
+.reverse-assist-mirror {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 29%, transparent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reverse-assist-trailer-ribs {
+  stroke-width: 1.4;
+}
+
+.reverse-assist-trailer-rails,
+.reverse-assist-trailer-axle,
+.reverse-assist-axles {
+  stroke-width: 2;
+}
+
+.reverse-assist-trailer-doors {
+  stroke-width: 1.5;
+}
+
+.reverse-assist-trailer-rear {
+  fill: none;
+  stroke: color-mix(in srgb, var(--reverse-warning) 58%, var(--text));
+  stroke-width: 2;
+}
+
+.reverse-assist-lamp {
+  fill: #e85d55;
+}
+
+.reverse-assist-landing-gear,
+.reverse-assist-coupling {
+  stroke: color-mix(in srgb, var(--text) 48%, transparent);
+  stroke-width: 2.5;
+}
+
+.reverse-assist-chassis {
+  stroke: color-mix(in srgb, var(--text) 45%, transparent);
+  stroke-width: 5;
+}
+
+.reverse-assist-fifth-wheel {
+  fill: color-mix(in srgb, var(--text) 14%, var(--map-ground));
+  stroke: color-mix(in srgb, var(--text) 43%, transparent);
+  stroke-width: 2;
+}
+
+.reverse-assist-wheel {
+  fill: #141a1d;
+  stroke: color-mix(in srgb, var(--text) 42%, transparent);
+  stroke-width: 1.5;
+}
+
+.reverse-assist-wheel-rim {
+  fill: none;
+  stroke: rgb(224 232 227 / 58%);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.reverse-assist-fuel-tank {
+  fill: color-mix(in srgb, var(--text) 15%, var(--map-ground));
+  stroke: color-mix(in srgb, var(--text) 34%, transparent);
+  stroke-width: 1.5;
+}
+
+.reverse-assist-truck .reverse-assist-cab {
+  fill: color-mix(in srgb, var(--reverse-accent) 25%, var(--map-ground));
+  stroke: color-mix(in srgb, var(--reverse-accent) 78%, var(--text));
+  stroke-width: 2.5;
+}
+
+.reverse-assist-truck .reverse-assist-cab-roof {
+  fill: color-mix(in srgb, var(--reverse-accent) 14%, var(--map-ground));
+  stroke: color-mix(in srgb, var(--text) 35%, transparent);
+  stroke-width: 1.5;
+}
+
+.reverse-assist-truck .reverse-assist-windscreen {
+  fill: color-mix(in srgb, var(--reverse-accent) 28%, #15262b);
+  stroke: color-mix(in srgb, var(--reverse-accent) 72%, var(--text));
+  stroke-width: 2;
+}
+
+.reverse-assist-cab-detail {
+  stroke-width: 1.5;
+}
+
+.reverse-assist-mirror {
+  stroke: color-mix(in srgb, var(--reverse-accent) 75%, var(--text));
+  stroke-width: 3;
+}
+
+.reverse-assist-truck .reverse-assist-bumper {
+  stroke: color-mix(in srgb, var(--text) 60%, var(--reverse-accent));
+  stroke-width: 5;
+}
+
+.reverse-assist-headlamp {
+  fill: #f3cf82;
+}
+
+.reverse-assist-readout {
+  gap: 10px;
+  padding: 0 0 0 14px;
+  border-left: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+}
+
+.reverse-assist-metrics {
+  gap: 0 16px;
+}
+
+.reverse-assist-metric:nth-child(3) {
+  display: flex;
+  grid-column: auto;
+}
+
+.reverse-assist-metric:nth-child(3) strong {
+  font-size: calc(23px * var(--text-scale, 1));
+}
+
+.reverse-assist-metric {
+  gap: 3px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+
+.reverse-assist-metric span {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.reverse-assist-metric strong {
+  font-size: calc(19px * var(--text-scale, 1));
+}
+
+.reverse-assist-metric:nth-child(3) strong {
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.reverse-assist-metric small {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.reverse-assist-steering {
+  padding: 4px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.reverse-assist-steering-heading {
+  margin-bottom: 8px;
+}
+
+.reverse-assist-steering-heading strong {
+  font-size: calc(21px * var(--text-scale, 1));
+}
+
+.reverse-assist-percent {
+  font-size: calc(24px * var(--text-scale, 1));
+}
+
+.reverse-assist-steering-track {
+  height: 8px;
+}
+
+.reverse-assist-steering-marker {
+  width: 15px;
+  height: 15px;
+}
+
+.reverse-assist-steering-directions {
+  margin-top: 7px;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.reverse-assist-trailer-status,
+.reverse-assist-limitations {
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.reverse-assist-status-mark,
+.reverse-assist-caveat-mark {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+
+.reverse-assist-limitations {
+  align-items: center;
+  color: var(--reverse-muted);
+}
+
+.reverse-assist-limitations p {
+  margin: 0;
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.3;
+}
+
+@media (max-width: 700px) {
+  .reverse-assist-header {
+    align-items: center;
+  }
+
+  .reverse-assist-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(180px, 1fr) auto;
+  }
+
+  .reverse-assist-readout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: 12px 0 0;
+    border-top: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+    border-left: 0;
+  }
+
+  .reverse-assist-metrics,
+  .reverse-assist-steering {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .reverse-assist-header {
+    flex-wrap: wrap;
+  }
+
+  .reverse-assist-legend {
+    flex: 1 1 100%;
+    gap: 8px;
+    padding-left: 0;
+  }
+
+  .reverse-assist-legend i {
+    width: 20px;
+  }
+}
+
+@media (max-height: 560px) {
+  .reverse-assist.map-tile {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .reverse-assist-readout {
+    gap: 8px;
+  }
+
+  .reverse-assist-metric {
+    padding: 5px 0;
+  }
+}

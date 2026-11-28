@@ -165,6 +165,26 @@ export interface Strings {
     unsupported: string
     failed: string
   }
+  /** The Dashboard's measured reverse trace and steering reference. */
+  reverseAssist: {
+    title: string
+    truckPath: string
+    trailerPath: string
+    steeringPreview: string
+    speed: string
+    distanceBacked: string
+    headingChange: string
+    trailerAngle: string
+    articulationWarning: string
+    steering: string
+    left: string
+    right: string
+    center: string
+    trailerSchematic: string
+    noTrailer: string
+    limitations: string
+    notToScale: string
+  }
   /** The keyboard: its keys (named for screen readers where they show a symbol), and a field's clear button. */
   keyboard: {
     space: string
@@ -566,6 +586,10 @@ export interface Strings {
     autoOrderFooter: string
     drivingFocus: string
     drivingFocusFooter: string
+    reverseArticulationWarning: string
+    reverseArticulationWarningFooter: string
+    reverseArticulationThreshold: string
+    reverseArticulationThresholdFooter: string
     moveUp: string
     moveDown: string
     dashboard: string

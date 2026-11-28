@@ -8,7 +8,7 @@ use std::ffi::{CStr, CString, c_char, c_void};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use westplay_shared::{FixedStr, JobInfo, Telemetry, TrailerInfo, TruckInfo};
+use westplay_shared::{FixedStr, JobInfo, MAX_WHEEL_POSITIONS, Telemetry, TrailerInfo, TruckInfo};
 
 use crate::scs::{
     ChannelCallback, ConfigurationEvent, EventCallback, SCS_RESULT_OK, SCS_TELEMETRY_CHANNEL_FLAG_NO_VALUE,
@@ -99,6 +99,10 @@ static SNAPSHOT: Mutex<Telemetry> = Mutex::new(Telemetry {
     trailer_wear_body: 0.0,
     trailer_wear_chassis: 0.0,
     hazard: false,
+    trailer_pose_known: false,
+    trailer_x: 0.0,
+    trailer_z: 0.0,
+    trailer_heading: 0.0,
 });
 
 /// Where the driver's head is by default in the truck's cab (the "truck" configuration's `head.position`).
@@ -166,6 +170,7 @@ enum Field {
     Hazard,
     TrailerWearBody,
     TrailerWearChassis,
+    TrailerPlacement,
 }
 
 #[cfg(test)]
@@ -227,6 +232,7 @@ impl Field {
         Field::Hazard,
         Field::TrailerWearBody,
         Field::TrailerWearChassis,
+        Field::TrailerPlacement,
     ];
 }
 
@@ -285,6 +291,7 @@ const CHANNELS: &[(&str, u32, Field)] = &[
     ("truck.hazard.warning", SCS_VALUE_TYPE_BOOL, Field::Hazard),
     ("trailer.wear.body", SCS_VALUE_TYPE_FLOAT, Field::TrailerWearBody),
     ("trailer.wear.chassis", SCS_VALUE_TYPE_FLOAT, Field::TrailerWearChassis),
+    ("trailer.0.world.placement", SCS_VALUE_TYPE_DPLACEMENT, Field::TrailerPlacement),
 ];
 
 /// Registers the telemetry channels and events. Called from `scs_telemetry_init`.
@@ -462,6 +469,20 @@ unsafe fn on_truck(configuration: &ConfigurationEvent) {
                     truck.retarder_steps = attribute.value.u32();
                     continue;
                 }
+                b"wheels.count" => {
+                    truck.wheel_count = attribute.value.u32().min(MAX_WHEEL_POSITIONS as u32);
+                    continue;
+                }
+                b"wheel.position" => {
+                    if let (Some(position), Some(slot)) =
+                        (attribute.value.fvector(), truck.wheel_positions.get_mut(attribute.index as usize))
+                    {
+                        if position.iter().all(|coordinate| coordinate.is_finite()) {
+                            *slot = position;
+                        }
+                    }
+                    continue;
+                }
                 _ => {}
             }
             let Some(value) = attribute.value.string() else { continue };
@@ -563,6 +584,13 @@ unsafe fn on_channel_value(value: *const ScsValue, context: *mut c_void) {
                 (s.x, s.y, s.z) = (p.x, p.y, p.z);
                 (s.heading, s.pitch, s.roll) = (p.heading, p.pitch, p.roll);
             }
+            Field::TrailerPlacement => {
+                let p = value.dplacement();
+                s.trailer_pose_known = p.x.is_finite() && p.z.is_finite() && p.heading.is_finite();
+                if s.trailer_pose_known {
+                    (s.trailer_x, s.trailer_z, s.trailer_heading) = (p.x, p.z, p.heading);
+                }
+            }
             Field::Speed => s.speed = value.float(),
             Field::EngineRpm => s.engine_rpm = value.float(),
             Field::Gear => s.gear = value.s32(),
@@ -631,6 +659,10 @@ fn reset(s: &mut Telemetry, field: Field) {
         Field::Placement => {
             (s.x, s.y, s.z) = (d.x, d.y, d.z);
             (s.heading, s.pitch, s.roll) = (d.heading, d.pitch, d.roll);
+        }
+        Field::TrailerPlacement => {
+            s.trailer_pose_known = false;
+            (s.trailer_x, s.trailer_z, s.trailer_heading) = (d.trailer_x, d.trailer_z, d.trailer_heading);
         }
         Field::Speed => s.speed = d.speed,
         Field::EngineRpm => s.engine_rpm = d.engine_rpm,
@@ -703,9 +735,22 @@ unsafe fn on_trailer(configuration: &ConfigurationEvent) {
         let mut trailer = TrailerInfo::default();
         for attribute in configuration.attributes() {
             trailer.attached = true;
-            if CStr::from_ptr(attribute.name).to_bytes() == b"wheel.count" {
-                trailer.wheel_count = attribute.value.u32();
-                continue;
+            match CStr::from_ptr(attribute.name).to_bytes() {
+                b"wheels.count" => {
+                    trailer.wheel_count = attribute.value.u32().min(MAX_WHEEL_POSITIONS as u32);
+                    continue;
+                }
+                b"wheel.position" => {
+                    if let (Some(position), Some(slot)) =
+                        (attribute.value.fvector(), trailer.wheel_positions.get_mut(attribute.index as usize))
+                    {
+                        if position.iter().all(|coordinate| coordinate.is_finite()) {
+                            *slot = position;
+                        }
+                    }
+                    continue;
+                }
+                _ => {}
             }
             let Some(value) = attribute.value.string() else { continue };
             match CStr::from_ptr(attribute.name).to_bytes() {
@@ -750,11 +795,18 @@ mod tests {
             assert!(fields.insert(discriminant(&field)), "a field is registered twice");
         }
         for field in Field::ALL {
-            assert!(
-                fields.contains(&discriminant(field)),
-                "a field has no channel in CHANNELS"
-            );
+            assert!(fields.contains(&discriminant(field)), "a field has no channel in CHANNELS");
         }
         assert_eq!(fields.len(), Field::ALL.len(), "Field::ALL and Field disagree");
+    }
+
+    #[test]
+    fn trailer_pose_channel_targets_the_first_trailer() {
+        let channel = CHANNELS
+            .iter()
+            .find(|(_, _, field)| discriminant(field) == discriminant(&Field::TrailerPlacement))
+            .expect("the trailer placement field has a channel");
+        assert_eq!(channel.0, "trailer.0.world.placement");
+        assert_eq!(channel.1, SCS_VALUE_TYPE_DPLACEMENT);
     }
 }

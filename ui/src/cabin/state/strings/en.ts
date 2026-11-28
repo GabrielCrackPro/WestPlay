@@ -170,6 +170,25 @@ export const ENGLISH_STRINGS: Strings = {
     unsupported: 'This version of the game isn’t supported yet',
     failed: 'The game couldn’t route there',
   },
+  reverseAssist: {
+    title: 'Reverse assist',
+    truckPath: 'Truck path',
+    trailerPath: 'Trailer path',
+    steeringPreview: 'Steering',
+    speed: 'Speed',
+    distanceBacked: 'Distance',
+    headingChange: 'Turn',
+    trailerAngle: 'Trailer angle',
+    articulationWarning: 'Trailer angle threshold reached',
+    steering: 'Steering',
+    left: 'Left',
+    right: 'Right',
+    center: 'Centered',
+    trailerSchematic: 'Trailer attached',
+    noTrailer: 'No trailer',
+    limitations: 'Guide only · no camera or obstacle sensing',
+    notToScale: 'NOT TO SCALE',
+  },
   keyboard: {
     space: 'space',
     returnKey: { search: 'Search', go: 'Go', done: 'Done' },
@@ -570,6 +589,12 @@ export const ENGLISH_STRINGS: Strings = {
     drivingFocus: 'Driving Focus',
     drivingFocusFooter:
       'While moving, keep route guidance, urgent warnings, due rest clocks and audio controls prominent. The full Dashboard returns when stopped.',
+    reverseArticulationWarning: 'Trailer Articulation Alert',
+    reverseArticulationWarningFooter:
+      'While reversing, show an advisory when a fresh measured truck/trailer angle reaches the threshold below. It does not measure clearance or nearby objects.',
+    reverseArticulationThreshold: 'Angle Threshold',
+    reverseArticulationThresholdFooter:
+      'Show the advisory when the measured angle between the truck and attached trailer reaches this value.',
     moveUp: 'Move up',
     moveDown: 'Move down',
     dashboard: 'Dashboard',
@@ -756,8 +781,7 @@ export const ENGLISH_STRINGS: Strings = {
     themePresetEmber: 'Ember',
     themePresetDefault: 'Default',
     accentColor: 'Accent Color',
-    accentColorFooter:
-      'The color used for interactive elements, toggles and highlights across the cabin.',
+    accentColorFooter: 'The color used for interactive elements, toggles and highlights across the cabin.',
     profiles: 'Profiles',
     profilesSection: 'Profiles',
     profilesFooter:
@@ -766,15 +790,12 @@ export const ENGLISH_STRINGS: Strings = {
     noProfile: 'No profile',
     driverProfile: 'Driver profile',
     addProfile: 'Add Profile',
-    addProfileFooter:
-      'Creates a new driver profile with default settings. You can rename and customize it afterwards.',
+    addProfileFooter: 'Creates a new driver profile with default settings. You can rename and customize it afterwards.',
     removeProfile: 'Remove Profile',
-    removeProfileFooter:
-      'Deletes the selected profile and all its settings. This cannot be undone.',
+    removeProfileFooter: 'Deletes the selected profile and all its settings. This cannot be undone.',
     profileName: 'Profile name',
     profileNamePlaceholder: 'e.g. Driver 2',
-    manageProfilesHint:
-      'To add or remove profiles, open the companion window and go to Settings → Profiles.',
+    manageProfilesHint: 'To add or remove profiles, open the companion window and go to Settings → Profiles.',
     controlCenter: 'Control Center',
     quickAccess: 'Quick Access',
     doNotDisturb: 'Do Not Disturb',

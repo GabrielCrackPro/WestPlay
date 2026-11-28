@@ -172,6 +172,25 @@ export const SPANISH_STRINGS: Strings = {
     unsupported: 'Esta versión del juego aún no es compatible',
     failed: 'El juego no pudo trazar la ruta',
   },
+  reverseAssist: {
+    title: 'Asistente de marcha atrás',
+    truckPath: 'Camión',
+    trailerPath: 'Remolque',
+    steeringPreview: 'Dirección',
+    speed: 'Velocidad',
+    distanceBacked: 'Distancia',
+    headingChange: 'Giro',
+    trailerAngle: 'Ángulo del remolque',
+    articulationWarning: 'Se alcanzó el umbral del ángulo del remolque',
+    steering: 'Dirección',
+    left: 'Izquierda',
+    right: 'Derecha',
+    center: 'Centrada',
+    trailerSchematic: 'Remolque conectado',
+    noTrailer: 'Sin remolque',
+    limitations: 'Solo guía · sin cámara ni detección de obstáculos',
+    notToScale: 'NO A ESCALA',
+  },
   keyboard: {
     space: 'espacio',
     returnKey: { search: 'Buscar', go: 'Ir', done: 'Listo' },
@@ -585,6 +604,12 @@ export const SPANISH_STRINGS: Strings = {
     drivingFocus: 'Enfoque al conducir',
     drivingFocusFooter:
       'Mientras conduces, prioriza la ruta, los avisos urgentes, los descansos próximos y los controles de audio. El Panel completo vuelve al detenerte.',
+    reverseArticulationWarning: 'Aviso de articulación del remolque',
+    reverseArticulationWarningFooter:
+      'Al dar marcha atrás, muestra un aviso cuando el ángulo medido entre el camión y el remolque alcanza el umbral. No detecta obstáculos ni mide el espacio libre.',
+    reverseArticulationThreshold: 'Umbral del ángulo',
+    reverseArticulationThresholdFooter:
+      'Muestra el aviso cuando el ángulo medido entre el camión y el remolque conectado alcanza este valor.',
     moveUp: 'Subir',
     moveDown: 'Bajar',
     dashboard: 'Panel',
@@ -773,8 +798,7 @@ export const SPANISH_STRINGS: Strings = {
     themePresetEmber: 'Brasa',
     themePresetDefault: 'Predeterminado',
     accentColor: 'Color de acento',
-    accentColorFooter:
-      'El color usado para elementos interactivos, interruptores y resaltados en toda la cabina.',
+    accentColorFooter: 'El color usado para elementos interactivos, interruptores y resaltados en toda la cabina.',
     profiles: 'Perfiles',
     profilesSection: 'Perfiles',
     profilesFooter:
@@ -786,12 +810,10 @@ export const SPANISH_STRINGS: Strings = {
     addProfileFooter:
       'Crea un nuevo perfil de conductor con ajustes predeterminados. Puedes renombrarlo y personalizarlo después.',
     removeProfile: 'Eliminar perfil',
-    removeProfileFooter:
-      'Elimina el perfil seleccionado y todos sus ajustes. Esta acción no se puede deshacer.',
+    removeProfileFooter: 'Elimina el perfil seleccionado y todos sus ajustes. Esta acción no se puede deshacer.',
     profileName: 'Nombre del perfil',
     profileNamePlaceholder: 'p. ej. Conductor 2',
-    manageProfilesHint:
-      'Para añadir o eliminar perfiles, abre la ventana del acompañante y ve a Ajustes → Perfiles.',
+    manageProfilesHint: 'Para añadir o eliminar perfiles, abre la ventana del acompañante y ve a Ajustes → Perfiles.',
     controlCenter: 'Centro de control',
     quickAccess: 'Acceso rápido',
     doNotDisturb: 'No molestar',

@@ -25,6 +25,11 @@ import { languageOf, STRINGS } from './strings'
 import { setActiveUnits, type UnitSystem, type UnitsChoice, UNIT_SYSTEMS } from '../../shared/units'
 import type { Maneuver, TurnKind } from '../maps/guidance'
 import {
+  DEFAULT_REVERSE_ARTICULATION_THRESHOLD,
+  REVERSE_ARTICULATION_THRESHOLDS,
+  type ReverseArticulationThreshold,
+} from '../dashboard/reverseAssist'
+import {
   receiveAnswer as receiveAppleMusicAnswer,
   receivePlayback as receiveAppleMusicPlayback,
   useAppleMusic,
@@ -154,6 +159,8 @@ export interface ProfileSnapshot extends Record<string, unknown> {
   dashboardOrder: string[]
   autoOrder: boolean
   drivingFocus: boolean
+  reverseArticulationWarning: boolean
+  reverseArticulationThreshold: ReverseArticulationThreshold
   savedDashboardLayouts: unknown[]
   overviewShown: boolean
   overviewDefault: boolean
@@ -224,6 +231,8 @@ export function getProfileSnapshot(state: CabinState): ProfileSnapshot {
     dashboardOrder: state.dashboardOrder,
     autoOrder: state.autoOrder,
     drivingFocus: state.drivingFocus,
+    reverseArticulationWarning: state.reverseArticulationWarning,
+    reverseArticulationThreshold: state.reverseArticulationThreshold,
     savedDashboardLayouts: state.savedDashboardLayouts,
     overviewShown: state.overviewShown,
     overviewDefault: state.overviewDefault,
@@ -296,6 +305,12 @@ export function applyProfileSnapshot(snapshot: Record<string, unknown>): Partial
   if (typeof snapshot.autoOrder === 'boolean') result.autoOrder = snapshot.autoOrder
   // Profiles created before Driving Focus existed start with the feature off, not the previous profile's choice.
   result.drivingFocus = snapshot.drivingFocus === true
+  result.reverseArticulationWarning = snapshot.reverseArticulationWarning === true
+  result.reverseArticulationThreshold = REVERSE_ARTICULATION_THRESHOLDS.includes(
+    snapshot.reverseArticulationThreshold as ReverseArticulationThreshold,
+  )
+    ? (snapshot.reverseArticulationThreshold as ReverseArticulationThreshold)
+    : DEFAULT_REVERSE_ARTICULATION_THRESHOLD
   if (Array.isArray(snapshot.savedDashboardLayouts)) result.savedDashboardLayouts = snapshot.savedDashboardLayouts as any
   if (typeof snapshot.overviewShown === 'boolean') result.overviewShown = snapshot.overviewShown
   if (typeof snapshot.overviewDefault === 'boolean') result.overviewDefault = snapshot.overviewDefault
@@ -595,6 +610,9 @@ interface CabinState {
   autoOrder: boolean
   /** Whether the Dashboard reduces optional widgets while the truck is moving. */
   drivingFocus: boolean
+  /** Whether reverse assist warns when measured truck/trailer articulation reaches the selected angle. */
+  reverseArticulationWarning: boolean
+  reverseArticulationThreshold: ReverseArticulationThreshold
   /** The player's own named Dashboard layouts (Settings › Dashboard), newest last. */
   savedDashboardLayouts: SavedDashboardLayout[]
   /** Home's apps in the player's order, and the ones hidden from it (Settings › Home Screen). */
@@ -709,6 +727,8 @@ interface CabinState {
   setDiagnosticsPage(page: DiagnosticsPage): void
   setAutoOrder(on: boolean): void
   setDrivingFocus(on: boolean): void
+  setReverseArticulationWarning(on: boolean): void
+  setReverseArticulationThreshold(threshold: ReverseArticulationThreshold): void
   /** Moves a widget up (`by` -1) or down (+1) the Dashboard's own order. */
   moveWidget(widget: DashboardWidget, by: number): void
   /** Drops a widget before another in the Dashboard's order, or after it (`after`): the layout editor's drag. */
@@ -819,6 +839,8 @@ type Persisted = Pick<
   | 'dashboardOrder'
   | 'autoOrder'
   | 'drivingFocus'
+  | 'reverseArticulationWarning'
+  | 'reverseArticulationThreshold'
   | 'savedDashboardLayouts'
   | 'homeOrder'
   | 'homeHidden'
@@ -987,6 +1009,8 @@ export const useCabin = create<CabinState>()(
       dashboardOrder: DEFAULT_WIDGET_ORDER,
       autoOrder: true,
       drivingFocus: false,
+      reverseArticulationWarning: false,
+      reverseArticulationThreshold: DEFAULT_REVERSE_ARTICULATION_THRESHOLD,
       savedDashboardLayouts: [],
       homeOrder: [...RELEASED_APP_IDS],
       homeHidden: [],
@@ -1141,6 +1165,8 @@ export const useCabin = create<CabinState>()(
       setDiagnosticsPage: (diagnosticsPage) => set({ diagnosticsPage }),
       setAutoOrder: (autoOrder) => set({ autoOrder }),
       setDrivingFocus: (drivingFocus) => set({ drivingFocus }),
+      setReverseArticulationWarning: (reverseArticulationWarning) => set({ reverseArticulationWarning }),
+      setReverseArticulationThreshold: (reverseArticulationThreshold) => set({ reverseArticulationThreshold }),
       moveWidget: (widget, by) =>
         set((state) => {
           const from = state.dashboardOrder.indexOf(widget)
@@ -1323,9 +1349,7 @@ export const useCabin = create<CabinState>()(
         if (state.currentProfileId === id) return
         // Save current profile's snapshot
         const snapshot = getProfileSnapshot(state)
-        const profiles = state.profiles.map((p) =>
-          p.id === state.currentProfileId ? { ...p, settingsSnapshot: snapshot } : p
-        )
+        const profiles = state.profiles.map((p) => p.id === state.currentProfileId ? { ...p, settingsSnapshot: snapshot } : p)
         // Load new profile's snapshot
         const newProfile = profiles.find((p) => p.id === id)
         const applied = newProfile?.settingsSnapshot ? applyProfileSnapshot(newProfile.settingsSnapshot) : {}
@@ -1416,6 +1440,8 @@ export const useCabin = create<CabinState>()(
         dashboardOrder: state.dashboardOrder,
         autoOrder: state.autoOrder,
         drivingFocus: state.drivingFocus,
+        reverseArticulationWarning: state.reverseArticulationWarning,
+        reverseArticulationThreshold: state.reverseArticulationThreshold,
         savedDashboardLayouts: state.savedDashboardLayouts,
         homeOrder: state.homeOrder,
         homeHidden: state.homeHidden,
@@ -1478,6 +1504,12 @@ function sanitize(stored: Partial<Persisted> | undefined): Partial<Persisted> {
   // Any id: one of the player's wallpapers is only known once the host lists them (one gone shows the default).
   if (typeof stored.wallpaperId === 'string') result.wallpaperId = stored.wallpaperId
   if (typeof stored.drivingFocus === 'boolean') result.drivingFocus = stored.drivingFocus
+  if (typeof stored.reverseArticulationWarning === 'boolean') {
+    result.reverseArticulationWarning = stored.reverseArticulationWarning
+  }
+  if (REVERSE_ARTICULATION_THRESHOLDS.includes(stored.reverseArticulationThreshold as ReverseArticulationThreshold)) {
+    result.reverseArticulationThreshold = stored.reverseArticulationThreshold as ReverseArticulationThreshold
+  }
   if (typeof stored.dashboardWidgets === 'object' && stored.dashboardWidgets !== null) {
     const widgets = stored.dashboardWidgets as Partial<Record<DashboardWidget, unknown>> & { job?: unknown }
     // The Job and Destination cards are one now: it's shown if either of them was.
@@ -1854,6 +1886,8 @@ function previewTruck(): TruckInfo | null {
     fuelCapacity: 0,
     fuelWarningFactor: 0,
     retarderSteps: 0,
+    wheelCount: 0,
+    wheelPositions: [],
   }
 }
 
@@ -2127,9 +2161,7 @@ function receiveHostMessage(now: () => number): (message: HostMessage) => void {
             // If the profile actually changed, save the current snapshot and apply the new one
             if (cabin.currentProfileId && cabin.currentProfileId !== incomingCurrentProfileId) {
               const snapshot = getProfileSnapshot(cabin)
-              const profilesWithSaved = profiles.map((pr) =>
-                pr.id === cabin.currentProfileId ? { ...pr, settingsSnapshot: snapshot } : pr
-              )
+              const profilesWithSaved = profiles.map((pr) => pr.id === cabin.currentProfileId ? { ...pr, settingsSnapshot: snapshot } : pr)
               const newProfile = profilesWithSaved.find((pr) => pr.id === incomingCurrentProfileId)
               const applied = newProfile?.settingsSnapshot ? applyProfileSnapshot(newProfile.settingsSnapshot) : {}
               useCabin.setState({ profiles: profilesWithSaved, currentProfileId: incomingCurrentProfileId, ...applied })

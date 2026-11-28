@@ -5,7 +5,9 @@ import { type DashboardWidget, useCabin, useLive } from '../state/store'
 import { useText } from '../state/text'
 import { Glance } from './Glance'
 import { MapView } from './MapView'
+import { ReverseAssist } from './ReverseAssistPanel'
 import { drivingFocusActive } from './drivingFocus'
+import { reverseAssistActive } from './reverseAssist'
 import { useFocusedWidgetOrder, useWidgetOrder } from './widgetState'
 import {
   DestinationWidget,
@@ -48,7 +50,8 @@ export function Dashboard() {
   const focusActive = useLive((state) =>
     drivingFocusActive(drivingFocus, state.telemetry?.speed ?? 0, state.telemetry?.paused ?? true),
   )
-  const page = !focusActive && overviewShown && wanted === 'overview' ? 'overview' : 'map'
+  const reversing = useLive((state) => reverseAssistActive(state.telemetry?.displayedGear))
+  const page = !reversing && !focusActive && overviewShown && wanted === 'overview' ? 'overview' : 'map'
   const text = useText()
   // No widget to show (those turned on in Settings have nothing, and no route): the map has the whole width.
   const normalOrder = useWidgetOrder()
@@ -75,10 +78,10 @@ export function Dashboard() {
     document.startViewTransition(() => flushSync(() => setShown(order))).finished.catch(() => {})
   }, [order, shown, reduceMotion])
   return (
-    <section className="screen dashboard" aria-label="Dashboard" data-page={page}>
+    <section className="screen dashboard" aria-label="Dashboard" data-page={page} data-reversing={reversing}>
       {page === 'map' ? (
         <>
-          <MapView />
+          {reversing ? <ReverseAssist /> : <MapView />}
           <div className={animateIn ? 'widgets' : 'widgets no-enter'} hidden={!anyWidget}>
             {shown.map((id) => {
               const Widget = WIDGETS[id]
@@ -100,7 +103,7 @@ export function Dashboard() {
         >
           <FocusGlyph />
         </button>
-        {overviewShown && !focusActive && (
+        {overviewShown && !focusActive && !reversing && (
           <button
             type="button"
             className="dashboard-switch glass"

@@ -165,6 +165,25 @@ export const TURKISH_STRINGS: Strings = {
     unsupported: 'Oyunun bu sürümü henüz desteklenmiyor',
     failed: 'Oyun oraya rota çizemedi',
   },
+  reverseAssist: {
+    title: 'Geri Manevra Yardımı',
+    truckPath: 'Tır',
+    trailerPath: 'Römork',
+    steeringPreview: 'Direksiyon',
+    speed: 'Hız',
+    distanceBacked: 'Mesafe',
+    headingChange: 'Dönüş',
+    trailerAngle: 'Römork açısı',
+    articulationWarning: 'Römork açısı eşiğe ulaştı',
+    steering: 'Direksiyon',
+    left: 'Sol',
+    right: 'Sağ',
+    center: 'Ortada',
+    trailerSchematic: 'Römork bağlı',
+    noTrailer: 'Römork yok',
+    limitations: 'Yalnızca kılavuz · kamera ve engel algılama yok',
+    notToScale: 'ÖLÇEKSİZ ŞEMA',
+  },
   keyboard: {
     space: 'boşluk',
     returnKey: { search: 'Ara', go: 'Git', done: 'Bitti' },
@@ -570,6 +589,12 @@ export const TURKISH_STRINGS: Strings = {
     drivingFocus: 'Sürüş Odağı',
     drivingFocusFooter:
       'Sürüş sırasında rota yönlendirmesini, acil uyarıları, yaklaşan dinlenme saatlerini ve ses kontrollerini öne çıkarır. Durunca tüm Gösterge Paneli geri gelir.',
+    reverseArticulationWarning: 'Römork Açısı Uyarısı',
+    reverseArticulationWarningFooter:
+      'Geri giderken, ölçülen tır/römork açısı seçilen eşiğe ulaşırsa uyarı gösterir. Yakınlığı veya engelleri algılamaz.',
+    reverseArticulationThreshold: 'Açı Eşiği',
+    reverseArticulationThresholdFooter:
+      'Bağlı römork ile tır arasındaki ölçülen açı bu değere ulaştığında uyarı gösterir.',
     moveUp: 'Yukarı taşı',
     moveDown: 'Aşağı taşı',
     dashboard: 'Gösterge Paneli',
@@ -635,7 +660,8 @@ export const TURKISH_STRINGS: Strings = {
     presetClusterTouring: 'Uzun Yol',
     presetClusterMinimal: 'Minimal',
     clusterTripDisplay: 'Yolculuk Kartı',
-    clusterTripDisplayFooter: 'Tek bir okumayı sabitleyin veya yolculuk bilgisayarının okumaları sırayla göstermesine izin verin.',
+    clusterTripDisplayFooter:
+      'Tek bir okumayı sabitleyin veya yolculuk bilgisayarının okumaları sırayla göstermesine izin verin.',
     clusterTripRotate: 'Okumaları sırayla göster',
     clusterTripDistance: 'Yolculuk mesafesi',
     clusterTripAverage: 'Ortalama tüketim',
@@ -756,8 +782,7 @@ export const TURKISH_STRINGS: Strings = {
     themePresetEmber: 'Kömür',
     themePresetDefault: 'Varsayılan',
     accentColor: 'Vurgu Rengi',
-    accentColorFooter:
-      'Kabindeki etkileşimli öğeler, anahtarlar ve vurgular için kullanılan renk.',
+    accentColorFooter: 'Kabindeki etkileşimli öğeler, anahtarlar ve vurgular için kullanılan renk.',
     profiles: 'Profiller',
     profilesSection: 'Profiller',
     profilesFooter:
@@ -769,8 +794,7 @@ export const TURKISH_STRINGS: Strings = {
     addProfileFooter:
       'Varsayılan ayarlarla yeni bir sürücü profili oluşturur. Daha sonra yeniden adlandırabilir ve özelleştirebilirsiniz.',
     removeProfile: 'Profil Kaldır',
-    removeProfileFooter:
-      'Seçili profili ve tüm ayarlarını siler. Bu işlem geri alınamaz.',
+    removeProfileFooter: 'Seçili profili ve tüm ayarlarını siler. Bu işlem geri alınamaz.',
     profileName: 'Profil adı',
     profileNamePlaceholder: 'örn. Sürücü 2',
     manageProfilesHint:

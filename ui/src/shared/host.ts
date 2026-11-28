@@ -15,7 +15,7 @@ export interface Telemetry {
   heading: number
   pitch: number
   roll: number
-  /** Steering angle, -1 (full left) to 1 (full right). */
+  /** Effective steering, -1 (full right) to 1 (full left), as the SCS telemetry channel reports it. */
   steering: number
   /** m/s, negative when reversing. */
   speed: number
@@ -79,6 +79,12 @@ export interface Telemetry {
   retarderLevel: number
   /** Whether a trailer is hitched, and the wear of its wheels, 0 (new) to 1 (worn out). */
   trailerAttached: boolean
+  /** First trailer's measured world pose; unavailable when the game SDK has no placement for it. */
+  trailerPoseKnown: boolean
+  trailerX: number
+  trailerZ: number
+  /** Turns (0..1), matching `heading`. */
+  trailerHeading: number
   trailerWearWheels: number
   /** The game's own warnings, as the truck's dash shows them: battery not charging, oil pressure low, brake
    * air low, fuel low. */
@@ -123,6 +129,9 @@ export interface TruckInfo {
   fuelWarningFactor: number
   /** The retarder's steps, 0 when the truck has none: its level's range. */
   retarderSteps: number
+  /** Number of configured wheels and their position vectors in truck space. */
+  wheelCount: number
+  wheelPositions: number[][]
 }
 
 /** The trailer under the truck, as the game describes it (`westplay_shared::TrailerInfo`). */
@@ -138,6 +147,8 @@ export interface TrailerInfo {
   /** Its own plate. */
   plate: string
   wheelCount: number
+  /** Configured wheel position vectors in trailer space. */
+  wheelPositions: number[][]
 }
 
 /** The player's job (`westplay_shared::JobInfo`): names localized by the game. */
