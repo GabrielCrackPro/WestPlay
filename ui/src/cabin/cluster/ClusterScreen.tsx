@@ -648,12 +648,15 @@ export function ClusterScreen() {
                   ) : (
                     <MusicIcon />
                   )}
-                  {/* The name and its byline are one run of text, cut once at its end (cluster.css,
-                      `.cluster-media-words`): as two cut lines, a long station took half the room from the song it was
-                      playing, and each half then lost its own tail even where the other had room to spare. */}
+                  <span className="cluster-media-eq" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
                   <span className="cluster-media-words">
                     <b>{nowPlaying.title}</b>
-                    {nowPlaying.artist && <> · {nowPlaying.artist}</>}
+                    {nowPlaying.artist && <span className="cluster-media-artist">{nowPlaying.artist}</span>}
                   </span>
                   {/* How far into the track, under its words: the bar's own end is the length, so it needs no time
                       on it — one look says how much of the song is left. It keeps a clock of its own (MediaProgress),
