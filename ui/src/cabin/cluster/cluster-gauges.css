@@ -48,13 +48,23 @@
 }
 
 .cluster-meter {
+  --meter-color: var(--bar);
+  --meter-track: var(--track);
   position: relative;
   isolation: isolate;
   flex: 1;
-  height: 14px;
+  height: 10px;
   overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   border-radius: 999px;
-  background: var(--track);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--meter-track) 72%, var(--bg)),
+    color-mix(in srgb, var(--meter-track) 92%, var(--bg))
+  );
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, #000 28%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, white 4%, transparent);
 }
 
 .cluster-meter[data-zone]::before,
@@ -95,13 +105,14 @@
 .cluster-meter-ticks {
   position: absolute;
   z-index: 2;
-  inset: 0;
+  inset: 1px 0;
   pointer-events: none;
   background: repeating-linear-gradient(
     to right,
     transparent 0 calc(25% - 1px),
-    color-mix(in srgb, var(--ink) 44%, transparent) calc(25% - 1px) 25%
+    color-mix(in srgb, var(--ink) 36%, transparent) calc(25% - 1px) 25%
   );
+  opacity: 0.72;
 }
 
 /*
@@ -120,23 +131,33 @@
  * across the bar â€” a tank two thirds full still has to show where its reserve begins.
  */
 
-/*
- * The reading itself, drawn from the bar's left end to where it stands: a level, not a lozenge. Its head is square so a
- * partly full bar reads as a quantity you could still tip more into â€” the pill's own cap on the fill's end made a
- * nearly empty tank a red dot floating in its track. The track clips the head at the top of the range, so a full bar is
- * still round.
- */
-/* Minimal bar fill - solid color, pill shape, smooth ease-out transition. */
+/* A precise light-pipe: a softly graduated fill with a bright, narrow edge rather than a glowing pill. */
 .cluster-meter > span {
   position: relative;
   z-index: 1;
   display: block;
   height: 100%;
+  overflow: hidden;
   border-radius: 999px;
-  background: var(--bar);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--meter-color) 82%, white 18%),
+    color-mix(in srgb, var(--meter-color) 92%, black 8%)
+  );
   transform-origin: left;
   animation: meter-grow 300ms ease-out both;
   transition: width 220ms cubic-bezier(0.2, 0.72, 0.24, 1);
+}
+
+.cluster-meter > span::after {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--meter-color) 18%, white 82%);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--meter-color) 68%, transparent);
+  content: '';
+  pointer-events: none;
 }
 
 .cluster-fuel-focus {
@@ -187,16 +208,20 @@
    is red. One colour for the reading, not a gradient across the bar â€” the fill's length is the quantity, and painting
    a gradient along it said the wrong thing about its left end (a hot brake's bar started amber at 0 Â°C).
    Feature 2: each state also gets a subtle gradient for depth. */
-.cluster-meter[data-cold] > span {
-  background: var(--cold);
+.cluster-meter[data-cold] {
+  --meter-color: var(--cold);
 }
 
-.cluster-meter[data-hot] > span {
-  background: var(--warn);
+.cluster-meter[data-hot] {
+  --meter-color: var(--warn);
 }
 
-.cluster-meter[data-warn] > span {
-  background: var(--danger);
+.cluster-meter[data-warn] {
+  --meter-color: var(--danger);
+}
+
+.cluster-meter[data-low] {
+  --meter-color: var(--danger);
 }
 
 @keyframes meter-grow {
@@ -206,13 +231,14 @@
 }
 
 .cluster-meter[data-low] > span {
-  background: var(--danger);
-  animation:
-    meter-grow 300ms ease-out both,
-    meter-low 1.4s ease-in-out 300ms infinite;
+  animation: meter-grow 300ms ease-out both;
 }
 
-@keyframes meter-low {
+.cluster-meter[data-low] > span::after {
+  animation: meter-low-edge 1.4s ease-in-out 300ms infinite;
+}
+
+@keyframes meter-low-edge {
   50% {
     opacity: 0.55;
   }
@@ -401,7 +427,7 @@
 .cluster[data-telemetry-state='stale'] .cluster-meter,
 .cluster[data-telemetry-state='invalid'] .cluster-meter,
 .cluster[data-telemetry-state='unavailable'] .cluster-meter {
-  background-color: color-mix(in srgb, var(--track) 58%, var(--bg));
+  --meter-track: color-mix(in srgb, var(--track) 58%, var(--bg));
 }
 
 .cluster[data-telemetry-state='stale'] .cluster-meter > span,
@@ -424,32 +450,32 @@
 }
 
 /* AdBlue keeps its own blue. */
-.cluster-mini .cluster-meter > span {
-  background: var(--urea);
+.cluster-mini .cluster-meter {
+  --meter-color: var(--urea);
 }
 
-.cluster-mini.cluster-coolant .cluster-meter > span {
-  background: var(--bar);
+.cluster-mini.cluster-coolant .cluster-meter {
+  --meter-color: var(--bar);
 }
 
-.cluster-mini.cluster-coolant .cluster-meter[data-cold] > span {
-  background: var(--cold);
+.cluster-mini.cluster-coolant .cluster-meter[data-cold] {
+  --meter-color: var(--cold);
 }
 
 .cluster-mini:nth-child(2) .cluster-meter > span {
   animation-delay: 90ms;
 }
 
-.cluster-mini .cluster-meter[data-low] > span {
-  background: var(--danger);
+.cluster-mini .cluster-meter[data-low] {
+  --meter-color: var(--danger);
 }
 
-.cluster-mini .cluster-meter[data-hot] > span {
-  background: var(--warn);
+.cluster-mini .cluster-meter[data-hot] {
+  --meter-color: var(--warn);
 }
 
-.cluster-mini .cluster-meter[data-warn] > span {
-  background: var(--danger);
+.cluster-mini .cluster-meter[data-warn] {
+  --meter-color: var(--danger);
 }
 
 /* The truck's own alarm tints the dial: a red halo behind the face, so a fault is felt before it is read.

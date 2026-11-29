@@ -46,6 +46,8 @@
 }
 
 .widget {
+  --widget-accent: var(--accent, var(--apple-blue));
+  position: relative;
   flex: 1;
   border-radius: var(--panel-radius);
   padding: 18px 24px;
@@ -119,11 +121,40 @@ button.widget {
 }
 
 button.widget.glass {
-  background: var(--glass);
+  background-color: var(--glass);
+}
+
+/* A faint route-colour wash and signal trace tie the stack together without adding another card border. */
+.widget:not(.now-playing) {
+  background-image: linear-gradient(
+    118deg,
+    color-mix(in srgb, var(--widget-accent) 10%, transparent),
+    transparent 58%
+  );
+}
+
+.widget:not(.now-playing)::before {
+  position: absolute;
+  top: 24%;
+  bottom: 24%;
+  left: 0;
+  width: 3px;
+  border-radius: 0 99px 99px 0;
+  background: var(--widget-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--widget-accent) 32%, transparent);
+  content: '';
+  opacity: 0.78;
+  pointer-events: none;
 }
 
 button.widget:active {
   transform: scale(0.985);
+}
+
+@media (hover: hover) {
+  button.widget:not(:active):hover {
+    transform: translateY(-2px);
+  }
 }
 
 /* Diagnostics: the coolant and the brake air, each in the card's own words unless it's out of its range, when

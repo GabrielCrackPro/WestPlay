@@ -17,6 +17,8 @@
 }
 
 .glance-card {
+  --widget-accent: var(--accent, var(--apple-blue));
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -24,7 +26,23 @@
   padding: 18px 22px;
   overflow: hidden;
   border-radius: var(--panel-radius);
-  background: var(--glass);
+  background:
+    linear-gradient(118deg, color-mix(in srgb, var(--widget-accent) 10%, transparent), transparent 58%),
+    var(--glass);
+}
+
+.glance-card::before {
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  left: 0;
+  width: 3px;
+  border-radius: 0 99px 99px 0;
+  background: var(--widget-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--widget-accent) 32%, transparent);
+  content: '';
+  opacity: 0.78;
+  pointer-events: none;
 }
 
 /* The trip and Now Playing take two columns; the rest one. */
@@ -225,18 +243,19 @@
   position: relative;
   display: block;
   flex: none;
-  height: 6px;
+  height: 5px;
   margin-top: 10px;
   overflow: hidden;
   border-radius: 99px;
-  background: var(--fill-strong);
+  background: color-mix(in srgb, var(--widget-accent) 18%, var(--fill-strong));
 }
 
 .glance-bar > span {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
-  background: #fff;
+  background: var(--widget-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--widget-accent) 42%, transparent);
   transition: width 600ms var(--motion-ease);
 }
 
