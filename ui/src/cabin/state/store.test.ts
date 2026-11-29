@@ -130,6 +130,16 @@ describe('the saved Settings choices', () => {
     })
   })
 
+  it('keeps the cluster accent with the driver profile and ignores unknown saved choices', async () => {
+    const storage = savedStorage({})
+    vi.stubGlobal('localStorage', storage)
+    const { applyProfileSnapshot, getProfileSnapshot, useCabin } = await import('./store')
+    useCabin.getState().setClusterAccent('cabin')
+    expect(getProfileSnapshot(useCabin.getState()).clusterAccent).toBe('cabin')
+    expect(JSON.parse(storage.getItem('westplay.cabin') ?? '{}').state.clusterAccent).toBe('cabin')
+    expect(applyProfileSnapshot({ clusterAccent: 'unknown' })).not.toHaveProperty('clusterAccent')
+  })
+
   it('falls back to the standard vector style for older profile snapshots', async () => {
     vi.stubGlobal('localStorage', savedStorage({}))
     const { applyProfileSnapshot } = await import('./store')

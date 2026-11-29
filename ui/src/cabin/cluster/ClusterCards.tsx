@@ -16,6 +16,8 @@ interface CardBodyProps {
   views: ClusterCardViews
   /** The Settings preview's compact form of the same card, rather than the dash's own. */
   compact?: boolean
+  /** The moving cluster's concise fuel/range readout. */
+  drivingFocus?: boolean
 }
 
 /** The trip card: rotates through its four readings at the chosen pace, or keeps the player's chosen reading pinned. */
@@ -233,10 +235,52 @@ export function HoursCardBody({ views, compact = false }: CardBodyProps) {
 }
 
 /** The tank's card: its gauge, the figure the settings read it as, and the range and fuel used under it. */
-export function FuelCardBody({ views, compact = false }: CardBodyProps) {
+export function FuelCardBody({ views, compact = false, drivingFocus = false }: CardBodyProps) {
   const words = useText().diagnostics
   const fuel = views.fuel
   const shown = views.live ? fuel.figure.value : '—'
+  if (drivingFocus)
+    return (
+      <div
+        className="cluster-fuel-focus"
+        aria-label={`${words.fuel} ${shown} ${fuel.figure.unit} · ${words.range} ${
+          views.live ? `${fuel.range.value} ${fuel.range.unit}` : '—'
+        }`}
+      >
+        <div className="cluster-fuel-focus-value">
+          <span
+            className="cluster-glyph"
+            data-hot={fuel.reading?.state === 'warn' ? '' : undefined}
+            data-warn={fuel.reading?.state === 'alarm' ? '' : undefined}
+            aria-hidden
+          >
+            <FuelIcon />
+          </span>
+          <strong
+            data-hot={fuel.reading?.state === 'warn' ? '' : undefined}
+            data-warn={fuel.reading?.state === 'alarm' ? '' : undefined}
+          >
+            {shown}
+            <small>{fuel.figure.unit}</small>
+          </strong>
+        </div>
+        <div
+          className="cluster-meter"
+          data-scale="level"
+          data-hot={fuel.reading?.state === 'warn' ? '' : undefined}
+          data-low={fuel.reading?.state === 'alarm' ? '' : undefined}
+          {...meterZone(fuel.reading, 'low')}
+        >
+          <span style={{ width: `${Math.round((fuel.share ?? 0) * 100)}%` }} />
+          <i className="cluster-meter-ticks" aria-hidden="true" />
+        </div>
+        <span className="cluster-fuel-focus-range">
+          <RangeIcon />
+          <b>{views.live ? fuel.range.value : '—'}</b>
+          <small>{fuel.range.unit}</small>
+        </span>
+      </div>
+    )
   if (compact)
     return (
       <>
@@ -244,8 +288,15 @@ export function FuelCardBody({ views, compact = false }: CardBodyProps) {
           <b>{shown}</b>
           <small>{fuel.figure.unit}</small>
         </span>
-        <span className="cluster-layout-gauge" aria-hidden>
+        <span
+          className="cluster-layout-gauge"
+          data-hot={fuel.reading?.state === 'warn' ? '' : undefined}
+          data-low={fuel.reading?.state === 'alarm' ? '' : undefined}
+          aria-hidden
+          {...meterZone(fuel.reading, 'low')}
+        >
           <i style={{ width: `${Math.round((fuel.share ?? 0) * 100)}%` }} />
+          <span className="cluster-layout-gauge-ticks" />
         </span>
         <span className="cluster-layout-pair">
           <RangeIcon />
@@ -268,6 +319,7 @@ export function FuelCardBody({ views, compact = false }: CardBodyProps) {
           {...meterZone(fuel.reading, 'low')}
         >
           <span style={{ width: `${Math.round((fuel.share ?? 0) * 100)}%` }} />
+          <i className="cluster-meter-ticks" aria-hidden="true" />
         </div>
         <strong
           className="cluster-gauge-value"

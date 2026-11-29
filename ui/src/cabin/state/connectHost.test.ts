@@ -121,15 +121,17 @@ describe('connectHost', () => {
     const webview = fakeWebView()
     vi.stubGlobal('window', { chrome: { webview: webview.bridge } })
     const { connectHost, useCabin, useLive } = await import('./store')
-    const disconnect = connectHost(() => 0)
+    const disconnect = connectHost(() => 42)
     const electrics = (on: boolean) => ({ electricEnabled: on, paused: false }) as Telemetry
     webview.send({ type: 'telemetry', data: electrics(true) })
     expect(useCabin.getState().power.phase).not.toBe('off')
+    expect(useLive.getState().telemetryReceivedAt).toBe(42)
 
     // Closed, its last telemetry still saying the electrics are on: off, and nothing kept of it.
     webview.send({ type: 'game', running: false })
     expect(useCabin.getState().power.phase).toBe('off')
     expect(useLive.getState().telemetry).toBeNull()
+    expect(useLive.getState().telemetryReceivedAt).toBeNull()
 
     // The next game, electrics on as the last one left them: on again.
     webview.send({ type: 'game', running: true })

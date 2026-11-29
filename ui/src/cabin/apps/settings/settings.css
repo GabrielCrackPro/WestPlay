@@ -1923,9 +1923,9 @@ html[data-motion='reduced'] .settings-more {
   /* The two lamp rows are sized off the picture's own width, not the window's: the panel can be narrow while the
      Settings window is wide. */
   container-type: inline-size;
-  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 14cqw, 96px) minmax(0, 1fr);
   grid-template-rows: 22px minmax(0, 1fr);
-  gap: 8px 12px;
+  gap: 8px clamp(4px, 1.6cqw, 12px);
   /* Tall enough for the figures the cards now carry: a trip's distance and its pair, three engine readings, two
      clocks and the tank's gauge all need more than the bars they replaced did. */
   height: 320px;
@@ -1935,6 +1935,51 @@ html[data-motion='reduced'] .settings-more {
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.1),
     inset 0 1px 0 rgb(255 255 255 / 0.09);
+}
+
+.cluster-layout-preview[data-driving-focus] {
+  grid-template-columns: minmax(0, 0.72fr) 112px minmax(0, 0.72fr);
+}
+
+.cluster-layout-focus-label {
+  position: absolute;
+  z-index: 1;
+  top: 13px;
+  right: 13px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #fff) 18%, transparent);
+  color: var(--accent, #fff);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.cluster-layout-preview[data-driving-focus] .cluster-layout-rail {
+  padding-right: 88px;
+}
+
+.cluster-layout-preview[data-driving-focus] .cluster-layout-column {
+  justify-content: center;
+}
+
+.cluster-layout-preview[data-driving-focus] .cluster-layout-fixed {
+  display: none;
+}
+
+.cluster-layout-preview[data-driving-focus] .cluster-layout-card:not([data-driving-visible]) {
+  opacity: 0.28;
+}
+
+.cluster-layout-preview[data-driving-focus] .cluster-layout-card[data-cluster-card='engine'] .cluster-layout-reading:not([data-warn]) {
+  opacity: 0.32;
+}
+
+.cluster-layout-preview[data-driving-focus] .cluster-layout-dial {
+  width: 112px;
 }
 
 .appearance-light .cluster-layout-preview {
@@ -2056,6 +2101,14 @@ html[data-motion='reduced'] .settings-more {
   color: var(--telltale-danger);
 }
 
+.shell.appearance-light .cluster-layout-lights,
+.shell.appearance-light .cluster-layout-lamps {
+  --telltale-ok: var(--cabin-cluster-positive-light);
+  --telltale-info: var(--cabin-cluster-info-light);
+  --telltale-warn: var(--cabin-cluster-warning-light);
+  --telltale-danger: var(--cabin-cluster-danger-light);
+}
+
 @keyframes cluster-lamp-check {
   0% {
     opacity: 0;
@@ -2135,11 +2188,7 @@ html[data-motion='reduced'] .settings-more {
   max-width: 120px;
   height: 3px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent, #fff) 55%, transparent);
-}
-
-.appearance-light .cluster-layout-route {
-  background: rgb(0 0 0 / 0.1);
+  background: color-mix(in srgb, var(--route-accent, var(--accent, #fff)) 55%, transparent);
 }
 
 .cluster-layout-time {
@@ -2510,17 +2559,74 @@ html[data-motion='reduced'] .settings-more {
 }
 
 .cluster-layout-gauge {
+  position: relative;
+  isolation: isolate;
   height: 6px;
   overflow: hidden;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.14);
 }
 
+.cluster-layout-gauge[data-zone]::before,
+.cluster-layout-gauge[data-zone]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.cluster-layout-gauge[data-zone]::before {
+  z-index: 0;
+  background: color-mix(in srgb, var(--apple-orange) 24%, transparent);
+}
+
+.cluster-layout-gauge[data-zone='low']::before {
+  left: 0;
+  width: var(--zone);
+}
+
+.cluster-layout-gauge[data-zone='high']::before {
+  left: var(--zone);
+  right: 0;
+}
+
+.cluster-layout-gauge[data-zone]::after {
+  z-index: 3;
+  left: var(--zone);
+  width: 1px;
+  transform: translateX(-50%);
+  background: var(--apple-orange);
+}
+
 .cluster-layout-gauge i {
+  position: relative;
+  z-index: 1;
   display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--accent, #fff);
+  transition: width 220ms cubic-bezier(0.2, 0.72, 0.24, 1);
+}
+
+.cluster-layout-gauge-ticks {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(25% - 1px),
+    rgb(255 255 255 / 0.48) calc(25% - 1px) 25%
+  );
+}
+
+.cluster-layout-gauge[data-hot] i {
+  background: var(--apple-orange);
+}
+
+.cluster-layout-gauge[data-low] i {
+  background: var(--apple-red);
 }
 
 .appearance-light .cluster-layout-value small,

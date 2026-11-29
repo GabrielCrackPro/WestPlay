@@ -1,37 +1,8 @@
+@import '../design-tokens.css';
+
 /* WestPlay shell, 1280x720 canvas (DAF 2021 GPS screen). Glass = blur + soft light rim. */
 
-/* Motion: Apple's own curve, the one every WestPlay transition and animation moves on. iOS animates with a
-   critically damped spring: fast, then settling with no bounce. This is that curve (x = 1 - (1 + wt)e^-wt,
-   settled at the end), sampled for CSS. */
 :root {
-  --motion-ease: linear(
-    0,
-    0.0575,
-    0.1803,
-    0.3208,
-    0.4551,
-    0.5729,
-    0.6711,
-    0.7501,
-    0.8122,
-    0.8601,
-    0.8966,
-    0.924,
-    0.9445,
-    0.9596,
-    0.9708,
-    0.9789,
-    0.9848,
-    0.9891,
-    0.9922,
-    0.9944,
-    0.996,
-    0.9972,
-    0.998,
-    0.9986,
-    1
-  );
-  --motion-duration: 650ms;
   /* Outer margin: the DAF screen crops the image edge slightly. */
   --edge: 32px;
   /* Every panel's corners, the same (owner 2026-10-27: "make it consistent", the widgets' looked right): the
@@ -76,7 +47,7 @@ body,
   -webkit-tap-highlight-color: transparent;
   /* Instrument Sans writes Latin only; Inter, close to it, gives Cyrillic and Greek (each loaded only
      when a page uses it). Other scripts come from Windows' own fonts. */
-  font-family: 'Instrument Sans Variable', 'Inter Variable', sans-serif;
+  font-family: var(--cabin-font-family);
   -webkit-font-smoothing: antialiased;
 }
 

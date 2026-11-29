@@ -97,10 +97,11 @@ export function driveTime(seconds: number, words: Strings['diagnostics']): Figur
  * app turns amber at. A reading the panel has no data behind draws no zone, rather than painting the whole bar with one.
  */
 export function meterZone(read: { warnPercent: number } | null, side: 'low' | 'high') {
-  if (!read) return {}
+  if (!read || !Number.isFinite(read.warnPercent)) return {}
+  const threshold = Math.round(Math.max(0, Math.min(1, read.warnPercent)) * 100)
   return {
     'data-zone': side,
-    style: { '--zone': `${Math.round(read.warnPercent * 100)}%` } as CSSProperties,
+    style: { '--zone': `${threshold}%` } as CSSProperties,
   }
 }
 

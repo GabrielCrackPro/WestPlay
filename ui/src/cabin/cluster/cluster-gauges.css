@@ -49,11 +49,59 @@
 
 .cluster-meter {
   position: relative;
+  isolation: isolate;
   flex: 1;
   height: 14px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--track);
+}
+
+.cluster-meter[data-zone]::before,
+.cluster-meter[data-zone]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+/* The shaded edge marks the reading's own warning threshold: reserve to the left for low-is-bad levels, heat to the
+   right for high-is-bad readings. The hairline stays visible over both the fill and scale ticks. */
+.cluster-meter[data-zone]::before {
+  z-index: 0;
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+}
+
+.cluster-meter[data-zone='low']::before {
+  left: 0;
+  width: var(--zone);
+}
+
+.cluster-meter[data-zone='high']::before {
+  left: var(--zone);
+  right: 0;
+}
+
+.cluster-meter[data-zone]::after {
+  z-index: 3;
+  left: var(--zone);
+  width: 1px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--warn) 88%, white 12%);
+  box-shadow: 0 0 3px color-mix(in srgb, var(--warn) 65%, transparent);
+}
+
+.cluster-meter-ticks {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(25% - 1px),
+    color-mix(in srgb, var(--ink) 44%, transparent) calc(25% - 1px) 25%
+  );
 }
 
 /*
@@ -80,13 +128,59 @@
  */
 /* Minimal bar fill - solid color, pill shape, smooth ease-out transition. */
 .cluster-meter > span {
+  position: relative;
+  z-index: 1;
   display: block;
   height: 100%;
   border-radius: 999px;
   background: var(--bar);
   transform-origin: left;
   animation: meter-grow 300ms ease-out both;
-  transition: width 240ms ease-out, background-color 200ms ease-out;
+  transition: width 220ms cubic-bezier(0.2, 0.72, 0.24, 1);
+}
+
+.cluster-fuel-focus {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.cluster-fuel-focus-value,
+.cluster-fuel-focus-range {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
+.cluster-fuel-focus-value strong {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: var(--type-gap);
+  font-size: var(--type-lg);
+  font-weight: 550;
+  line-height: 1;
+}
+
+.cluster-fuel-focus-range {
+  color: var(--dim);
+  font-size: var(--type-unit);
+  white-space: nowrap;
+}
+
+.cluster-fuel-focus-range svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.cluster-fuel-focus-range b {
+  color: var(--ink);
+  font-size: var(--type-md);
+  font-weight: 550;
 }
 
 /* The same three states as the glyphs and the figures beside them: cold is blue, worth watching is amber, a problem
@@ -284,6 +378,49 @@
   flex: none;
   width: 100%;
   height: 10px;
+}
+
+.cluster-main[data-driving] .cluster-mini:has([data-hot], [data-warn]) {
+  display: grid;
+}
+
+.cluster-main[data-driving] .cluster-brakes:has([data-hot], [data-warn]) {
+  display: block;
+}
+
+.cluster-main[data-driving] .cluster-wear:has([data-hot], [data-warn]) {
+  display: flex;
+}
+
+.cluster-main[data-driving] .cluster-side-right {
+  justify-content: center;
+}
+
+/* A stale fill remains a clue to the last reading, not a bar that looks live. Warning colors themselves never animate
+   on value changes; only the ordinary length eases between host frames. */
+.cluster[data-telemetry-state='stale'] .cluster-meter,
+.cluster[data-telemetry-state='invalid'] .cluster-meter,
+.cluster[data-telemetry-state='unavailable'] .cluster-meter {
+  background-color: color-mix(in srgb, var(--track) 58%, var(--bg));
+}
+
+.cluster[data-telemetry-state='stale'] .cluster-meter > span,
+.cluster[data-telemetry-state='invalid'] .cluster-meter > span,
+.cluster[data-telemetry-state='unavailable'] .cluster-meter > span {
+  opacity: 0.34;
+  animation: none;
+}
+
+.cluster[data-telemetry-state='stale'] .cluster-meter-ticks,
+.cluster[data-telemetry-state='invalid'] .cluster-meter-ticks,
+.cluster[data-telemetry-state='unavailable'] .cluster-meter-ticks,
+.cluster[data-telemetry-state='stale'] .cluster-meter::before,
+.cluster[data-telemetry-state='invalid'] .cluster-meter::before,
+.cluster[data-telemetry-state='unavailable'] .cluster-meter::before,
+.cluster[data-telemetry-state='stale'] .cluster-meter::after,
+.cluster[data-telemetry-state='invalid'] .cluster-meter::after,
+.cluster[data-telemetry-state='unavailable'] .cluster-meter::after {
+  opacity: 0.35;
 }
 
 /* AdBlue keeps its own blue. */

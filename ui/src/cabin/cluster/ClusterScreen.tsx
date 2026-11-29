@@ -14,6 +14,7 @@ import { ClusterBootScreen } from './ClusterBootScreen'
 import { logoSources } from '../boot/brand'
 import { motionEase, useMotionReduced } from '../motion'
 import { resolveAppearance } from '../state/appearance'
+import { routeAccent } from '../maps/routeLook'
 import { useNightDim } from '../state/nightDim'
 import { type ClusterSideCard, syncClock, useCabin, useLive } from '../state/store'
 import { clusterAccent } from './accent'
@@ -56,6 +57,7 @@ import { usePlayed } from './usePlayed'
 import { useShownAppearance } from './useShownAppearance'
 import { PreTripChecklist } from './PreTripChecklist'
 import { clusterMovingFocusActive, shiftCueOf } from './clusterFeatures'
+import { TELEMETRY_STALE_AFTER_MS, telemetryFreshnessOf } from './telemetryFreshness'
 import './cluster.css'
 import './telltales.css'
 
@@ -142,6 +144,8 @@ export function ClusterScreen() {
   // The driver's units (Settings › Appearance › Units, or the game's own): speeds, distances, fuel, temperatures.
   const units = useUnits()
   const telemetry = useLive((state) => state.telemetry)
+  const telemetryReceivedAt = useLive((state) => state.telemetryReceivedAt)
+  const [freshnessNow, setFreshnessNow] = useState(() => performance.now())
   const job = useLive((state) => state.job)
   // The route the cab's map drew, and how far along it the truck is: the dash draws the same next turn from it.
   const route = useLive((state) => state.route)
@@ -155,6 +159,7 @@ export function ClusterScreen() {
   // The panel's own look (Settings › Instrument Cluster): its accent, the tacho's ring, the maker's mark, and the
   // three readings the engine card draws.
   const accentChoice = useCabin((state) => state.clusterAccent)
+  const cabinAccent = useCabin((state) => state.accentColor)
   const tacho = useCabin((state) => state.clusterTacho)
   const showBrand = useCabin((state) => state.clusterBrand)
   const readingSlots = useCabin((state) => state.clusterReadings)
@@ -193,8 +198,11 @@ export function ClusterScreen() {
   useEffect(
     () =>
       subscribeHostMessages((message) => {
-        if (message.type === 'telemetry') useLive.setState({ telemetry: message.data })
-        else if (message.type === 'truck') useLive.setState({ truck: hasTruck(message.data) ? message.data : null })
+        if (message.type === 'telemetry') {
+          const receivedAt = performance.now()
+          useLive.setState({ telemetry: message.data, telemetryReceivedAt: receivedAt })
+          setFreshnessNow(receivedAt)
+        } else if (message.type === 'truck') useLive.setState({ truck: hasTruck(message.data) ? message.data : null })
         else if (message.type === 'job') useLive.setState({ job: message.data.active ? message.data : null })
         else if (message.type === 'phone') receivePhoneState(message.state)
         else if (message.type === 'phoneNotes') {
@@ -203,7 +211,10 @@ export function ClusterScreen() {
         // The cabin's boot: its page says which part of the power sequence it is in, and the panel's boot follows it
         // (`ClusterBoot`).
         else if (message.type === 'power') useLive.setState({ power: { phase: message.phase, since: message.since } })
-        else if (message.type === 'game') setRunning(message.running)
+        else if (message.type === 'game') {
+          setRunning(message.running)
+          if (!message.running) useLive.setState({ telemetry: null, telemetryReceivedAt: null })
+        }
         // The profile's "Use miles" and its game: the dash in the driver's own units.
         else if (message.type === 'units') {
           useLive.setState({ gameUnits: message.miles ? (message.american ? 'us' : 'uk') : 'metric' })
@@ -222,6 +233,12 @@ export function ClusterScreen() {
       }),
     [],
   )
+  useEffect(() => {
+    if (telemetryReceivedAt === null) return
+    const delay = Math.max(0, telemetryReceivedAt + TELEMETRY_STALE_AFTER_MS - performance.now())
+    const timeout = window.setTimeout(() => setFreshnessNow(performance.now()), delay)
+    return () => window.clearTimeout(timeout)
+  }, [telemetryReceivedAt])
   // The cabin page keeps the settings in the same storage: its changes come here without a reload.
   useEffect(() => {
     const changed = (event: StorageEvent) => {
@@ -422,12 +439,25 @@ export function ClusterScreen() {
   // already chose for "this is the way", on the needle, the cruise mark and the live readings — or a fixed colour for
   // a dash that is its own thing. The route's own fill does on the dark panel, its darker edge on the light one, so it
   // reads on either.
-  const accent = clusterAccent(accentChoice, appearance, routeColour)
+  const accent = clusterAccent(accentChoice, appearance, routeColour, cabinAccent)
+  const routeCueAccent = routeAccent(appearance, routeColour)
   const panelStyle = {
     '--cluster-scale': typeScale,
     '--accent': accent,
+    '--route-accent': routeCueAccent,
     '--cluster-backlight': backlight,
   } as CSSProperties
+  const telemetryFreshness = telemetryFreshnessOf(
+    telemetry,
+    telemetryReceivedAt,
+    Math.max(freshnessNow, telemetryReceivedAt ?? freshnessNow),
+  )
+  const telemetryFreshnessLabel = {
+    live: text.settings.clusterTelemetryLive,
+    stale: text.settings.clusterTelemetryStale,
+    unavailable: text.settings.clusterTelemetryNoSignal,
+    invalid: text.settings.clusterTelemetryInvalid,
+  }[telemetryFreshness]
 
 
   // Each side card's panel, as the dash draws it: the two columns are filled from the player's layout (Settings ›
@@ -472,7 +502,7 @@ export function ClusterScreen() {
         aria-label={words.fuel}
         variants={riseVariants(reduceMotion)}
       >
-        <FuelCardBody views={cardViews} />
+        <FuelCardBody views={cardViews} drivingFocus={movingFocus} />
       </motion.section>
     ),
   }
@@ -487,6 +517,7 @@ export function ClusterScreen() {
       data-appearance={appearance}
       data-appearing={appearing ? '' : undefined}
       data-alarm={notice?.tone === 'alarm' ? '' : undefined}
+      data-telemetry-state={telemetryFreshness}
       aria-label={text.settings.clusterScreen}
       style={panelStyle}
     >
@@ -555,6 +586,17 @@ export function ClusterScreen() {
           </motion.div>
           <TelltaleList items={faults} label={words.warnings} check={bulbCheck && cards.warnings} />
           <div className="cluster-status-right">
+            {telemetryFreshness !== 'live' && (
+              <span
+                className="cluster-telemetry"
+                data-state={telemetryFreshness}
+                role="img"
+                aria-label={telemetryFreshnessLabel}
+              >
+                <i aria-hidden="true" />
+                <b>{telemetryFreshnessLabel}</b>
+              </span>
+            )}
             <span
               className="cluster-pill cluster-cruise"
               data-on={cruise > 0 ? '' : undefined}
@@ -762,6 +804,7 @@ export function ClusterScreen() {
                   {...meterZone(adblue, 'low')}
                 >
                   <span style={{ width: `${Math.round((adblue?.percent ?? 0) * 100)}%` }} />
+                  <i className="cluster-meter-ticks" aria-hidden="true" />
                 </div>
               </section>
 
@@ -789,11 +832,12 @@ export function ClusterScreen() {
                   {...meterZone(coolant, 'high')}
                 >
                   <span style={{ width: `${Math.round((coolant?.percent ?? 0) * 100)}%` }} />
+                  <i className="cluster-meter-ticks" aria-hidden="true" />
                 </div>
               </section>
             </motion.div>
 
-            {cards.engine && (
+            {(cards.engine || (movingFocus && brakeHeat !== null && brakeHeat.state !== 'ok')) && (
               <motion.section
                 className="cluster-panel cluster-brakes"
                 aria-label={words.brakeTemperature}
@@ -810,6 +854,7 @@ export function ClusterScreen() {
                     {...meterZone(brakeHeat, 'high')}
                   >
                     <span style={{ width: `${Math.round((brakeHeat?.percent ?? 0) * 100)}%` }} />
+                    <i className="cluster-meter-ticks" aria-hidden="true" />
                   </div>
                   <strong
                     className="cluster-gauge-value"
@@ -842,6 +887,7 @@ export function ClusterScreen() {
                 {...meterZone(instantReading, 'high')}
               >
                 <span style={{ width: `${Math.round((instantReading?.percent ?? 0) * 100)}%` }} />
+                <i className="cluster-meter-ticks" aria-hidden="true" />
               </div>
               <strong className="cluster-gauge-value">
                 {instantFigure ? instantFigure.value : '—'}
@@ -890,6 +936,7 @@ export function ClusterScreen() {
                   {...meterZone({ warnPercent: DAMAGE_STOP }, 'high')}
                 >
                   <span style={{ width: `${Math.round(damage * 100)}%` }} />
+                  <i className="cluster-meter-ticks" aria-hidden="true" />
                 </div>
                 <strong
                   className="cluster-gauge-value"
@@ -920,6 +967,7 @@ export function ClusterScreen() {
                     {...meterZone({ warnPercent: DAMAGE_STOP }, 'high')}
                   >
                     <span style={{ width: `${Math.round(trailerDamage * 100)}%` }} />
+                    <i className="cluster-meter-ticks" aria-hidden="true" />
                   </div>
                   <strong
                     className="cluster-gauge-value"

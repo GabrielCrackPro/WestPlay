@@ -329,7 +329,9 @@ export function applyProfileSnapshot(snapshot: Record<string, unknown>): Partial
   result.clusterShiftCoach = snapshot.clusterShiftCoach === true
   result.clusterMovingFocus = snapshot.clusterMovingFocus === true
   if (typeof snapshot.clusterGaugePercent === 'boolean') result.clusterGaugePercent = snapshot.clusterGaugePercent
-  if (typeof snapshot.clusterAccent === 'string') result.clusterAccent = snapshot.clusterAccent as any
+  if (CLUSTER_ACCENTS.includes(snapshot.clusterAccent as ClusterAccent)) {
+    result.clusterAccent = snapshot.clusterAccent as ClusterAccent
+  }
   if (typeof snapshot.clusterTacho === 'boolean') result.clusterTacho = snapshot.clusterTacho
   if (typeof snapshot.clusterBrand === 'boolean') result.clusterBrand = snapshot.clusterBrand
   if (Array.isArray(snapshot.clusterReadings)) result.clusterReadings = snapshot.clusterReadings as any
@@ -1762,6 +1764,8 @@ function isRoute(route: unknown): route is Route {
 /** Live data from the game. */
 export interface LiveState {
   telemetry: Telemetry | null
+  /** Monotonic time when the most recent telemetry frame arrived, or `null` before the first frame. */
+  telemetryReceivedAt: number | null
   truck: TruckInfo | null
   /** The player's job (`null`: none). */
   job: JobInfo | null
@@ -1843,6 +1847,7 @@ export interface Nearby {
 
 export const useLive = create<LiveState>()(() => ({
   telemetry: null,
+  telemetryReceivedAt: null,
   truck: previewTruck(),
   job: null,
   trailer: null,
@@ -2000,7 +2005,7 @@ function receiveHostMessage(now: () => number): (message: HostMessage) => void {
     switch (message.type) {
       case 'telemetry': {
         const previous = useLive.getState().telemetry
-        useLive.setState({ telemetry: message.data })
+        useLive.setState({ telemetry: message.data, telemetryReceivedAt: now() })
         if (previous?.electricEnabled !== message.data.electricEnabled) {
           // The tablet isn't the truck's screen: no brand as it starts.
           const truckScreen = useLive.getState().screenLayout !== 'tablet'
@@ -2230,7 +2235,7 @@ function receiveHostMessage(now: () => number): (message: HostMessage) => void {
         // The game closed: the screen goes off as with the truck's electrics (the kept apps go with it), and
         // the next game's first telemetry powers it on afresh.
         if (!message.running) {
-          useLive.setState({ telemetry: null })
+          useLive.setState({ telemetry: null, telemetryReceivedAt: null })
           useCabin.getState().powerEvent({ type: 'electrics', on: false, at: now() })
         }
         break

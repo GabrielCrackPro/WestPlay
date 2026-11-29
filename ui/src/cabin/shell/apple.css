@@ -25,14 +25,14 @@
   --apple-fill-tertiary: rgb(118 118 128 / 0.24);
   --apple-fill-quaternary: rgb(118 118 128 / 0.18);
 
-  --apple-red: rgb(255 66 69);
-  --apple-orange: rgb(255 146 48);
+  --apple-red: var(--cabin-signal-danger);
+  --apple-orange: var(--cabin-signal-warning);
   --apple-yellow: rgb(255 214 0);
-  --apple-green: rgb(48 209 88);
+  --apple-green: var(--cabin-signal-positive);
   --apple-mint: rgb(0 218 195);
   --apple-teal: rgb(0 210 224);
   --apple-cyan: rgb(60 211 254);
-  --apple-blue: rgb(0 145 255);
+  --apple-blue: var(--cabin-signal-info);
   --apple-indigo: rgb(109 124 255);
   --apple-purple: rgb(219 52 242);
   --apple-pink: rgb(255 55 95);

@@ -10,38 +10,10 @@ body,
 }
 
 /*
- * The same motion curve the cabin's shell moves on (shell/shell.css): the boot is the cabin's own screen, so it
- * has to settle at the same speed here as it does there. Kept in step by hand because this page doesn't load the
- * shell's stylesheet.
+ * The motion curve and typeface come from the shared cabin tokens imported by cluster.css; the cluster has its own
+ * spring for the mechanical movement of the gauges.
  */
 :root {
-  --motion-ease: linear(
-    0,
-    0.0575,
-    0.1803,
-    0.3208,
-    0.4551,
-    0.5729,
-    0.6711,
-    0.7501,
-    0.8122,
-    0.8601,
-    0.8966,
-    0.924,
-    0.9445,
-    0.9596,
-    0.9708,
-    0.9789,
-    0.9848,
-    0.9891,
-    0.9922,
-    0.9944,
-    0.996,
-    0.9972,
-    0.998,
-    0.9986,
-    1
-  );
   /* Feature 5: Spring physics easing — overshoots slightly then settles, mimicking a real mechanical gauge needle.
      Simulates spring stiffness ~180 and damping ~12, mapped to a CSS linear() spline. */
   --motion-spring: linear(
@@ -204,10 +176,10 @@ body,
   /* The live colour: the map's route colour, the one the driver chose for the way (set from the page, and the
      route's own values below are only what the panel falls back to before it does). */
   --accent: #5ad7c6;
-  --accent-2: #5b9dff;
-  --ok: #66d69b;
-  --warn: #ff9f1a;
-  --danger: #ff6a61;
+  --accent-2: var(--cabin-signal-info);
+  --ok: var(--cabin-signal-positive);
+  --warn: var(--cabin-signal-warning);
+  --danger: var(--cabin-signal-danger);
   --urea: #62a8ff;
   --cold: #6fb6ff;
   /* The road's own red: the sign's ring and its figure, the mark across the ring, and the speed figure while the
@@ -243,7 +215,7 @@ body,
     radial-gradient(45% 65% at 50% 45%, var(--glow-accent), transparent 65%),
     linear-gradient(180deg, var(--surface-top), var(--bg));
   color: var(--ink);
-  font-family: 'Instrument Sans Variable', 'Inter Variable', sans-serif;
+  font-family: var(--cabin-font-family);
   font-variant-numeric: tabular-nums;
   --type-xl: 46px;
   --type-lg: 31px;
@@ -334,10 +306,10 @@ body,
   --line: rgb(14 25 33 / 0.08);
   --track: rgb(14 25 33 / 0.1);
   --accent: #067a6e;
-  --accent-2: #1d5fc0;
-  --ok: #167a48;
-  --warn: #b35a00;
-  --danger: #b3251e;
+  --accent-2: var(--cabin-cluster-info-light);
+  --ok: var(--cabin-cluster-positive-light);
+  --warn: var(--cabin-cluster-warning-light);
+  --danger: var(--cabin-cluster-danger-light);
   --urea: #1a5fbf;
   --cold: #1a5fbf;
   --panel-dim: calc(0.55 + 0.45 * var(--cluster-backlight, 1));

@@ -37,5 +37,11 @@ describe('meterZone', () => {
 
   it('draws no zone for a reading the panel has no data behind', () => {
     expect(meterZone(null, 'high')).toEqual({})
+    expect(meterZone({ warnPercent: Number.NaN }, 'high')).toEqual({})
+  })
+
+  it('keeps warning thresholds within the visible scale', () => {
+    expect(meterZone({ warnPercent: -0.2 }, 'low')).toMatchObject({ style: { '--zone': '0%' } })
+    expect(meterZone({ warnPercent: 1.2 }, 'high')).toMatchObject({ style: { '--zone': '100%' } })
   })
 })

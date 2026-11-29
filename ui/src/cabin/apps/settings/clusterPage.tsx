@@ -11,6 +11,8 @@ import { createPortal } from 'react-dom'
 import { formatGameTime } from '../../../shared/format'
 import { cabClock } from '../../../shared/host'
 import { CLUSTER_ACCENTS, type ClusterAccent, clusterAccent } from '../../cluster/accent'
+import { clusterTextScale } from '../../state/textSize'
+import { routeAccent } from '../../maps/routeLook'
 import { EngineCardBody, FuelCardBody, HoursCardBody, TripCardBody } from '../../cluster/ClusterCards'
 import { type ClusterCardViews, useClusterCardViews } from '../../cluster/clusterCardViews'
 import {
@@ -92,6 +94,7 @@ export function ClusterPage() {
   const views = useClusterCardViews()
   const accentNames: Record<ClusterAccent, string> = {
     route: text.settings.clusterAccentRoute,
+    cabin: text.settings.clusterAccentCabin,
     play: text.settings.clusterAccentPlay,
     neutral: text.settings.clusterAccentNeutral,
   }
@@ -100,7 +103,7 @@ export function ClusterPage() {
       <Group footer={text.settings.clusterFooter}>
         <SwitchRow label={text.settings.clusterSwitch} on={shown} onToggle={setShown} />
       </Group>
-      {shown && <ClusterLayoutEditor views={views} />}
+      {shown && <ClusterLayoutEditor views={views} movingFocus={movingFocus} />}
       {shown && (
         <ChoiceRows<ClusterTripMode>
           header={text.settings.clusterTripDisplay}
@@ -174,7 +177,7 @@ export function ClusterPage() {
  * A tap takes a card off the dash — the column closes up as it does on the truck, and the card waits in a tray under
  * the picture — and another tap puts it back at its saved place.
  */
-function ClusterLayoutEditor({ views }: { views: ClusterCardViews }) {
+function ClusterLayoutEditor({ views, movingFocus }: { views: ClusterCardViews; movingFocus: boolean }) {
   const text = useText()
   const words = text.diagnostics
   const layout = useCabin((state) => state.clusterLayout)
@@ -192,8 +195,10 @@ function ClusterLayoutEditor({ views }: { views: ClusterCardViews }) {
   const tacho = useCabin((state) => state.clusterTacho)
   const brand = useCabin((state) => state.clusterBrand)
   const routeColour = useCabin((state) => state.mapRoute)
+  const cabinAccent = useCabin((state) => state.accentColor)
+  const textSize = useCabin((state) => state.textSize)
   const appearance = useWantedAppearance()
-  const accent = clusterAccent(accentChoice, appearance, routeColour)
+  const accent = clusterAccent(accentChoice, appearance, routeColour, cabinAccent)
   // The truck as it is on the road, so the picture is read with the figures the driver will see there: the speed in
   // the dial, the trip and the tank on their cards, and the engine's readings as the Diagnostics app gauges them.
   const truck = useLive((state) => state.truck)
@@ -439,6 +444,7 @@ function ClusterLayoutEditor({ views }: { views: ClusterCardViews }) {
       >
         {shown.map((card, place) => {
           const engine = card === 'engine'
+          const drivingVisible = card === 'fuel' || (engine && readingSlots.some((reading) => views.readings[reading].warn))
           const label = `${names[card]}, ${
             side === 'left' ? text.settings.clusterSideLeft : text.settings.clusterSideRight
           } ${place + 1} / ${shown.length}, ${text.diagnostics.on}`
@@ -471,6 +477,7 @@ function ClusterLayoutEditor({ views }: { views: ClusterCardViews }) {
               className="cluster-layout-card"
               data-cluster-card={card}
               data-cluster-side={side}
+              data-driving-visible={drivingVisible ? '' : undefined}
               data-dragging={drag?.card === card ? '' : undefined}
               data-drop={drag?.over === card ? (drag.after ? 'after' : 'before') : undefined}
               // The card's share of the column, as the panel's own height: the engine's three readings stand taller than
@@ -564,11 +571,19 @@ function ClusterLayoutEditor({ views }: { views: ClusterCardViews }) {
         <div
           className="cluster-layout-preview"
           data-tacho={tacho ? '' : undefined}
+          data-driving-focus={movingFocus ? '' : undefined}
           role="group"
           data-own-drag
-          aria-label={text.settings.clusterLayout}
-          style={{ '--accent': accent } as CSSProperties}
+          aria-label={`${text.settings.clusterLayout}${movingFocus ? ` · ${text.settings.clusterMovingFocus}` : ''}`}
+          style={
+            {
+              '--accent': accent,
+              '--route-accent': routeAccent(appearance, routeColour),
+              '--text-scale': clusterTextScale(textSize),
+            } as CSSProperties
+          }
         >
+          {movingFocus && <span className="cluster-layout-focus-label">{text.settings.clusterMovingFocus}</span>}
           <div className="cluster-layout-rail">
             {/* The lights the driver switches, on the rail's left where the dash keeps them: their own row, not the
                 warnings card's, so the picture reads in the same order as the glass. */}

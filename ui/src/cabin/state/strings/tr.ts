@@ -635,6 +635,10 @@ export const TURKISH_STRINGS: Strings = {
     overviewFooter:
       'Panonun ikinci ekranı: yolculuğun göstergeleri haritanın yanında tek ızgarada. Panonun köşesindeki düğme ekranı çevirir.',
     clusterScreen: 'Gösterge paneli',
+    clusterTelemetryLive: 'Canlı',
+    clusterTelemetryStale: 'Eski',
+    clusterTelemetryNoSignal: 'Sinyal yok',
+    clusterTelemetryInvalid: 'Geçersiz',
     clusterSwitch: 'Paneli değiştir',
     clusterCards: 'Panelde göster',
     clusterHidden: 'Panelde kapalı',
@@ -661,8 +665,9 @@ export const TURKISH_STRINGS: Strings = {
     clusterBrandMark: 'Marka işareti',
     clusterAccent: 'Vurgu rengi',
     clusterAccentFooter:
-      'Yanan yay, ibre ve canlı okumalar. Rotayı izle, Haritalar’da çizgisi için seçilen rengi kullanır.',
+      'Yanan yay, ibre ve canlı okumalar. Rotayı izle, Haritalar’daki çizgi rengini; kabin vurgusu ise Görünüm rengini kullanır.',
     clusterAccentRoute: 'Rotayı izle',
+    clusterAccentCabin: 'Kabin vurgusu',
     clusterAccentPlay: 'Cabin Play',
     clusterAccentNeutral: 'Nötr',
     clusterLayout: 'Yerleşim',
@@ -697,7 +702,7 @@ export const TURKISH_STRINGS: Strings = {
     clusterShiftDown: 'DÜŞÜR',
     clusterMovingFocus: 'Sürüş Odağı',
     clusterMovingFocusFooter:
-      'Sürüşte, hıza ve rota yönlendirmesine daha fazla yer açmak için yan kartları gizler. Uyarı lambaları görünür kalır; durunca tüm gösterge paneli geri gelir.',
+      'Sürüşte yakıt menzilini ve etkin araç uyarılarını hız ve rota yanında gösterir. Diğer yolculuk ayrıntıları durunca geri gelir.',
     clusterSideLeft: 'Sol',
     clusterSideRight: 'Sağ',
     resetCluster: 'Gösterge panelini sıfırla',

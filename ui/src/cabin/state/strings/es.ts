@@ -650,6 +650,10 @@ export const SPANISH_STRINGS: Strings = {
     overviewFooter:
       'Una segunda pantalla del panel: las lecturas del viaje en una cuadrícula, junto al mapa. El botón en la esquina del panel las alterna.',
     clusterScreen: 'Cuadro de instrumentos',
+    clusterTelemetryLive: 'En vivo',
+    clusterTelemetryStale: 'Desactualizada',
+    clusterTelemetryNoSignal: 'Sin señal',
+    clusterTelemetryInvalid: 'No válida',
     clusterSwitch: 'Sustituir el cuadro',
     clusterCards: 'Mostrar en el cuadro',
     clusterHidden: 'Fuera del cuadro',
@@ -677,8 +681,9 @@ export const SPANISH_STRINGS: Strings = {
     clusterBrandMark: 'Marca del fabricante',
     clusterAccent: 'Color de acento',
     clusterAccentFooter:
-      'El arco encendido, la aguja y las lecturas activas. Seguir la ruta usa el color elegido para su línea en Mapas.',
+      'El arco encendido, la aguja y las lecturas activas. Seguir la ruta usa el color de Mapas; el acento de la cabina sigue Apariencia.',
     clusterAccentRoute: 'Seguir la ruta',
+    clusterAccentCabin: 'Acento de la cabina',
     clusterAccentPlay: 'Cabin Play',
     clusterAccentNeutral: 'Neutro',
     clusterLayout: 'Diseño',
@@ -712,7 +717,7 @@ export const SPANISH_STRINGS: Strings = {
     clusterShiftDown: 'REDUCIR',
     clusterMovingFocus: 'Enfoque en marcha',
     clusterMovingFocusFooter:
-      'Mientras conduces, oculta las tarjetas laterales para dar más espacio a la velocidad y la ruta. Los avisos siguen visibles; el cuadro completo vuelve al parar.',
+      'Mientras conduces, muestra la autonomía y las alertas activas junto a la velocidad y la ruta. Los demás datos del viaje vuelven al parar.',
     clusterSideLeft: 'Izquierda',
     clusterSideRight: 'Derecha',
     resetCluster: 'Restablecer cuadro de instrumentos',

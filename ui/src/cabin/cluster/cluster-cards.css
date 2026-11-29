@@ -9,19 +9,16 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, clamp(120px, 18vw, 280px)) minmax(0, 1fr) minmax(0, clamp(120px, 18vw, 280px));
   grid-template-rows: minmax(0, 1fr);
-  gap: 20px;
+  gap: clamp(8px, 1.4vw, 20px);
   padding: 0 4px;
 }
 
-/* In moving focus the dash gives the route and speed face the full width; the always-visible status rail is untouched. */
+/* In motion the dial keeps its priority, but fuel and active condition readings remain within reach. */
 .cluster-main[data-driving] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.cluster-main[data-driving] > .cluster-side {
-  display: none;
+  grid-template-columns: minmax(0, clamp(100px, 13vw, 176px)) minmax(0, 1fr) minmax(0, clamp(100px, 13vw, 176px));
+  gap: clamp(8px, 1vw, 14px);
 }
 
 .cluster-side {
@@ -32,6 +29,62 @@
   padding: 2px 2px 4px;
   overflow: hidden;
   gap: 6px;
+  justify-content: space-between;
+}
+
+.cluster-main[data-driving] > .cluster-side {
+  justify-content: center;
+  gap: 8px;
+}
+
+.cluster-main[data-driving] .cluster-panel {
+  display: none;
+}
+
+.cluster-main[data-driving] .cluster-fuel {
+  display: flex;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+}
+
+.cluster-main[data-driving] .cluster-engine {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cluster-main[data-driving] .cluster-engine:not(:has(.cluster-readout[data-warn])) {
+  display: none;
+}
+
+.cluster-main[data-driving] .cluster-engine .cluster-readout:not([data-warn]) {
+  display: none;
+}
+
+.cluster-main[data-driving] .cluster-pair-gauges {
+  display: contents;
+}
+
+.cluster-main[data-driving] .cluster-mini:not(:has([data-hot], [data-warn])),
+.cluster-main[data-driving] .cluster-brakes:not(:has([data-hot], [data-warn])),
+.cluster-main[data-driving] .cluster-wear:not(:has([data-hot], [data-warn])) {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .cluster-main {
+    grid-template-columns: minmax(0, min(22vw, 160px)) minmax(0, 1fr) minmax(0, min(22vw, 160px));
+    gap: 8px;
+  }
+
+  .cluster-main[data-driving] {
+    grid-template-columns: minmax(0, 14vw) minmax(0, 1fr) minmax(0, 14vw);
+  }
 }
 
 /*
@@ -98,6 +151,7 @@
 .cluster-readout small,
 .cluster-odo small,
 .cluster-gauge-value small,
+.cluster-fuel-focus-value small,
 .cluster-gauge-foot small,
 .cluster-mini small,
 .cluster-trip-value small {

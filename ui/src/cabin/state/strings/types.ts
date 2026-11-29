@@ -631,6 +631,10 @@ export interface Strings {
     overviewFooter: string
     /** The truck's instrument cluster, replaced by WestPlay on the trucks it is built for. */
     clusterScreen: string
+    clusterTelemetryLive: string
+    clusterTelemetryStale: string
+    clusterTelemetryNoSignal: string
+    clusterTelemetryInvalid: string
     clusterSwitch: string
     clusterCards: string
     /** The cards taken off the cluster, kept under the picture so a tap can put them back. */
@@ -658,6 +662,7 @@ export interface Strings {
     clusterAccent: string
     clusterAccentFooter: string
     clusterAccentRoute: string
+    clusterAccentCabin: string
     clusterAccentPlay: string
     clusterAccentNeutral: string
     /** The cluster's layout: its two columns, the ready-made ones, and the sides a card can be on. */

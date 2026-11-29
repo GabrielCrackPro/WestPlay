@@ -635,6 +635,10 @@ export const ENGLISH_STRINGS: Strings = {
     overviewFooter:
       'A second Dashboard screen: the drive’s readings in one grid, beside the map. The switch in the Dashboard’s corner turns it over.',
     clusterScreen: 'Instrument Cluster',
+    clusterTelemetryLive: 'Live',
+    clusterTelemetryStale: 'Stale',
+    clusterTelemetryNoSignal: 'No signal',
+    clusterTelemetryInvalid: 'Invalid',
     clusterSwitch: 'Replace the Cluster',
     clusterCards: 'Show on the Cluster',
     clusterHidden: 'Off the Cluster',
@@ -661,8 +665,9 @@ export const ENGLISH_STRINGS: Strings = {
     clusterBrandMark: 'Brand Mark',
     clusterAccent: 'Accent Colour',
     clusterAccentFooter:
-      'The lit arc, the needle and the readings that are live. Following the route uses the colour chosen for its line in Maps.',
+      'The lit arc, needle and live readings. Follow Route uses the Maps line colour; Cabin Accent follows Appearance.',
     clusterAccentRoute: 'Follow Route',
+    clusterAccentCabin: 'Cabin Accent',
     clusterAccentPlay: 'Cabin Play',
     clusterAccentNeutral: 'Neutral',
     clusterLayout: 'Layout',
@@ -696,7 +701,7 @@ export const ENGLISH_STRINGS: Strings = {
     clusterShiftDown: 'DOWNSHIFT',
     clusterMovingFocus: 'Moving Focus',
     clusterMovingFocusFooter:
-      'While moving, hide the side cards to give speed and route guidance more room. Warning lamps stay visible; the full cluster returns when stopped.',
+      'While moving, keep fuel range and active condition warnings beside the speed and route. Other trip details return when stopped.',
     clusterSideLeft: 'Left',
     clusterSideRight: 'Right',
     resetCluster: 'Reset Instrument Cluster',
