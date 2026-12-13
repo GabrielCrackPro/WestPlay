@@ -1,11 +1,10 @@
 /* --- The middle column: the message line, the dial, what plays --------------------------------- */
 
-/* The column's two tiers: one line for the cab (its newest message, or what plays), and the dial. The line's slot is
-   held empty when there is nothing to say, so the dial and the route above never move â€” and one line rather than two
-   is what the face grew out of: at two, it lost the height of a line out of the only height it can have. */
+/* The column's two tiers: a reserved row for what plays, and the dial. The row stays in place when there is no track,
+   so the dial and the route above never move as playback starts or stops. */
 .cluster-centre {
   display: grid;
-  grid-template-rows: 30px minmax(0, 1fr);
+  grid-template-rows: 52px minmax(0, 1fr);
   row-gap: 2px;
   min-width: 0;
   min-height: 0;

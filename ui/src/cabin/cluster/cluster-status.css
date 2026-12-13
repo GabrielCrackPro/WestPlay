@@ -106,7 +106,7 @@
 }
 
 /*
- * The line above the dial: one line high and always held, so the route above never moves as what plays changes.
+ * The playback row above the dial: two lines high and always held, so the route above never moves as what plays changes.
  * It is the song's whole width â€” nothing shares this row with it any more: the notices come over the face as a card
  * (`.cluster-notices` below) and the phone's status moved up beside the clock (`.cluster-phone`), so a long station
  * and its byline have the row rather than a little over half of it (owner 2026-11-12). What doesn't fit is cut at
@@ -118,7 +118,7 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 27px;
+  height: 48px;
   overflow: hidden;
 }
 
@@ -721,18 +721,7 @@
    and the dial's mark on the scale goes with it (useLingering, in the page). Motion owns that fade now
    (ClusterScreen.tsx), so the leaving state no longer needs a rule of its own. */
 
-/*
- * The paired phone, in the status bar beside the clock: while it is there, the receiver and the charge it has;
- * while it isn't, the receiver and the words that say so, greyed but legible â€” a dash states what is missing rather
- * than leaving a dim icon to be interpreted. The battery is a phone's own mark (its terminal, the level filled in,
- * red under a fifth of it and green with the bolt that says charging) with the level in figures beside it: the bar
- * for a look, the numbers for the answer. Which phone it is isn't part of it: the cabin's sidebar and the Phone app
- * name it, and a name as wide as that is the dash's room spent on something that never changes, while the line above
- * the dial wants its row for the song (see `.cluster-message`). It stood in that line's right end until the line was
- * given to what plays: a state of the cab sits in the bar with the cab's other states, and the bar takes a chip this
- * wide without cutting the route (owner 2026-11-12). The cabin's sidebar keeps the same status with the way into the
- * app; a message is the notice card's own, where it can be read and answered.
- */
+/* Phone status beside the clock: color distinguishes the connected and disconnected icon states. */
 .cluster-phone {
   display: flex;
   align-items: center;
@@ -751,26 +740,16 @@
   opacity: 1;
 }
 
+.cluster-phone[data-off] {
+  color: var(--danger);
+  opacity: 1;
+}
+
 .cluster-phone svg {
   flex: none;
   width: 21px;
   height: 21px;
   stroke-width: 2;
-}
-
-/* The words that say there is no phone, in the sidebar's own: clear enough that the greyed receiver doesn't have to
-   be read as a symbol, and no wider than they need to be in a bar that holds the route. */
-.cluster-phone-words {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--dim);
-  /* A step under the live status's figure: the words that say there is no phone are a state, not a reading. They
-     still give up their end rather than widening the chip, so a language with a longer phrase than "Sin telÃ©fono"
-     keeps the row's other readings whole. */
-  font-size: var(--type-unit);
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* The battery level as a simple number beside the phone icon â€” no drawn battery, just the figure with colour coding

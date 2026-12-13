@@ -54,6 +54,7 @@ import { STOP_CARD_FUEL_LEVELS, STOP_CARD_REST_MINUTES } from '../maps/nearbySto
 import { receiveDetours, receiveFollowed, receiveRouteAnswer, receiveRoutes } from '../maps/routeChange'
 import type { Point, RouteNode } from '../maps/route'
 import { DEFAULT_WALLPAPER_ID } from '../wallpapers'
+import { DEFAULT_ACCENT, isAccentId, type AccentId } from '../../shared/accent'
 import {
   homeOrderOf,
   hiddenHomeApps,
@@ -662,11 +663,13 @@ interface CabinState {
   mapStopCardRest: number
   /** The truck's own strip: kept (`auto`) or not, as set in the companion window (the host sends it). */
   oemMode: OemMode
+  /** The app-wide primary accent chosen in Settings › Appearance (the host sends it). */
+  primaryAccent: AccentId
   /** The player's own tone curve (Settings › Equalizer), and whether it plays (Custom) or the speakers as tuned
    * (Recommended, flat): kept with WestPlay's settings, the host sends them. */
   equalizer: Equalizer
   equalizerCustom: boolean
-  /** The cabin's accent color (Settings › Theme Presets): used for interactive elements and highlights. */
+  /** The cabin theme's accent (Settings › Appearance), used when the cluster follows the cabin theme. */
   accentColor: string
   /** Driver profiles (Settings › Profiles): each keeps its own settings. */
   profiles: DriverProfile[]
@@ -704,6 +707,7 @@ interface CabinState {
   /** Reads the cluster's level gauges as percentages, or as the units they hold. */
   setClusterGaugePercent(on: boolean): void
   setClusterAccent(accent: ClusterAccent): void
+  setPrimaryAccent(accent: AccentId): void
   /** Shows or hides the tacho's ring round the speed's. */
   setClusterTacho(on: boolean): void
   /** Shows or hides the truck's maker's mark on the dial. */
@@ -1054,6 +1058,7 @@ export const useCabin = create<CabinState>()(
       voiceKey: 'Ctrl + Shift + Space',
       voiceWake: false,
       oemMode: 'auto',
+      primaryAccent: DEFAULT_ACCENT,
       equalizer: FLAT,
       equalizerCustom: false,
       accentColor: '#5e81ac',
@@ -1088,6 +1093,10 @@ export const useCabin = create<CabinState>()(
       setClusterCard: (card, shown) => set((state) => ({ clusterCards: { ...state.clusterCards, [card]: shown } })),
       setClusterGaugePercent: (clusterGaugePercent) => set({ clusterGaugePercent }),
       setClusterAccent: (clusterAccent) => set({ clusterAccent }),
+      setPrimaryAccent: (primaryAccent) => {
+        set({ primaryAccent })
+        if (isInHost()) postToHost({ type: 'primaryAccent', accent: primaryAccent })
+      },
       setClusterTacho: (clusterTacho) => set({ clusterTacho }),
       setClusterBrand: (clusterBrand) => set({ clusterBrand }),
       setClusterReading: (slot, reading) =>
@@ -2122,6 +2131,7 @@ function receiveHostMessage(now: () => number): (message: HostMessage) => void {
       case 'settings': {
         const cabin = useCabin.getState()
         cabin.setOemMode(message.truckStrip === 'off' ? 'off' : 'auto')
+        useCabin.setState({ primaryAccent: isAccentId(message.primaryAccent) ? message.primaryAccent : DEFAULT_ACCENT })
         // The cabin's own session between launches: the screen and app kept from the last one are used only if the
         // companion's switch says to resume. Heard off, that session is let go of, once.
         const resume = message.resume === true

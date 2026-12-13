@@ -168,14 +168,14 @@ body,
  * the cab instead of glaring out of it.
  */
 .cluster {
-  --bg: #05090e;
-  --ink: #f1f6f9;
-  --dim: #8b9ba8;
-  --line: rgb(255 255 255 / 0.09);
-  --track: rgb(255 255 255 / 0.11);
+  --bg: var(--cabin-cluster-dark-bg);
+  --ink: var(--cabin-cluster-dark-ink);
+  --dim: var(--cabin-cluster-dark-dim);
+  --line: var(--cabin-cluster-dark-line);
+  --track: var(--cabin-cluster-dark-track);
   /* The live colour: the map's route colour, the one the driver chose for the way (set from the page, and the
      route's own values below are only what the panel falls back to before it does). */
-  --accent: #5ad7c6;
+  --accent: var(--cabin-cluster-dark-accent);
   --accent-2: var(--cabin-signal-info);
   --ok: var(--cabin-signal-positive);
   --warn: var(--cabin-signal-warning);
@@ -196,9 +196,9 @@ body,
      gradient written into each look, because a change of look has to be able to carry them: a gradient can't be
      animated, but the colours it is built from can, so the panel's whole surface comes across with the rest. The
      shape stays the same in both looks for that reason. */
-  --surface-top: #0a0f16;
-  --glow-warm: rgb(40 92 112 / 0.22);
-  --glow-accent: rgb(90 215 198 / 0.045);
+  --surface-top: var(--cabin-cluster-dark-surface-top);
+  --glow-warm: var(--cabin-cluster-dark-glow-warm);
+  --glow-accent: var(--cabin-cluster-dark-glow-accent);
 
   position: relative;
   box-sizing: border-box;
@@ -262,8 +262,8 @@ body,
   position: absolute;
   inset: 0;
   box-shadow:
-    inset 0 0 0 3px var(--accent),
-    inset 0 0 40px color-mix(in srgb, var(--accent) 40%, transparent);
+    inset 0 0 0 3px var(--primary-accent, var(--accent)),
+    inset 0 0 40px color-mix(in srgb, var(--primary-accent, var(--accent)) 40%, transparent);
 }
 
 /* As the cabin's frame: the ring talks with the voice â€” speech's uneven accents, beginning on the first word â€” and is
@@ -275,9 +275,9 @@ body,
 /* The light panel washes the glow out as the cabin's light look does: a band inside the ring and a stronger bloom. */
 .cluster[data-appearance='light'] .cluster-voice-glow::after {
   box-shadow:
-    inset 0 0 0 3px var(--accent),
-    inset 0 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent),
-    inset 0 0 56px color-mix(in srgb, var(--accent) 55%, transparent);
+    inset 0 0 0 3px var(--primary-accent, var(--accent)),
+    inset 0 0 0 12px color-mix(in srgb, var(--primary-accent, var(--accent)) 22%, transparent),
+    inset 0 0 56px color-mix(in srgb, var(--primary-accent, var(--accent)) 55%, transparent);
 }
 
 @keyframes cluster-voice-glow {

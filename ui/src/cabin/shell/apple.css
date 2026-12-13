@@ -47,6 +47,8 @@
 }
 
 .shell.appearance-light {
+  --cabin-semantic-info: var(--cabin-cluster-info-light);
+
   --apple-background: #f2f2f7;
   --apple-card: #fff;
   --apple-card-raised: #f2f2f7;

@@ -809,6 +809,8 @@ export interface Strings {
     themePresetOcean: string
     themePresetEmber: string
     themePresetDefault: string
+    primaryAccent: string
+    primaryAccentFooter: string
     accentColor: string
     accentColorFooter: string
     /** Multi-profile support: driver profiles with their own settings. */

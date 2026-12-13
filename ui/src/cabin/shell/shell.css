@@ -820,7 +820,7 @@ html[data-motion='reduced'] .shell .sidebar-phone-answer::after {
   }
 }
 
-/* The app on screen is marked under its icon, as a tab is: a soft blue dot that breathes, never a second panel.
+/* The app on screen is marked under its icon, as a tab is: a soft accent dot that breathes, never a second panel.
    It sits in the gap under the icon, so the icon keeps its size. */
 .shell .recent button[aria-current='page']::after {
   content: '';
@@ -832,7 +832,7 @@ html[data-motion='reduced'] .shell .sidebar-phone-answer::after {
   margin-left: -3px;
   border-radius: 50%;
   background: var(--apple-blue);
-  box-shadow: 0 0 9px rgb(10 132 255 / 0.8);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--apple-blue) 80%, transparent);
   pointer-events: none;
   animation: current-app-dot 2.4s ease-in-out infinite alternate;
 }

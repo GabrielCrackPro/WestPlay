@@ -16,7 +16,7 @@ import { Checking, Group, Note, Panel, Row, Tick } from '../room/parts'
 import { list } from '../onboarding/words'
 import { useWords } from '../room/room'
 import { GLOW, useScreenAt } from '../room/screen'
-import { ACCENTS, accentOf, type Accent, type AccentId, type Settings } from '../useSettings'
+import { type Settings } from '../useSettings'
 import { SectionGlyph } from './glyphs'
 import type { PageProps } from './page'
 import type { CompanionWords } from './words'
@@ -54,6 +54,7 @@ export function Customize({ cw, settings, custom, refreshCustom }: PageProps) {
   // What's being added: its picker open, then (`adding`) its files being copied and checked, a spinner on it.
   const [working, setWorking] = useState<Adding | null>(null)
   const [adding, setAdding] = useState(false)
+  const [removing, setRemoving] = useState<string | null>(null)
   useEffect(() => onAdding(() => setAdding(true)), [])
   useScreenAt('home', GLOW.home, null)
   const look = settings.settings?.look
@@ -61,13 +62,6 @@ export function Customize({ cw, settings, custom, refreshCustom }: PageProps) {
     const current = settings.settings
     if (current) void settings.update({ ...current, look: { ...current.look, ...change } })
   }
-  const accent = accentOf(settings.settings?.companion.accent)
-  const chooseAccent = (next: AccentId) => {
-    const current = settings.settings
-    if (!current || current.companion.accent === next) return
-    void settings.update({ ...current, companion: { ...current.companion, accent: next } })
-  }
-
   const add = async (what: Adding, adding: () => Promise<Added | null>) => {
     if (working) return
     setWorking(what)
@@ -86,10 +80,18 @@ export function Customize({ cw, settings, custom, refreshCustom }: PageProps) {
     }
   }
   const spinning = (what: Adding) => working === what && adding
-  const remove = async (removing: Promise<void>) => {
+  const remove = async (key: string, promise: Promise<void>) => {
+    if (removing) return
     setReport(null)
-    await removing.catch((error: unknown) => console.error('Removing failed', error))
-    refreshCustom()
+    setRemoving(key)
+    try {
+      await promise
+      refreshCustom()
+    } catch (error) {
+      console.error('Removing failed', error)
+    } finally {
+      setRemoving(null)
+    }
   }
 
   // The look the icons show in: the room's screen is dark, so Auto shows them dark here. Android Auto's flat
@@ -109,7 +111,6 @@ export function Customize({ cw, settings, custom, refreshCustom }: PageProps) {
 
   return (
     <Panel place="page" title={w.title} sub={w.sub} icon={<SectionGlyph id="customize" />}>
-      <AccentPicker accent={accent} label={w.accent ?? 'Accent'} choose={chooseAccent} />
       <Group title={w.wallpapers} place={4}>
         {custom?.wallpapers && custom.wallpapers.length === 0 && (
           <div className="cp-empty">
@@ -130,7 +131,12 @@ export function Customize({ cw, settings, custom, refreshCustom }: PageProps) {
               )}
               cw={cw}
               choose={() => choose({ wallpaper: wallpaper.id })}
-              remove={wallpaper.id.startsWith('custom:') ? () => void remove(removeWallpaper(wallpaper.id)) : undefined}
+              remove={
+                wallpaper.id.startsWith('custom:')
+                  ? () => void remove(`wallpaper:${wallpaper.id}`, removeWallpaper(wallpaper.id))
+                  : undefined
+              }
+              removing={removing === `wallpaper:${wallpaper.id}`}
             />
           ))}
           <button
@@ -185,7 +191,8 @@ export function Customize({ cw, settings, custom, refreshCustom }: PageProps) {
             shown={shown}
             cw={cw}
             choose={() => chooseSet(set.name)}
-            remove={() => void remove(removeIconSet(set.name))}
+            remove={() => void remove(`icon:${set.name}`, removeIconSet(set.name))}
+            removing={removing === `icon:${set.name}`}
           />
         ))}
         <Row
@@ -225,37 +232,6 @@ export function Customize({ cw, settings, custom, refreshCustom }: PageProps) {
   )
 }
 
-function AccentPicker({ accent, label, choose }: { accent: Accent; label: string; choose(accent: AccentId): void }) {
-  return (
-    <div className="cz-accent ob-in">
-      <div className="cz-accent-head">
-        <span>{label}</span>
-        <b>
-          <i style={{ background: accent.signal }} aria-hidden />
-          {accent.name}
-        </b>
-      </div>
-      <div className="cz-accent-swatches" role="radiogroup" aria-label={label}>
-        {ACCENTS.map((each) => (
-          <button
-            key={each.id}
-            type="button"
-            role="radio"
-            className="cz-accent-swatch"
-            aria-checked={each.id === accent.id}
-            aria-label={each.name}
-            title={each.name}
-            data-chosen={each.id === accent.id || undefined}
-            onClick={() => choose(each.id)}
-          >
-            <i style={{ background: each.signal }} aria-hidden />
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 function WallpaperTile({
   wallpaper,
   chosen,
@@ -263,6 +239,7 @@ function WallpaperTile({
   cw,
   choose,
   remove,
+  removing,
 }: {
   wallpaper: Wallpaper
   chosen: boolean
@@ -270,12 +247,13 @@ function WallpaperTile({
   cw: CompanionWords
   choose(): void
   remove?: () => void
+  removing?: boolean
 }) {
   const src = wallpaper.variants.dark ?? wallpaper.variants.light
   return (
-    <div className="cz-wallpaper" data-chosen={chosen || undefined}>
+    <div className="cz-wallpaper" data-chosen={chosen || undefined} data-removing={removing || undefined}>
       <button type="button" className="cz-wallpaper-choose" aria-pressed={chosen} onClick={choose}>
-        <img src={src} alt="" loading="lazy" />
+        <img src={src} alt="" loading="lazy" decoding="async" />
         <span className="cz-wallpaper-name">{wallpaper.name}</span>
         {pair && <span className="cz-wallpaper-pair">{cw.customize.pair}</span>}
       </button>
@@ -285,8 +263,10 @@ function WallpaperTile({
           className="cz-remove"
           aria-label={`${cw.customize.remove} ${wallpaper.name}`}
           onClick={remove}
+          disabled={removing}
+          aria-busy={removing}
         >
-          <RemoveGlyph />
+          {removing ? <span className="ob-spinner cz-remove-spinner" /> : <RemoveGlyph />}
         </button>
       )}
     </div>
@@ -303,6 +283,7 @@ function IconSetRow({
   cw,
   choose,
   remove,
+  removing,
 }: {
   name: string
   /** `null`: Cabin Play's own. */
@@ -312,10 +293,11 @@ function IconSetRow({
   cw: CompanionWords
   choose(): void
   remove?: () => void
+  removing?: boolean
 }) {
   const own = icons ? Object.keys(icons.icons).length : ICON_FILES.length
   return (
-    <div className="ob-row cz-set" data-chosen={chosen || undefined}>
+    <div className="ob-row cz-set" data-chosen={chosen || undefined} data-removing={removing || undefined}>
       <button type="button" className="cz-set-choose" aria-pressed={chosen} onClick={choose}>
         <span className="cz-set-text">
           <span className="cz-set-head">
@@ -339,8 +321,15 @@ function IconSetRow({
         <span className="cz-set-tick">{chosen && <Tick done />}</span>
       </button>
       {remove && (
-        <button type="button" className="cz-remove" aria-label={`${cw.customize.remove} ${name}`} onClick={remove}>
-          <RemoveGlyph />
+        <button
+          type="button"
+          className="cz-remove"
+          aria-label={`${cw.customize.remove} ${name}`}
+          onClick={remove}
+          disabled={removing}
+          aria-busy={removing}
+        >
+          {removing ? <span className="ob-spinner cz-remove-spinner" /> : <RemoveGlyph />}
         </button>
       )}
     </div>

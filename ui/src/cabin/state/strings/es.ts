@@ -817,8 +817,11 @@ export const SPANISH_STRINGS: Strings = {
     themePresetOcean: 'Océano',
     themePresetEmber: 'Brasa',
     themePresetDefault: 'Predeterminado',
-    accentColor: 'Color de acento',
-    accentColorFooter: 'El color usado para elementos interactivos, interruptores y resaltados en toda la cabina.',
+    primaryAccent: 'Acento de la aplicación',
+    primaryAccentFooter:
+      'Colorea Cabin Play y la aplicación complementaria. Los colores de ruta y el acento del cuadro siguen siendo independientes.',
+    accentColor: 'Acento del tema de cabina',
+    accentColorFooter: 'Lo usa el cuadro de instrumentos cuando sigue el tema de la cabina.',
     profiles: 'Perfiles',
     profilesSection: 'Perfiles',
     profilesFooter:

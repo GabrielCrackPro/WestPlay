@@ -74,9 +74,12 @@ describe('connectHost', () => {
 
     webview.send({ type: 'settings', truckStrip: 'off' })
     expect(useCabin.getState().oemMode).toBe('off')
+    webview.send({ type: 'settings', truckStrip: 'auto', primaryAccent: 'mint' })
+    expect(useCabin.getState().primaryAccent).toBe('mint')
     // A value this page doesn't know (a newer app) keeps the truck's strip.
-    webview.send({ type: 'settings', truckStrip: 'sideways' })
+    webview.send(JSON.parse('{"type":"settings","truckStrip":"sideways","primaryAccent":"ultraviolet"}'))
     expect(useCabin.getState().oemMode).toBe('auto')
+    expect(useCabin.getState().primaryAccent).toBe('ember')
     disconnect()
   })
 

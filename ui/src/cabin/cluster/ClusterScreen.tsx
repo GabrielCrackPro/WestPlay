@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { type CSSProperties, type ReactElement, useEffect, useRef, useState } from 'react'
 import { formatGameTime, formatGear } from '../../shared/format'
 import { cabClock, hasTruck, type NowPlayingInfo, subscribeHostMessages } from '../../shared/host'
+import { DEFAULT_ACCENT, accentOf, isAccentId } from '../../shared/accent'
 import { appIcon, type AppIconRole } from '../../shared/icons'
 import {
   adblue as adblueReading,
@@ -46,6 +47,7 @@ import {
   LaneDepartureIcon,
   MusicIcon,
   PhoneIcon,
+  PhoneOffIcon,
   RangeIcon,
   RetarderIcon,
   SpeedCameraIcon,
@@ -159,6 +161,7 @@ export function ClusterScreen() {
   // The panel's own look (Settings › Instrument Cluster): its accent, the tacho's ring, the maker's mark, and the
   // three readings the engine card draws.
   const accentChoice = useCabin((state) => state.clusterAccent)
+  const primaryAccent = useCabin((state) => state.primaryAccent)
   const cabinAccent = useCabin((state) => state.accentColor)
   const tacho = useCabin((state) => state.clusterTacho)
   const showBrand = useCabin((state) => state.clusterBrand)
@@ -214,6 +217,10 @@ export function ClusterScreen() {
         else if (message.type === 'game') {
           setRunning(message.running)
           if (!message.running) useLive.setState({ telemetry: null, telemetryReceivedAt: null })
+        } else if (message.type === 'settings') {
+          useCabin.setState({
+            primaryAccent: isAccentId(message.primaryAccent) ? message.primaryAccent : DEFAULT_ACCENT,
+          })
         }
         // The profile's "Use miles" and its game: the dash in the driver's own units.
         else if (message.type === 'units') {
@@ -441,9 +448,14 @@ export function ClusterScreen() {
   // reads on either.
   const accent = clusterAccent(accentChoice, appearance, routeColour, cabinAccent)
   const routeCueAccent = routeAccent(appearance, routeColour)
+  const sharedAccent = accentOf(primaryAccent)
+  const primarySignal = appearance === 'light' ? sharedAccent.lightSignal : sharedAccent.signal
+  const primaryRgb = appearance === 'light' ? sharedAccent.lightRgb : sharedAccent.rgb
   const panelStyle = {
     '--cluster-scale': typeScale,
     '--accent': accent,
+    '--primary-accent': primarySignal,
+    '--primary-accent-rgb': primaryRgb,
     '--route-accent': routeCueAccent,
     '--cluster-backlight': backlight,
   } as CSSProperties
@@ -628,11 +640,8 @@ export function ClusterScreen() {
           </motion.aside>
 
           <section className="cluster-centre">
-            {/* One line above the dial, always reserved, so the route above never moves. It is the song's alone: the
-                cab's notices come over the face instead (see the notices layer below), and the phone's status sits in
-                the bar above with the clock — a warning's words and a message's were more than one line of a dash
-                has room for, and the chip at its end took the room the line wants for what plays (owner 2026-11-12).
-            */}
+            {/* A dedicated row for the track and its byline. It stays reserved so the dial and route never shift when
+                playback starts or stops; cab notices layer over the face and phone status stays beside the clock. */}
             <div className="cluster-message">
               {nowPlaying ? (
                 <motion.div
@@ -640,7 +649,7 @@ export function ClusterScreen() {
                   data-paused={nowPlaying.playing ? undefined : ''}
                   aria-label={`${text.nowPlaying}: ${nowPlaying.title}${nowPlaying.artist ? ` · ${nowPlaying.artist}` : ''}`}
                   initial={reduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: nowPlaying.playing ? 1 : 0.55 }}
+                  animate={{ opacity: nowPlaying.playing ? 1 : 0.72 }}
                   transition={reduceMotion ? { duration: 0 } : { duration: 0.26, delay: 0.06, ease: motionEase }}
                 >
                   {playsFrom ? (
@@ -1029,16 +1038,7 @@ function MediaProgress({ info }: { info: NowPlayingInfo }) {
   )
 }
 
-/**
- * The paired phone, beside the clock in the bar above the dial: the receiver, lit while the phone is there and dim
- * while it isn't; while it is there, the charge it has — a phone's own battery, red under a fifth of it and green
- * with its bolt while charging, with the level beside it in figures; while it isn't, the words that say so. The charge
- * and not the phone's name: the cabin's sidebar and the Phone app name it, and a name wide enough to be read is not
- * the dash's to spend on a state that never changes. It sat on the line above the dial until the line was given to
- * what plays and nothing else (owner 2026-11-12); a state of the cab belongs in the bar with the cab's other states,
- * and the bar had the room once the chip stopped cutting the song. The way into the Phone app is the cabin's; a
- * message is the notice card's own, where it can be read and answered.
- */
+/** Phone status beside the clock: the connected handset and charge, or a crossed-out icon when disconnected. */
 function ClusterPhone() {
   const text = useText()
   const words = text.phoneApp
@@ -1048,14 +1048,19 @@ function ClusterPhone() {
   const level = phone.connected ? phone.device?.battery : undefined
   const charging = phone.connected && phone.device?.charging === true
   const charge = level !== undefined ? words.battery(level) : null
-  // What a reader hears: the charge while the phone is there, and the state in the sidebar's words when it isn't.
+  // Keep the status available to assistive technology while the visual state stays icon-only.
   const label = [text.apps.phone, phone.connected ? charge : words.noPhone, charging ? words.charging : null]
     .filter(Boolean)
     .join(', ')
   return (
-    <span className="cluster-phone" data-on={phone.connected ? '' : undefined} role="img" aria-label={label}>
-      <PhoneIcon />
-      {!phone.connected && <span className="cluster-phone-words">{words.noPhone}</span>}
+    <span
+      className="cluster-phone"
+      data-on={phone.connected ? '' : undefined}
+      data-off={!phone.connected ? '' : undefined}
+      role="img"
+      aria-label={label}
+    >
+      {phone.connected ? <PhoneIcon /> : <PhoneOffIcon />}
       {level !== undefined && (
         <b
           className="cluster-phone-level"

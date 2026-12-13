@@ -228,7 +228,7 @@
 }
 
 .diag-warning.blue {
-  color: var(--apple-blue);
+  color: var(--cabin-semantic-info);
 }
 
 .diag-warning.amber {

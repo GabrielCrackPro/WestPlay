@@ -68,7 +68,7 @@
 
 /* A message from the phone: the same card in the phone's own blue. */
 .notification.phone {
-  --notification-tone: var(--apple-blue);
+  --notification-tone: var(--cabin-semantic-info);
 }
 
 .notification.alarm {

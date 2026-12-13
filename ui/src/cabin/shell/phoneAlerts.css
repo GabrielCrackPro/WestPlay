@@ -46,9 +46,9 @@
 
 /* Answered: the same card, in the call's own blue instead of the ring's green. */
 .phone-alert.calling {
-  border-color: color-mix(in srgb, var(--apple-blue) 30%, var(--glass-rim));
+  border-color: color-mix(in srgb, var(--cabin-semantic-info) 30%, var(--glass-rim));
   background:
-    radial-gradient(120% 220% at 0% 50%, color-mix(in srgb, var(--apple-blue) 18%, transparent), transparent 62%),
+    radial-gradient(120% 220% at 0% 50%, color-mix(in srgb, var(--cabin-semantic-info) 18%, transparent), transparent 62%),
     var(--keyboard-glass);
 }
 
@@ -65,7 +65,7 @@
 }
 
 .phone-alert.calling .phone-alert-glyph {
-  background: var(--apple-blue);
+  background: var(--cabin-semantic-info);
 }
 
 /* A ringing call: one soft halo leaves the glyph and another follows, as a phone's own ring does. */

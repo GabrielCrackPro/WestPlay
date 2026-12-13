@@ -801,8 +801,11 @@ export const TURKISH_STRINGS: Strings = {
     themePresetOcean: 'Okyanus',
     themePresetEmber: 'Kömür',
     themePresetDefault: 'Varsayılan',
-    accentColor: 'Vurgu Rengi',
-    accentColorFooter: 'Kabindeki etkileşimli öğeler, anahtarlar ve vurgular için kullanılan renk.',
+    primaryAccent: 'Uygulama Vurgusu',
+    primaryAccentFooter:
+      "Cabin Play'in ve eşlikçi uygulamanın arayüz rengidir. Rota rengi ve gösterge paneli vurgusu bundan bağımsızdır.",
+    accentColor: 'Kabin Tema Vurgusu',
+    accentColorFooter: 'Gösterge paneli, kabin temasını izlediğinde bu rengi kullanır.',
     profiles: 'Profiller',
     profilesSection: 'Profiller',
     profilesFooter:

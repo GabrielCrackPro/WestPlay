@@ -788,7 +788,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
             if !voice_enabled {
                 voice.cancel();
             }
-            let _ = webview.post_json(&settings_message(&current));
+            let message = settings_message(&current);
+            let _ = webview.post_json(&message);
+            let _ = cluster_view.post_json(&message);
         }
         // Over WhatsApp's window, the pointer is its page's (under the cabin page's own, where the app cuts it open).
         let under = whatsapp.as_ref().and_then(whatsapp::WhatsApp::target);
@@ -950,6 +952,7 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
             if let Some(message) = &cluster_power {
                 let _ = cluster_view.post_json(message);
             }
+            let _ = cluster_view.post_json(&settings_message(&config.settings.get()));
             // The phone's current state, for the notice line (it was sent before this page loaded).
             let _ = cluster_view.post_json(&phone.state_message());
             if let Some(message) = &now_playing_message {
@@ -1022,7 +1025,9 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                             let _ = webview.post_json(playback);
                         }
                     }
-                    let _ = webview.post_json(&settings_message(&config.settings.get()));
+                    let settings = settings_message(&config.settings.get());
+                    let _ = webview.post_json(&settings);
+                    let _ = cluster_view.post_json(&settings);
                     let stations = radio::stations_message(&radio::game_stations(), radio_proxy_base.as_deref());
                     let _ = webview.post_json(&stations);
                     // The speakers go again with the reloaded page, as they were last told.
@@ -1051,6 +1056,14 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                     let mut settings = config.settings.get();
                     if settings.screen.truck_strip != strip {
                         settings.screen.truck_strip = strip;
+                        config.settings.set(settings.clone());
+                        (config.on_settings)(&settings);
+                    }
+                }
+                Some(PageMessage::PrimaryAccent { accent }) => {
+                    let mut settings = config.settings.get();
+                    if settings.companion.accent != accent {
+                        settings.companion.accent = accent;
                         config.settings.set(settings.clone());
                         (config.on_settings)(&settings);
                     }
@@ -2380,7 +2393,8 @@ fn screen_message(layout: u32) -> String {
 
 /// `{"type":"settings","truckStrip":"auto","wallpaper":"plain","iconSet":null,"iconStyle":"auto","equalizer":…}`: the
 /// settings the cabin page applies itself, `resume` saying whether the cab comes back where the last launch left it,
-/// and `profiles` / `currentProfileId` so the cabin shows the same profile the companion has selected.
+/// `primaryAccent` for its global UI color, and `profiles` / `currentProfileId` so the cabin shows the same
+/// profile the companion has selected.
 fn settings_message(settings: &settings::Settings) -> String {
     serde_json::json!({
         "type": "settings",
@@ -2393,6 +2407,7 @@ fn settings_message(settings: &settings::Settings) -> String {
         "voiceEnabled": settings.voice.enabled,
         "voiceKey": settings.voice.hotkey.label(),
         "voiceWake": settings.voice.wake,
+        "primaryAccent": settings.companion.accent,
         "resume": settings.cabin.resume,
         "profiles": settings.cabin.profiles,
         "currentProfileId": settings.cabin.current_profile_id,
@@ -2461,6 +2476,8 @@ enum PageMessage {
     },
     /// The truck's information bar beside WestPlay, kept or not, chosen in the cab's Settings (Appearance).
     TruckStrip { strip: settings::TruckStrip },
+    /// The app-wide accent, chosen in the cab's Settings (Appearance).
+    PrimaryAccent { accent: settings::Accent },
     /// The players' tone, set in the cab's Settings (Equalizer): the player's curve (bass, mid and treble, dB
     /// each), and whether it plays (Custom) or the speakers as tuned (Recommended).
     Equalizer {
@@ -2860,6 +2877,11 @@ mod tests {
         );
         assert_eq!(parse_page_message(r#"{"type":"truckStrip","strip":"sideways"}"#), None);
         assert_eq!(
+            parse_page_message(r#"{"type":"primaryAccent","accent":"mint"}"#),
+            Some(PageMessage::PrimaryAccent { accent: crate::settings::Accent::Mint })
+        );
+        assert_eq!(parse_page_message(r#"{"type":"primaryAccent","accent":"ultraviolet"}"#), None);
+        assert_eq!(
             parse_page_message(r#"{"type":"equalizer","bass":-3,"mid":0,"treble":2,"custom":true}"#),
             Some(PageMessage::Equalizer {
                 equalizer: crate::speakers::Equalizer { bass: -3, mid: 0, treble: 2 },
@@ -3128,6 +3150,7 @@ mod tests {
                 "voiceEnabled": true,
                 "voiceKey": settings.voice.hotkey.label(),
                 "voiceWake": false,
+                "primaryAccent": "ember",
                 "resume": false,
                 "profiles": [],
                 "currentProfileId": "",
@@ -3146,10 +3169,12 @@ mod tests {
         settings.sound.equalizer = crate::speakers::Equalizer { bass: -9, mid: 2, treble: 6 };
         settings.look.wallpaper = Some("custom:Dusk".into());
         settings.look.icon_set = Some("Retro".into());
+        settings.companion.accent = crate::settings::Accent::Mint;
         let message: serde_json::Value = serde_json::from_str(&settings_message(&settings)).unwrap();
         assert_eq!(message["truckStrip"], "off");
         assert_eq!(message["wallpaper"], "custom:Dusk");
         assert_eq!(message["iconSet"], "Retro");
+        assert_eq!(message["primaryAccent"], "mint");
         assert_eq!(message["voiceEnabled"], false);
         assert_eq!(message["voiceKey"], settings.voice.hotkey.label());
         assert_eq!(message["voiceWake"], true);

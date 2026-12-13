@@ -1,36 +1,9 @@
 import type { IconStyle } from '../shared/customize'
+import { type AccentId } from '../shared/accent'
 import { call, on } from './bridge'
 import { useCallback, useEffect, useState } from 'react'
 
-/** The accent colors the companion's chrome can light up with. */
-export type AccentId = 'ember' | 'mint' | 'sky' | 'rose' | 'violet' | 'gold'
-
-export interface Accent {
-  id: AccentId
-  /** The color's name, as the Customize picker shows it. */
-  name: string
-  /** The bright signal color. */
-  signal: string
-  /** Its channels for translucent glows, as CSS `rgb()` takes them. */
-  rgb: string
-}
-
-const ACCENT_BY_ID: Record<AccentId, Accent> = {
-  ember: { id: 'ember', name: 'Ember', signal: '#ff5a1f', rgb: '255 90 31' },
-  mint: { id: 'mint', name: 'Mint', signal: '#5ee0a0', rgb: '94 224 160' },
-  sky: { id: 'sky', name: 'Sky', signal: '#62b0ff', rgb: '98 176 255' },
-  rose: { id: 'rose', name: 'Rose', signal: '#ff6f9f', rgb: '255 111 159' },
-  violet: { id: 'violet', name: 'Violet', signal: '#b28cff', rgb: '178 140 255' },
-  gold: { id: 'gold', name: 'Gold', signal: '#ffc857', rgb: '255 200 87' },
-}
-
-export const ACCENTS = Object.values(ACCENT_BY_ID)
-export const DEFAULT_ACCENT: AccentId = 'ember'
-
-/** An accent by id, or the default for a setting from an older build. */
-export function accentOf(id: AccentId | undefined): Accent {
-  return (id ? ACCENT_BY_ID[id] : undefined) ?? ACCENT_BY_ID[DEFAULT_ACCENT]
-}
+export { ACCENTS, accentOf, type Accent, type AccentId } from '../shared/accent'
 
 /** A driver profile: keeps its own settings snapshot. */
 export interface DriverProfile {
@@ -73,7 +46,7 @@ export interface Settings {
     /** The active profile's id. */
     currentProfileId: string
   }
-  /** The companion's own look: the color its chrome lights up with. */
+  /** The app-wide primary accent, selected in Cabin Settings › Appearance. */
   companion: {
     accent: AccentId
   }

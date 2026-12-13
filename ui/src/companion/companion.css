@@ -74,7 +74,7 @@ button {
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.14);
 
-  /* The signal: the companion's accent, for the live thing, the chosen thing, and the way out. */
+  /* The signal: the app-wide accent, for the live thing, the chosen thing, and the way out. */
   --signal: #ff5a1f;
   --signal-rgb: 255 90 31;
   --lime: #c9f56a;
@@ -1689,99 +1689,6 @@ button {
 
 /* ---------- Customize ---------- */
 
-/* The accent rack: the one color the companion's chrome lights up with. */
-.cz-accent {
-  position: relative;
-  flex-shrink: 0;
-  overflow: hidden;
-  padding: 13px 14px 14px;
-  border-radius: 16px;
-  background:
-    radial-gradient(90% 160% at 100% 0%, rgb(var(--signal-rgb) / 0.14), transparent 66%),
-    linear-gradient(155deg, #202124, #17181b 80%);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    0 1px 0 rgb(255 255 255 / 0.03);
-}
-
-.cz-accent-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 1px 11px;
-}
-
-.cz-accent-head > span {
-  color: var(--text-faint);
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.cz-accent-head b {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text);
-  font-size: 10.5px;
-  font-weight: 650;
-}
-
-.cz-accent-head b i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  box-shadow: 0 0 8px rgb(var(--signal-rgb) / 0.6);
-}
-
-.cz-accent-swatches {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.cz-accent-swatch {
-  display: grid;
-  height: 36px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 11px;
-  background: #111214;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-  cursor: pointer;
-  transition:
-    transform 220ms var(--ease),
-    box-shadow 220ms ease,
-    background 220ms ease;
-}
-
-.cz-accent-swatch i {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    0 2px 5px rgb(0 0 0 / 0.3);
-  transition: transform 220ms var(--ease);
-}
-
-.cz-accent-swatch:hover {
-  background: #1c1d20;
-  transform: translateY(-1px);
-}
-
-.cz-accent-swatch[data-chosen] {
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.2),
-    0 0 0 2px var(--signal);
-}
-
-.cz-accent-swatch[data-chosen] i {
-  transform: scale(0.78);
-}
-
 .cz-wallpapers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1896,10 +1803,30 @@ button {
   background: var(--red);
 }
 
+.cz-remove:disabled {
+  cursor: wait;
+  opacity: 1;
+}
+
+.cz-remove-spinner {
+  width: 10px;
+  height: 10px;
+  border-width: 1.5px;
+}
+
 .cz-wallpaper:hover .cz-remove,
 .cz-set:hover .cz-remove,
-.cz-remove:focus-visible {
+.cz-remove:focus-visible,
+.cz-wallpaper[data-removing] .cz-remove,
+.cz-set[data-removing] .cz-remove {
   opacity: 1;
+}
+
+@media (hover: none) {
+  .cz-wallpaper .cz-remove,
+  .cz-set .cz-remove {
+    opacity: 1;
+  }
 }
 
 .cp .ob-words[data-place='page'] .ob-row.cz-set {

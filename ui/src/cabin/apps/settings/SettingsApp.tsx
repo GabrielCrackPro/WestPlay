@@ -18,6 +18,7 @@ import { THEME_PRESET_DEFINITIONS, THEME_PRESETS } from '../../state/store'
 import { PINNED_LIMIT } from '../../state/apps'
 import { useLanguage, useText } from '../../state/text'
 import { TEXT_SIZES } from '../../state/textSize'
+import { ACCENTS } from '../../../shared/accent'
 import {
   AppearanceGlyph,
   CheckGlyph,
@@ -48,8 +49,8 @@ const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '2.1.4'
 
 /**
  * The Settings app, in iOS 26's Settings look: a large title, inset grouped cards, coloured tiles, chevrons
- * and pill switches, in Apple's colours (shell/apple.css). Only the player's own CarPlay choices live here;
- * WestPlay's management (the cab's sound, the companion's options) belongs to the companion window.
+ * and pill switches, in Apple's colours (shell/apple.css). The player's truck-screen choices live here;
+ * pairing and installation remain in the companion window.
  *
  * Its list is grouped by what a driver wants to adjust: Personalize (Appearance, Wallpaper, App Icons), Driving
  * (Dashboard, Instrument Cluster, Units & Clock), Navigation (Maps and the game's GPS Voice), Apps (Home Screen,
@@ -434,6 +435,8 @@ function AppearancePage() {
   const mode = useCabin((state) => state.appearanceMode)
   const setMode = useCabin((state) => state.setAppearanceMode)
   const wanted = useWantedAppearance()
+  const primaryAccent = useCabin((state) => state.primaryAccent)
+  const setPrimaryAccent = useCabin((state) => state.setPrimaryAccent)
   const accentColor = useCabin((state) => state.accentColor)
   const applyPreset = useCabin((state) => state.applyThemePreset)
   const presetNames: Record<ThemePresetId, string> = {
@@ -474,6 +477,34 @@ function AppearancePage() {
           // Off, it keeps what Automatic shows now.
           onToggle={(on) => setMode(on ? 'auto' : wanted)}
         />
+      </Group>
+      <Group
+        header={text.settings.primaryAccent}
+        footer={text.settings.primaryAccentFooter}
+        radio={text.settings.primaryAccent}
+      >
+        <div className="settings-accent-choices">
+          {ACCENTS.map((accent) => {
+            const selected = primaryAccent === accent.id
+            const color = wanted === 'light' ? accent.lightSignal : accent.signal
+            return (
+              <button
+                key={accent.id}
+                type="button"
+                role="radio"
+                className="settings-accent-choice"
+                aria-checked={selected}
+                aria-label={accent.name}
+                title={accent.name}
+                onClick={() => setPrimaryAccent(accent.id)}
+              >
+                <i className="settings-accent-dot" style={{ backgroundColor: color }} aria-hidden />
+                <span>{accent.name}</span>
+                {selected && <CheckGlyph />}
+              </button>
+            )
+          })}
+        </div>
       </Group>
       {/* Text and motion together: how big the screen's words are, and whether it moves. */}
       <Group footer={text.settings.reduceMotionFooter}>

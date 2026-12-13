@@ -265,7 +265,14 @@ function Room({
       data-leaving-pc={leavingPc || undefined}
       data-phase={phase}
       data-accent={accent.id}
-      style={{ '--signal': accent.signal, '--signal-rgb': accent.rgb } as CSSProperties}
+      style={
+        {
+          '--signal': accent.signal,
+          '--signal-rgb': accent.rgb,
+          '--primary-accent': accent.signal,
+          '--primary-accent-rgb': accent.rgb,
+        } as CSSProperties
+      }
       onPointerMove={tilt}
     >
       {/* The light of the open section, on the stage the screen stands on (companion.css .cp-stage). */}

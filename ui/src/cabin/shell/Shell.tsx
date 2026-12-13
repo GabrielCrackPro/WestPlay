@@ -14,6 +14,7 @@ import { go, useCabin, useLive } from '../state/store'
 import { useNightDim } from '../state/nightDim'
 import { useClock } from '../state/clock'
 import { type Appearance } from '../state/appearance'
+import { accentOf } from '../../shared/accent'
 import { Sidebar } from './Sidebar'
 import { useSidebarPeek } from './sidebarPeek'
 import { VolumeHud } from './VolumeHud'
@@ -76,10 +77,12 @@ export function Shell({ children, overlay, voice = true }: ShellProps) {
       window.clearTimeout(timeout)
     }
   }, [appearance, reduced])
-  // The dash's accent — the colour the driver chose for the route (Settings › Maps) — is the cabin's too: the same
-  // accent draws the cluster's needle and its lit arc, lights both screens' boot, and marks the way on the cabin's
-  // own surfaces (the Overview's route bar). Set once here, so every Cabin Play surface in the cabin answers it.
+  // The route colour remains a separate cue for maps and guidance; the global accent colors the app's controls and
+  // highlights. Cluster-specific accent choices continue to be set on the cluster itself.
   const routeColour = useCabin((state) => state.mapRoute)
+  const primaryAccent = accentOf(useCabin((state) => state.primaryAccent))
+  const primarySignal = appearance === 'light' ? primaryAccent.lightSignal : primaryAccent.signal
+  const primaryRgb = appearance === 'light' ? primaryAccent.lightRgb : primaryAccent.rgb
   // The game's GPS voice, for the screen's own edge to answer it (Settings › GPS Voice): whether the sign is
   // switched on at all, and whether the voice is talking now (maps/voice.ts).
   const voiceOnScreen = useCabin((state) => state.gpsVoiceOnScreen)
@@ -95,7 +98,12 @@ export function Shell({ children, overlay, voice = true }: ShellProps) {
     '--oem-left': `${insets.left}px`,
     '--oem-bottom': `${insets.bottom}px`,
     '--ui-scale': profile.scale,
-    '--accent': routeAccent(appearance, routeColour),
+    '--accent': primarySignal,
+    '--primary-accent': primarySignal,
+    '--primary-accent-rgb': primaryRgb,
+    '--apple-blue': primarySignal,
+    '--system-blue': primarySignal,
+    '--route-accent': routeAccent(appearance, routeColour),
   } as CSSProperties
   // The screen changes' snapshots hang off <html>, not the shell: they're cut to the CarPlay area with these
   // too (transitions.css).

@@ -3,12 +3,12 @@
 .cluster-media {
   position: relative;
   display: grid;
-  grid-template-columns: 20px 18px minmax(0, 1fr);
+  grid-template-columns: 28px 24px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 180px;
   height: 100%;
-  padding: 1px 12px 7px;
+  padding: 1px 14px 6px;
   overflow: hidden;
   color: var(--dim);
   font-weight: 500;
@@ -16,8 +16,8 @@
 
 .cluster-media > svg {
   flex: none;
-  width: 19px;
-  height: 19px;
+  width: 26px;
+  height: 26px;
   color: var(--accent);
 }
 
@@ -25,15 +25,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  height: 16px;
+  gap: 3px;
+  height: 20px;
   color: var(--accent);
 }
 
 .cluster-media-eq i {
   display: block;
-  width: 2px;
-  height: 12px;
+  width: 3px;
+  height: 14px;
   border-radius: 2px;
   background: currentColor;
   box-shadow: 0 0 7px color-mix(in srgb, currentColor 50%, transparent);
@@ -77,24 +77,24 @@
 .cluster-media b {
   color: var(--ink);
   overflow: hidden;
-  font-size: calc(var(--type-sm) * 0.9);
-  font-weight: 650;
+  font-size: calc(var(--type-sm) * 1.05);
+  font-weight: 700;
   text-overflow: ellipsis;
 }
 
 .cluster-media-artist {
   overflow: hidden;
   color: var(--dim);
-  font-size: calc(var(--type-sm) * 0.72);
+  font-size: calc(var(--type-sm) * 0.88);
   font-weight: 500;
   text-overflow: ellipsis;
 }
 
 .cluster-media-app {
   display: block;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   object-fit: cover;
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 15%, transparent);
 }
@@ -104,7 +104,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 2px;
+  height: 3px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--track);

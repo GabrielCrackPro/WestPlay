@@ -3,9 +3,16 @@
 /* The map follows the appearance (dark map in dark mode, daytime map in light mode); the whole screen
    crossfades as it changes (state/launch.ts). */
 .map-tile {
-  --map-ground: #000000;
-  --map-glass: rgb(7 9 13 / 0.82);
-  --map-glass-rim: rgb(255 255 255 / 0.14);
+  --map-ground: var(--cabin-cluster-dark-bg);
+  --map-glass: color-mix(in srgb, var(--cabin-cluster-dark-surface-top) 88%, transparent);
+  --map-glass-rim: var(--cabin-cluster-dark-line);
+  --map-text: var(--cabin-cluster-dark-ink);
+  --map-text-dim: var(--cabin-cluster-dark-dim);
+  --map-accent: var(--cabin-cluster-dark-accent);
+  --map-danger: var(--cabin-signal-danger);
+  --map-warning: var(--cabin-signal-warning);
+  --map-label-text: var(--cabin-cluster-dark-ink);
+  --map-label-halo: color-mix(in srgb, var(--cabin-cluster-dark-bg) 94%, transparent);
   --glass: var(--map-glass);
   --glass-rim: var(--map-glass-rim);
   position: relative;
@@ -98,12 +105,27 @@
   --map-ground: #f4f1eb;
   --map-glass: rgb(255 255 255 / 0.84);
   --map-glass-rim: rgb(255 255 255 / 0.76);
+  --map-text: #17191d;
+  --map-text-dim: rgb(23 25 29 / 0.68);
+  --map-accent: #006bd6;
+  --map-danger: #d1342a;
+  --map-warning: #a35a00;
+  --map-label-text: #3a3d42;
+  --map-label-halo: rgb(244 241 235 / 0.9);
 }
 
-.map-tile.night-navigation {
-  --map-ground: #000;
-  --map-glass: rgb(9 13 18 / 0.9);
-  --map-glass-rim: rgb(255 255 255 / 0.08);
+.map-tile.night-navigation,
+.appearance-light .map-tile.night-navigation {
+  --map-ground: var(--cabin-cluster-dark-bg);
+  --map-glass: color-mix(in srgb, var(--cabin-cluster-dark-surface-top) 92%, transparent);
+  --map-glass-rim: var(--cabin-cluster-dark-line);
+  --map-text: var(--cabin-cluster-dark-ink);
+  --map-text-dim: var(--cabin-cluster-dark-dim);
+  --map-accent: var(--cabin-cluster-dark-accent);
+  --map-danger: var(--cabin-signal-danger);
+  --map-warning: var(--cabin-signal-warning);
+  --map-label-text: var(--cabin-cluster-dark-ink);
+  --map-label-halo: color-mix(in srgb, var(--cabin-cluster-dark-bg) 94%, transparent);
 }
 
 .appearance-light .map-tile.night-navigation .map-light {
@@ -111,7 +133,7 @@
 }
 
 .map-tile.night-navigation .map-controls .glass {
-  color: #f3f6fa;
+  color: var(--map-text);
 }
 
 .appearance-light .map-light {
@@ -183,13 +205,12 @@
   text-overflow: ellipsis;
   font-size: calc(24px * var(--text-scale, 1));
   font-weight: 500;
-  color: #fff;
+  color: var(--map-text);
   background: var(--map-glass);
   box-shadow: 0 2px 12px rgb(0 0 0 / 0.18);
 }
 
 .appearance-light .eta-pill {
-  color: #14161a;
   background: var(--map-glass);
   box-shadow: 0 2px 12px rgb(0 0 0 / 0.1);
 }
@@ -234,14 +255,13 @@
   justify-content: center;
   gap: 6px;
   background: var(--map-glass);
-  color: #fff;
+  color: var(--map-text);
   font-size: calc(20px * var(--text-scale, 1));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .appearance-light .drive-badge {
-  color: #14161a;
   background: var(--map-glass);
 }
 
@@ -287,7 +307,7 @@
   display: grid;
   place-items: center;
   background: var(--map-glass);
-  color: #fff;
+  color: var(--map-text);
   transition:
     color var(--motion-duration) var(--motion-ease),
     background-color var(--motion-duration) var(--motion-ease);
@@ -298,7 +318,6 @@
 }
 
 .appearance-light .speed-badge {
-  color: #14161a;
   background: var(--map-glass);
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
 }

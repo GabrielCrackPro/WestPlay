@@ -39,9 +39,9 @@
   white-space: nowrap;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: #3a3d42;
+  color: var(--map-label-text);
   paint-order: stroke fill;
-  -webkit-text-stroke: 4px rgb(244 241 235 / 0.9);
+  -webkit-text-stroke: 4px var(--map-label-halo);
 }
 
 .map-label-city {
@@ -58,16 +58,6 @@
    LABEL_SECOND_SIZE). */
 .map-label-second {
   font-size: calc(20px * var(--text-scale, 1));
-}
-
-.appearance-dark .map-label {
-  color: #d9dce1;
-  -webkit-text-stroke-color: rgb(0 0 0 / 0.94);
-}
-
-.road-map.night-navigation .map-label {
-  color: #d9dce1;
-  -webkit-text-stroke-color: rgb(0 0 0 / 0.94);
 }
 
 /* The Maps app's buttons (MapControls.tsx): at the right edge, glass a little denser than elsewhere so it
@@ -87,13 +77,12 @@
 }
 
 .map-controls .glass {
-  color: #fff;
+  color: var(--map-text);
   background: var(--map-glass);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
 }
 
 .appearance-light .map-controls .glass {
-  color: #14161a;
   background: var(--map-glass);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
 }
@@ -144,7 +133,7 @@
 }
 
 .map-controls .map-recentre {
-  color: #0a84ff;
+  color: var(--map-accent);
 }
 
 .map-recentre.shown {
@@ -232,18 +221,13 @@
   padding: 3px 11px;
   border-radius: 999px;
   overflow: hidden;
-  color: #fff;
+  color: var(--map-text);
   background: var(--map-glass);
   font-size: calc(15px * var(--text-scale, 1));
   font-weight: 650;
   line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.appearance-light .map-destination-name {
-  color: #14161a;
-  background: var(--map-glass);
 }
 
 /* The chip at the map's edge pointing at a destination off screen (liveMap's updateEdge): turned to it, with
@@ -256,7 +240,7 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  color: #fff;
+  color: var(--map-text);
   background: var(--map-glass);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
   font-size: calc(16px * var(--text-scale, 1));
@@ -275,21 +259,12 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  color: #ff453a;
+  color: var(--map-danger);
 }
 
 .map-destination-edge-arrow svg {
   width: 100%;
   height: 100%;
-}
-
-.appearance-light .map-destination-edge {
-  color: #14161a;
-  background: var(--map-glass);
-}
-
-.appearance-light .map-destination-edge-arrow {
-  color: #d1342a;
 }
 
 /* Turn-by-turn (GuidanceCard.tsx): route guidance is blue, whatever the appearance. In
@@ -310,7 +285,7 @@
 .map-tile .guidance {
   --glass: var(--map-glass);
   --glass-rim: var(--map-glass-rim);
-  color: #f3f6fa;
+  color: var(--map-text);
   border: 1px solid color-mix(in srgb, var(--map-glass-rim) 82%, transparent);
   box-shadow:
     inset 0 1px 0 var(--map-glass-rim),
@@ -318,7 +293,6 @@
 }
 
 .appearance-light .map-tile .guidance {
-  color: #17191d;
   box-shadow:
     inset 0 1px 0 var(--map-glass-rim),
     0 8px 24px rgb(0 0 0 / 0.12);
@@ -326,12 +300,7 @@
 
 .map-tile .guidance-banner .guidance-distance,
 .map-tile .nearby-stop-distance {
-  color: #91c6ff;
-}
-
-.appearance-light .map-tile .guidance-banner .guidance-distance,
-.appearance-light .map-tile .nearby-stop-distance {
-  color: #006bd6;
+  color: var(--map-accent);
 }
 
 .guidance.closing {
@@ -494,11 +463,7 @@
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  color: #91c6ff;
-}
-
-.appearance-light .nearby-stop-glyph {
-  color: #006bd6;
+  color: var(--map-accent);
 }
 
 .nearby-stop-text {
@@ -545,7 +510,7 @@
 
 .services-ahead-title {
   padding: 0 4px 3px;
-  color: rgb(255 255 255 / 0.72);
+  color: var(--map-text-dim);
   font-size: calc(14px * var(--text-scale, 1));
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -591,7 +556,7 @@
 }
 
 .services-ahead-kind {
-  color: rgb(255 255 255 / 0.7);
+  color: var(--map-text-dim);
   font-size: calc(14px * var(--text-scale, 1));
   font-weight: 500;
 }
@@ -612,7 +577,7 @@
 .map-tile .map-search {
   position: absolute;
   z-index: 3;
-  color: #fff;
+  color: var(--map-text);
   background: var(--map-glass);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
 }
@@ -620,7 +585,6 @@
 .appearance-light .map-tile .map-search-button,
 .appearance-light .map-tile .map-stops-button,
 .appearance-light .map-tile .map-search {
-  color: #14161a;
   background: var(--map-glass);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
 }
@@ -666,7 +630,7 @@
 }
 
 .map-tile .map-stops-button.on svg {
-  color: #0a84ff;
+  color: var(--map-accent);
 }
 
 .map-tile .map-stops-button:active svg {
@@ -759,19 +723,11 @@
 
 /* The margin by the driver's reading of it: short of it, barely enough, or room to spare. */
 .stops-card.short .stops-say {
-  color: #ff6b5e;
+  color: var(--map-danger);
 }
 
 .stops-card.tight .stops-say {
-  color: #ffb340;
-}
-
-.appearance-light .stops-card.short .stops-say {
-  color: #d1342a;
-}
-
-.appearance-light .stops-card.tight .stops-say {
-  color: #b26a00;
+  color: var(--map-warning);
 }
 
 .stops-rows {
@@ -799,19 +755,11 @@
 }
 
 .stops-row-value.warn {
-  color: #ffb340;
+  color: var(--map-warning);
 }
 
 .stops-row-value.alarm {
-  color: #ff6b5e;
-}
-
-.appearance-light .stops-row-value.warn {
-  color: #b26a00;
-}
-
-.appearance-light .stops-row-value.alarm {
-  color: #d1342a;
+  color: var(--map-danger);
 }
 
 .map-tile .map-search {
@@ -910,11 +858,7 @@
 }
 
 .destinations-note.error {
-  color: #ff6b5e;
-}
-
-.appearance-light .destinations-note.error {
-  color: #d1342a;
+  color: var(--map-danger);
 }
 
 .place-badge {
@@ -1095,13 +1039,9 @@
   height: 52px;
   border-radius: 16px;
   background: rgb(255 69 58 / 0.18);
-  color: #ff6b5e;
+  color: var(--map-danger);
   font-size: calc(21px * var(--text-scale, 1));
   font-weight: 650;
-}
-
-.appearance-light .map-tile .destinations-end {
-  color: #d1342a;
 }
 
 .destination-card {
@@ -1211,7 +1151,7 @@
   min-height: 42px;
   padding: 0 10px;
   border-radius: 12px;
-  color: #ff6b5e;
+  color: var(--map-danger);
   font-size: calc(16px * var(--text-scale, 1));
   font-weight: 600;
 }
@@ -1334,14 +1274,13 @@
   border-radius: 999px;
   font-size: calc(23px * var(--text-scale, 1));
   font-weight: 650;
-  color: #fff;
+  color: var(--map-text);
   background: var(--map-glass);
   animation: confirmation 2.5s var(--motion-ease) both;
   pointer-events: none;
 }
 
 .appearance-light .map-confirmation {
-  color: #14161a;
   background: var(--map-glass);
 }
 
@@ -1458,13 +1397,12 @@
   border-radius: 14px;
   font-size: calc(20px * var(--text-scale, 1));
   font-weight: 600;
-  color: #ffb340;
+  color: var(--map-warning);
   background: rgb(255 159 10 / 0.16);
   animation: destination-problem-in 360ms var(--motion-ease) both;
 }
 
 .appearance-light .destination-problem {
-  color: #a35a00;
   background: rgb(255 159 10 / 0.18);
 }
 

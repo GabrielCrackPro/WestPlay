@@ -263,10 +263,10 @@
   background: #f5f5f7;
 }
 
-/* The way so far, in the colour the driver chose for the route (--accent, set by the shell): the map's line, the
+/* The way so far, in the colour the driver chose for the route (--route-accent, set by the shell): the map's line, the
    dash's needle and its lit arc and this bar are one colour, so the cabin and the cluster name the way alike. */
 .glance-bar.way > span {
-  background: var(--accent, #fff);
+  background: var(--route-accent, #fff);
 }
 
 /* Weather: the cab's clock over where the truck is and the sky, with its symbol. */

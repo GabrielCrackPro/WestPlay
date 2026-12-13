@@ -1,4 +1,5 @@
 import type { CustomWallpaper, IconSet, IconStyle } from './customize'
+import type { AccentId } from './accent'
 import type { Language } from '../cabin/state/strings'
 
 /**
@@ -385,6 +386,8 @@ export type HostMessage =
        profiles?: { id: string; name: string; picture?: string; settingsSnapshot?: Record<string, unknown> }[]
       /** The active profile id from the companion. */
       currentProfileId?: string
+      /** The app-wide primary accent selected in Cabin Settings. */
+      primaryAccent?: AccentId
     }
   /** The player's own wallpapers and icon sets (shared/customize.ts), their files at `CABIN_FILES`. */
   | { type: 'customize'; wallpapers: CustomWallpaper[]; iconSets: IconSet[] }
@@ -609,6 +612,8 @@ export type PageMessage =
   | { type: 'icons'; iconSet: string | null; iconStyle: IconStyle }
   /** The Vehicle Bar (the truck's strip) kept or not, chosen in Settings › Appearance, kept the same way. */
   | { type: 'truckStrip'; strip: 'auto' | 'off' }
+  /** The app-wide primary accent, selected in Settings › Appearance and shared with the companion. */
+  | { type: 'primaryAccent'; accent: AccentId }
   /** The players' tone, set in Settings › Equalizer: the player's curve, and whether it plays (Custom) or the
    * speakers as tuned (Recommended); kept with WestPlay's settings and played by every player. */
   | ({ type: 'equalizer'; custom: boolean } & Equalizer)

@@ -27,6 +27,7 @@ export function settingsEntries(text: Strings): SettingsEntry[] {
     { label: s.resetAllSettings, page: 'general', section: s.general },
     { label: s.storageManagement, page: 'general', section: s.general },
     { label: s.clearCache, page: 'general', section: s.general },
+    { label: s.primaryAccent, page: 'appearance', section: s.appearance },
     { label: s.themePresets, page: 'appearance', section: s.appearance },
     { label: s.profiles, page: 'profiles', section: s.customization },
     { label: s.accentColor, page: 'appearance', section: s.appearance },

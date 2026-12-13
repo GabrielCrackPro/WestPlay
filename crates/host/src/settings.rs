@@ -100,7 +100,7 @@ impl CabinSettings {
     }
 }
 
-/// The companion window's own look: the color its chrome lights up with (the Customize picker).
+/// The app-wide primary accent, selected in Cabin Settings and applied to the companion too.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct CompanionSettings {
@@ -108,8 +108,7 @@ pub struct CompanionSettings {
     pub accent: Accent,
 }
 
-/// The accent colors the companion's chrome can light up with. The names are the settings' values;
-/// the companion maps them to its palette.
+/// The app-wide accent colors. The names are the settings' values; the UI maps them to its palette.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Accent {

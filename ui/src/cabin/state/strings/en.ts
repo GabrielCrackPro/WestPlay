@@ -800,8 +800,11 @@ export const ENGLISH_STRINGS: Strings = {
     themePresetOcean: 'Ocean',
     themePresetEmber: 'Ember',
     themePresetDefault: 'Default',
-    accentColor: 'Accent Color',
-    accentColorFooter: 'The color used for interactive elements, toggles and highlights across the cabin.',
+    primaryAccent: 'App Accent',
+    primaryAccentFooter:
+      'Colors Cabin Play and the companion. Map route colors and the cluster theme accent stay separate.',
+    accentColor: 'Cabin Theme Accent',
+    accentColorFooter: 'Used by the instrument cluster when its accent follows the cabin theme.',
     profiles: 'Profiles',
     profilesSection: 'Profiles',
     profilesFooter:
