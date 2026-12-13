@@ -1,5 +1,21 @@
 /** The app-wide accent colors, shared by the companion and the cabin screen. */
-export type AccentId = 'ember' | 'mint' | 'sky' | 'rose' | 'violet' | 'gold'
+export type AccentId =
+  | 'ember'
+  | 'mint'
+  | 'sky'
+  | 'rose'
+  | 'violet'
+  | 'lavender'
+  | 'gold'
+  | 'coral'
+  | 'teal'
+  | 'cobalt'
+  | 'orchid'
+  | 'lime'
+  | 'ice'
+  | 'red'
+  | 'yellow'
+  | 'blue'
 
 export interface Accent {
   id: AccentId
@@ -54,6 +70,14 @@ const ACCENT_BY_ID: Record<AccentId, Accent> = {
     lightSignal: '#6941a5',
     lightRgb: '105 65 165',
   },
+  lavender: {
+    id: 'lavender',
+    name: 'Lavender',
+    signal: '#d6bcff',
+    rgb: '214 188 255',
+    lightSignal: '#634694',
+    lightRgb: '99 70 148',
+  },
   gold: {
     id: 'gold',
     name: 'Gold',
@@ -61,6 +85,78 @@ const ACCENT_BY_ID: Record<AccentId, Accent> = {
     rgb: '255 200 87',
     lightSignal: '#805600',
     lightRgb: '128 86 0',
+  },
+  coral: {
+    id: 'coral',
+    name: 'Coral',
+    signal: '#ff8074',
+    rgb: '255 128 116',
+    lightSignal: '#b33a32',
+    lightRgb: '179 58 50',
+  },
+  teal: {
+    id: 'teal',
+    name: 'Teal',
+    signal: '#4bd7c3',
+    rgb: '75 215 195',
+    lightSignal: '#087566',
+    lightRgb: '8 117 102',
+  },
+  cobalt: {
+    id: 'cobalt',
+    name: 'Cobalt',
+    signal: '#7792ff',
+    rgb: '119 146 255',
+    lightSignal: '#3454b8',
+    lightRgb: '52 84 184',
+  },
+  orchid: {
+    id: 'orchid',
+    name: 'Orchid',
+    signal: '#e778e6',
+    rgb: '231 120 230',
+    lightSignal: '#98388f',
+    lightRgb: '152 56 143',
+  },
+  lime: {
+    id: 'lime',
+    name: 'Lime',
+    signal: '#c3e85c',
+    rgb: '195 232 92',
+    lightSignal: '#526c08',
+    lightRgb: '82 108 8',
+  },
+  ice: {
+    id: 'ice',
+    name: 'Ice',
+    signal: '#6edcff',
+    rgb: '110 220 255',
+    lightSignal: '#126681',
+    lightRgb: '18 102 129',
+  },
+  red: {
+    id: 'red',
+    name: 'Red',
+    signal: '#ff4d4d',
+    rgb: '255 77 77',
+    lightSignal: '#b00020',
+    lightRgb: '176 0 32',
+  },
+  yellow: {
+    id: 'yellow',
+    name: 'Yellow',
+    signal: '#ffe14d',
+    rgb: '255 225 77',
+    lightSignal: '#755500',
+    lightRgb: '117 85 0',
+  },
+  blue: {
+    id: 'blue',
+    name: 'Blue',
+    signal: '#4d7cff',
+    rgb: '77 124 255',
+    lightSignal: '#174ea6',
+    lightRgb: '23 78 166',
   },
 }
 

@@ -10,7 +10,7 @@
   outline: none;
 }
 
-/* The truck: Apple's blue puck with a white rim and a soft halo. It stands facing the driver (a disc laid
+/* The truck: the app-accent puck with a white rim and a soft halo. It stands facing the driver (a disc laid
    on the tilted map reads as a squashed oval) and its arrow turns with the truck. */
 .map-puck {
   display: grid;
@@ -19,10 +19,10 @@
   height: 46px;
   border-radius: 50%;
   color: #fff;
-  background: linear-gradient(135deg, #40a0ff, #0a84ff);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, white), var(--accent));
   border: 4px solid #fff;
   box-shadow:
-    0 0 0 9px rgb(10 132 255 / 0.2),
+    0 0 0 9px color-mix(in srgb, var(--accent) 20%, transparent),
     0 4px 12px rgb(0 0 0 / 0.35),
     inset 0 1px 2px rgb(255 255 255 / 0.25);
 }

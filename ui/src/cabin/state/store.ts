@@ -70,14 +70,12 @@ import {
   MAP_MARKER_SIZES,
   MAP_NIGHT_STARTS,
   MAP_PIN_STYLES,
-  MAP_ROUTE_COLOURS,
   MAP_ROUTE_WEIGHTS,
   MAP_STYLES,
   MAP_TRAFFIC_AROUND,
   type MapMarker,
   type MapMarkerSize,
   type MapPinStyle,
-  type MapRouteColour,
   type MapRouteWeight,
   type MapStyle,
 } from '../maps/routeLook'
@@ -190,7 +188,6 @@ export interface ProfileSnapshot extends Record<string, unknown> {
   mapTraffic: boolean
   mapTrafficAround: number
   mapRecentre: unknown
-  mapRoute: unknown
   mapWeight: unknown
   mapNorth: boolean
   mapMarker: unknown
@@ -262,7 +259,6 @@ export function getProfileSnapshot(state: CabinState): ProfileSnapshot {
     mapTraffic: state.mapTraffic,
     mapTrafficAround: state.mapTrafficAround,
     mapRecentre: state.mapRecentre,
-    mapRoute: state.mapRoute,
     mapWeight: state.mapWeight,
     mapNorth: state.mapNorth,
     mapMarker: state.mapMarker,
@@ -349,7 +345,6 @@ export function applyProfileSnapshot(snapshot: Record<string, unknown>): Partial
   if (typeof snapshot.mapTraffic === 'boolean') result.mapTraffic = snapshot.mapTraffic
   if (typeof snapshot.mapTrafficAround === 'number') result.mapTrafficAround = snapshot.mapTrafficAround as any
   if (snapshot.mapRecentre !== undefined) result.mapRecentre = snapshot.mapRecentre as any
-  if (snapshot.mapRoute !== undefined) result.mapRoute = snapshot.mapRoute as any
   if (snapshot.mapWeight !== undefined) result.mapWeight = snapshot.mapWeight as any
   if (typeof snapshot.mapNorth === 'boolean') result.mapNorth = snapshot.mapNorth
   if (snapshot.mapMarker !== undefined) result.mapMarker = snapshot.mapMarker as any
@@ -636,9 +631,8 @@ interface CabinState {
   /** How far around the truck traffic is drawn when no route is driven, metres (`0`: only on a route). */
   mapTrafficAround: number
   mapRecentre: MapRecentre
-  /** The route's colour and weight, north up, the truck's marker and its size, the speed-limit sign and whether
-   * it warns, the compass and the scale bar, and the hour the map dims from. */
-  mapRoute: MapRouteColour
+  /** The route's weight, north up, the truck's marker and its size, the speed-limit sign and whether it warns,
+   * the compass and the scale bar, and the hour the map dims from. */
   mapWeight: MapRouteWeight
   mapNorth: boolean
   mapMarker: MapMarker
@@ -757,7 +751,6 @@ interface CabinState {
   setPinnedApp(app: AppId, pinned: boolean): void
   /** Home's apps back in their own order, all shown. */
   resetHomeScreen(): void
-  setMapRoute(mapRoute: MapRouteColour): void
   setMapWeight(mapWeight: MapRouteWeight): void
   setMapNorth(mapNorth: boolean): void
   setMapMarker(mapMarker: MapMarker): void
@@ -860,7 +853,6 @@ type Persisted = Pick<
   | 'mapTraffic'
   | 'mapTrafficAround'
   | 'mapRecentre'
-  | 'mapRoute'
   | 'mapWeight'
   | 'mapNorth'
   | 'mapMarker'
@@ -1002,7 +994,7 @@ export const useCabin = create<CabinState>()(
       // The tank and the AdBlue as a share of what they hold: a level reads better as a percentage than as the
       // litres in it (owner 2026-11-11). Either way is a switch in Settings.
       clusterGaugePercent: true,
-      clusterAccent: 'route',
+      clusterAccent: 'app',
       clusterTacho: true,
       clusterBrand: true,
       clusterReadings: [...STARTER_CLUSTER_READINGS],
@@ -1031,7 +1023,6 @@ export const useCabin = create<CabinState>()(
       mapTraffic: true,
       mapTrafficAround: 3000,
       mapRecentre: 15,
-      mapRoute: 'blue',
       mapWeight: 'standard',
       mapNorth: false,
       mapMarker: 'arrow',
@@ -1157,7 +1148,7 @@ export const useCabin = create<CabinState>()(
           clusterShiftCoach: false,
           clusterMovingFocus: false,
           clusterGaugePercent: true,
-          clusterAccent: 'route',
+          clusterAccent: 'app',
           clusterTacho: true,
           clusterBrand: true,
           clusterReadings: [...STARTER_CLUSTER_READINGS],
@@ -1272,7 +1263,6 @@ export const useCabin = create<CabinState>()(
       setMapTraffic: (mapTraffic) => set({ mapTraffic }),
       setMapTrafficAround: (mapTrafficAround) => set({ mapTrafficAround }),
       setMapRecentre: (mapRecentre) => set({ mapRecentre }),
-      setMapRoute: (mapRoute) => set({ mapRoute }),
       setMapWeight: (mapWeight) => set({ mapWeight }),
       setMapNorth: (mapNorth) => set({ mapNorth }),
       setMapMarker: (mapMarker) => set({ mapMarker }),
@@ -1466,7 +1456,6 @@ export const useCabin = create<CabinState>()(
         mapTraffic: state.mapTraffic,
         mapTrafficAround: state.mapTrafficAround,
         mapRecentre: state.mapRecentre,
-        mapRoute: state.mapRoute,
         mapWeight: state.mapWeight,
         mapNorth: state.mapNorth,
         mapMarker: state.mapMarker,
@@ -1617,7 +1606,6 @@ function sanitize(stored: Partial<Persisted> | undefined): Partial<Persisted> {
     result.mapTrafficAround = stored.mapTrafficAround as number
   }
   if (MAP_RECENTRES.includes(stored.mapRecentre as MapRecentre)) result.mapRecentre = stored.mapRecentre
-  if (MAP_ROUTE_COLOURS.includes(stored.mapRoute as MapRouteColour)) result.mapRoute = stored.mapRoute as MapRouteColour
   if (MAP_ROUTE_WEIGHTS.includes(stored.mapWeight as MapRouteWeight)) {
     result.mapWeight = stored.mapWeight as MapRouteWeight
   }

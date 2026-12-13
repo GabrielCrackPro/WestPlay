@@ -75,12 +75,9 @@ button {
   --line-strong: rgb(255 255 255 / 0.14);
 
   /* The signal: the app-wide accent, for the live thing, the chosen thing, and the way out. */
-  --signal: #ff5a1f;
-  --signal-rgb: 255 90 31;
   --lime: #c9f56a;
   --red: #c7352b;
   --green: #256b45;
-  --blue: #2158c9;
 
   /* The dock and the room. */
   --text: #f4efe5;

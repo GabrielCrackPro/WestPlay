@@ -43,11 +43,11 @@
   height: calc(22px * var(--text-scale, 1));
   padding: 0 calc(6px * var(--text-scale, 1));
   border-radius: 999px;
-  background: linear-gradient(135deg, #40a0ff, #0a84ff);
+  background: var(--accent);
   color: #fff;
   font-size: calc(12px * var(--text-scale, 1));
   font-weight: 700;
-  box-shadow: 0 1px 4px rgb(10 132 255 / 0.3);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .map-stop-time {
@@ -147,8 +147,8 @@
    chase view back). */
 .map-controls .map-overview.on {
   color: #fff;
-  background: linear-gradient(135deg, #40a0ff, #0a84ff);
-  box-shadow: 0 2px 8px rgb(10 132 255 / 0.35);
+  background: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* Destinations' recents heading, with the button that empties them. */

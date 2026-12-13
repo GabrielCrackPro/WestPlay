@@ -3,18 +3,17 @@ import {
   MAP_MARKER_SIZES,
   MAP_NIGHT_STARTS,
   MAP_PIN_STYLES,
-  MAP_ROUTE_COLOURS,
   MAP_ROUTE_WEIGHTS,
   MAP_STYLES,
   MAP_TRAFFIC_AROUND,
   type MapMarker,
   type MapMarkerSize,
   type MapPinStyle,
-  type MapRouteColour,
   type MapRouteWeight,
   type MapStyle,
 } from '../../maps/routeLook'
 import { mapStylePreviewColors } from '../../maps/style'
+import { accentOf, type AccentId } from '../../../shared/accent'
 import { STOP_CARD_FUEL_LEVELS, STOP_CARD_REST_MINUTES } from '../../maps/nearbyStop'
 import { useLook } from '../../state/hooks'
 import { MAP_DETAILS, MAP_RECENTRES, type MapDetail, useCabin } from '../../state/store'
@@ -49,8 +48,16 @@ function mapStyleDescriptions(text: Words): Record<MapStyle, string> {
   }
 }
 
-function MapStylePreview({ style, appearance }: { style: MapStyle; appearance: 'light' | 'dark' }) {
-  const colors = mapStylePreviewColors(appearance, style)
+function MapStylePreview({
+  style,
+  appearance,
+  accent,
+}: {
+  style: MapStyle
+  appearance: 'light' | 'dark'
+  accent: AccentId
+}) {
+  const colors = mapStylePreviewColors(appearance, style, accent)
   return (
     <svg className="map-style-preview" viewBox="0 0 124 66" aria-hidden="true">
       <rect width="124" height="66" rx="12" fill={colors.ground} />
@@ -86,11 +93,6 @@ function detailNames(text: Words): Record<MapDetail, string> {
   return { high: text.settings.high, balanced: text.destinations.mapBalanced, low: text.settings.low }
 }
 
-function routeColourNames(text: Words): Record<MapRouteColour, string> {
-  const words = text.destinations
-  return { blue: words.routeBlue, teal: words.routeTeal, purple: words.routePurple, amber: words.routeAmber }
-}
-
 function routeWeightNames(text: Words): Record<MapRouteWeight, string> {
   const words = text.destinations
   return { thin: words.weightThin, standard: words.weightStandard, bold: words.weightBold }
@@ -123,7 +125,7 @@ export function MapsPage() {
   const open = useSettings((state) => state.open)
   const detail = useCabin((state) => state.mapDetail)
   const traffic = useCabin((state) => state.mapTraffic)
-  const route = useCabin((state) => state.mapRoute)
+  const accent = useCabin((state) => state.primaryAccent)
   const weight = useCabin((state) => state.mapWeight)
   const pins = useCabin((state) => state.mapPins)
   const stopCardAlways = useCabin((state) => state.mapStopCardAlways)
@@ -150,7 +152,7 @@ export function MapsPage() {
           tile="var(--apple-purple)"
           icon={<MapRouteGlyph />}
           label={text.settings.mapsRoute}
-          value={`${routeWeightNames(text)[weight]} · ${routeColourNames(text)[route]}`}
+          value={`${routeWeightNames(text)[weight]} · ${accentOf(accent).name}`}
           onOpen={() => open('mapRoute')}
         />
         <NavRow
@@ -185,6 +187,7 @@ export function MapDisplayPage() {
   const setDetail = useCabin((state) => state.setMapDetail)
   const style = useCabin((state) => state.mapStyle)
   const setStyle = useCabin((state) => state.setMapStyle)
+  const accent = useCabin((state) => state.primaryAccent)
   const night = useCabin((state) => state.mapNight)
   const setNight = useCabin((state) => state.setMapNight)
   const nightStart = useCabin((state) => state.mapNightStart)
@@ -224,7 +227,7 @@ export function MapDisplayPage() {
             className="settings-row map-style-option"
             onClick={() => setStyle(each)}
           >
-            <MapStylePreview style={each} appearance={appearance} />
+            <MapStylePreview style={each} appearance={appearance} accent={accent} />
             <span className="settings-copy">
               <span className="settings-label">{styles[each]}</span>
               <span className="settings-detail">{styleDescriptions[each]}</span>
@@ -319,31 +322,22 @@ export function MapTrafficPage() {
   )
 }
 
-/** Route: the line the map draws to the destination, in its colour and its weight. */
+/** Route: the line follows App Accent; its weight remains independently configurable. */
 export function MapRoutePage() {
   const text = useText()
   const words = text.destinations
-  const route = useCabin((state) => state.mapRoute)
-  const setRoute = useCabin((state) => state.setMapRoute)
   const weight = useCabin((state) => state.mapWeight)
   const setWeight = useCabin((state) => state.setMapWeight)
-  const colours = routeColourNames(text)
   const weights = routeWeightNames(text)
   return (
     <Page title={text.settings.mapsRoute}>
-      <ChoiceRows
-        header={words.routeColour}
-        radio={words.routeColour}
-        options={MAP_ROUTE_COLOURS.map((each) => ({ id: each, label: colours[each] }))}
-        value={route}
-        onPick={setRoute}
-      />
       <ChoiceRows
         header={words.routeWeight}
         radio={words.routeWeight}
         options={MAP_ROUTE_WEIGHTS.map((each) => ({ id: each, label: weights[each] }))}
         value={weight}
         onPick={setWeight}
+        footer={text.settings.primaryAccentFooter}
       />
     </Page>
   )

@@ -483,25 +483,46 @@ function AppearancePage() {
         footer={text.settings.primaryAccentFooter}
         radio={text.settings.primaryAccent}
       >
-        <div className="settings-accent-choices">
+        <div className="settings-accent-choices" role="radiogroup" aria-label={text.settings.primaryAccent}>
           {ACCENTS.map((accent) => {
             const selected = primaryAccent === accent.id
             const color = wanted === 'light' ? accent.lightSignal : accent.signal
             return (
-              <button
+              <label
                 key={accent.id}
-                type="button"
-                role="radio"
                 className="settings-accent-choice"
-                aria-checked={selected}
-                aria-label={accent.name}
-                title={accent.name}
-                onClick={() => setPrimaryAccent(accent.id)}
+                style={
+                  {
+                    '--accent-swatch-dark': accent.signal,
+                    '--accent-swatch-light': accent.lightSignal,
+                    '--accent-sample': color,
+                  } as CSSProperties
+                }
               >
-                <i className="settings-accent-dot" style={{ backgroundColor: color }} aria-hidden />
-                <span>{accent.name}</span>
-                {selected && <CheckGlyph />}
-              </button>
+                <input
+                  type="radio"
+                  name="app-accent"
+                  value={accent.id}
+                  checked={selected}
+                  onChange={() => setPrimaryAccent(accent.id)}
+                />
+                <span className="settings-accent-card">
+                  <span className="settings-accent-swatch" aria-hidden />
+                  <span className="settings-accent-name">{accent.name}</span>
+                  <span className="settings-accent-route" aria-hidden>
+                    <svg viewBox="0 0 96 24" preserveAspectRatio="none">
+                      <path className="settings-accent-street" d="M8 23 22 2M82 23 68 2" />
+                      <path className="settings-accent-route-road" d="M3 18h18c10 0 8-12 19-12h16c11 0 9 12 20 12h17" />
+                      <path className="settings-accent-route-line" d="M3 18h18c10 0 8-12 19-12h16c11 0 9 12 20 12h17" />
+                    </svg>
+                  </span>
+                  {selected && (
+                    <span className="settings-accent-check" aria-hidden>
+                      <CheckGlyph />
+                    </span>
+                  )}
+                </span>
+              </label>
             )
           })}
         </div>

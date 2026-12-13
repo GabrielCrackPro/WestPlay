@@ -77,10 +77,9 @@ export function Shell({ children, overlay, voice = true }: ShellProps) {
       window.clearTimeout(timeout)
     }
   }, [appearance, reduced])
-  // The route colour remains a separate cue for maps and guidance; the global accent colors the app's controls and
-  // highlights. Cluster-specific accent choices continue to be set on the cluster itself.
-  const routeColour = useCabin((state) => state.mapRoute)
-  const primaryAccent = accentOf(useCabin((state) => state.primaryAccent))
+  // The selected app accent is shared by controls, navigation, and route guidance.
+  const accentId = useCabin((state) => state.primaryAccent)
+  const primaryAccent = accentOf(accentId)
   const primarySignal = appearance === 'light' ? primaryAccent.lightSignal : primaryAccent.signal
   const primaryRgb = appearance === 'light' ? primaryAccent.lightRgb : primaryAccent.rgb
   // The game's GPS voice, for the screen's own edge to answer it (Settings › GPS Voice): whether the sign is
@@ -103,7 +102,7 @@ export function Shell({ children, overlay, voice = true }: ShellProps) {
     '--primary-accent-rgb': primaryRgb,
     '--apple-blue': primarySignal,
     '--system-blue': primarySignal,
-    '--route-accent': routeAccent(appearance, routeColour),
+    '--route-accent': routeAccent(appearance, accentId),
   } as CSSProperties
   // The screen changes' snapshots hang off <html>, not the shell: they're cut to the CarPlay area with these
   // too (transitions.css).

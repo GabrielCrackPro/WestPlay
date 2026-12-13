@@ -55,7 +55,7 @@
   border-radius: 50%;
   background: linear-gradient(135deg, var(--apple-blue), color-mix(in srgb, var(--apple-blue) 70%, white));
   color: #fff;
-  box-shadow: 0 4px 16px rgb(0 122 255 / 0.25);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--apple-blue) 25%, transparent);
   overflow: hidden;
 }
 

@@ -32,7 +32,7 @@
   --apple-mint: rgb(0 218 195);
   --apple-teal: rgb(0 210 224);
   --apple-cyan: rgb(60 211 254);
-  --apple-blue: var(--cabin-signal-info);
+  --apple-blue: var(--primary-accent, var(--cabin-signal-info));
   --apple-indigo: rgb(109 124 255);
   --apple-purple: rgb(219 52 242);
   --apple-pink: rgb(255 55 95);
@@ -73,7 +73,7 @@
   --apple-mint: rgb(0 200 179);
   --apple-teal: rgb(0 195 208);
   --apple-cyan: rgb(0 192 232);
-  --apple-blue: rgb(0 136 255);
+  --apple-blue: var(--primary-accent, var(--cabin-signal-info));
   --apple-indigo: rgb(97 85 245);
   --apple-purple: rgb(203 48 224);
   --apple-pink: rgb(255 45 85);

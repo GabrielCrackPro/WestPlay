@@ -93,9 +93,8 @@ export function ClusterPage() {
   // the dash itself draws its cards from (ClusterCards).
   const views = useClusterCardViews()
   const accentNames: Record<ClusterAccent, string> = {
-    route: text.settings.clusterAccentRoute,
+    app: text.settings.clusterAccentRoute,
     cabin: text.settings.clusterAccentCabin,
-    play: text.settings.clusterAccentPlay,
     neutral: text.settings.clusterAccentNeutral,
   }
   return (
@@ -194,11 +193,11 @@ function ClusterLayoutEditor({ views, movingFocus }: { views: ClusterCardViews; 
   const accentChoice = useCabin((state) => state.clusterAccent)
   const tacho = useCabin((state) => state.clusterTacho)
   const brand = useCabin((state) => state.clusterBrand)
-  const routeColour = useCabin((state) => state.mapRoute)
+  const primaryAccent = useCabin((state) => state.primaryAccent)
   const cabinAccent = useCabin((state) => state.accentColor)
   const textSize = useCabin((state) => state.textSize)
   const appearance = useWantedAppearance()
-  const accent = clusterAccent(accentChoice, appearance, routeColour, cabinAccent)
+  const accent = clusterAccent(accentChoice, appearance, primaryAccent, cabinAccent)
   // The truck as it is on the road, so the picture is read with the figures the driver will see there: the speed in
   // the dial, the trip and the tank on their cards, and the engine's readings as the Diagnostics app gauges them.
   const truck = useLive((state) => state.truck)
@@ -578,7 +577,7 @@ function ClusterLayoutEditor({ views, movingFocus }: { views: ClusterCardViews; 
           style={
             {
               '--accent': accent,
-              '--route-accent': routeAccent(appearance, routeColour),
+              '--route-accent': routeAccent(appearance, primaryAccent),
               '--text-scale': clusterTextScale(textSize),
             } as CSSProperties
           }

@@ -49,7 +49,7 @@ import {
 } from './route'
 import { guidanceOf } from './guidance'
 import { type PinPlace, pinFeatures } from './nearbyPins'
-import type { MapMarker, MapStyle } from './routeLook'
+import { routeColors, type MapMarker, type MapStyle } from './routeLook'
 import {
   BUILDING_LAYER,
   MAP_SOURCE,
@@ -123,7 +123,7 @@ function playerClusterCount(id: string): string | null {
   return match?.[1] ?? null
 }
 
-function drawPlayerCluster(count: string): ImageData {
+function drawPlayerCluster(count: string, accent: string): ImageData {
   const canvas = document.createElement('canvas')
   canvas.width = 72
   canvas.height = 72
@@ -132,7 +132,7 @@ function drawPlayerCluster(count: string): ImageData {
   context.scale(2, 2)
   context.beginPath()
   context.arc(18, 18, 16, 0, Math.PI * 2)
-  context.fillStyle = '#0a84ff'
+  context.fillStyle = accent
   context.fill()
   context.lineWidth = 2
   context.strokeStyle = '#ffffff'
@@ -304,7 +304,7 @@ function create(data: MapData, appearance: Appearance, style: MapStyle): LiveMap
   element.classList.toggle('night-navigation', style === 'nightNavigation')
   const map = new maplibregl.Map({
     container: element,
-    style: mapStyle(appearance, data, style),
+    style: mapStyle(appearance, data, style, useCabin.getState().primaryAccent),
     center: data.centre,
     zoom: 15,
     pitch: PITCH,
@@ -457,7 +457,11 @@ function create(data: MapData, appearance: Appearance, style: MapStyle): LiveMap
   map.on('styleimagemissing', ({ id }: { id: string }) => {
     const count = playerClusterCount(id)
     if (count !== null) {
-      if (!map.hasImage(id)) map.addImage(id, drawPlayerCluster(count), { pixelRatio: 2 })
+      if (!map.hasImage(id)) {
+        const appearance = created.paintedStyle === 'nightNavigation' ? 'dark' : created.painted
+        const accent = useCabin.getState().primaryAccent
+        map.addImage(id, drawPlayerCluster(count, routeColors(appearance, accent).fill), { pixelRatio: 2 })
+      }
       return
     }
     const icon = parsePlaceIcon(id)
@@ -525,18 +529,22 @@ function syncMapSettings(target: LiveMap) {
 }
 
 /**
- * The route, the truck's marker and its size as the player has them (Settings › Maps). Applied as they change; the
- * appearance repainting the map takes the route's colours off again, so syncAppearance lets go of the key and this
- * puts them back.
+ * The app accent colours every route line; the route's weight and the truck's marker remain Maps settings.
+ * Appearance changes repaint the map, so syncAppearance lets go of the key and this puts the accent back.
  */
 function syncMapLook(target: LiveMap) {
-  const { mapRoute, mapWeight, mapMarker, mapMarkerSize } = useCabin.getState()
-  const key = `${mapRoute}:${mapWeight}:${mapMarker}:${mapMarkerSize}`
+  const { primaryAccent, mapWeight, mapMarker, mapMarkerSize } = useCabin.getState()
+  const key = `${primaryAccent}:${mapWeight}:${mapMarker}:${mapMarkerSize}`
   if (target.lookShown === key) return
   try {
     const appearance = target.paintedStyle === 'nightNavigation' ? 'dark' : target.painted
-    for (const { layer, property, value } of routeOverrides(appearance, mapRoute, mapWeight)) {
+    const colors = routeColors(appearance, primaryAccent)
+    for (const { layer, property, value } of routeOverrides(appearance, primaryAccent, mapWeight)) {
       if (target.map.getLayer(layer)) target.map.setPaintProperty(layer, property, value)
+    }
+    for (const id of target.map.listImages()) {
+      const count = playerClusterCount(id)
+      if (count !== null) target.map.updateImage(id, drawPlayerCluster(count, colors.fill))
     }
   } catch {
     // The style is still loading: the next frame tries again.
@@ -796,7 +804,11 @@ function setInteractive(target: LiveMap, interactive: boolean) {
 function syncAppearance(target: LiveMap) {
   if (target.painted === target.wanted && target.paintedStyle === target.wantedStyle) return
   try {
-    for (const { layer, property, value } of paintFor(target.wanted, target.wantedStyle)) {
+    for (const { layer, property, value } of paintFor(
+      target.wanted,
+      target.wantedStyle,
+      useCabin.getState().primaryAccent,
+    )) {
       target.map.setPaintProperty(layer, property, value)
     }
     for (const { layer, property, value } of layoutFor(target.wantedStyle)) {
@@ -806,7 +818,7 @@ function syncAppearance(target: LiveMap) {
     target.paintedStyle = target.wantedStyle
     target.element.classList.toggle('night-navigation', target.paintedStyle === 'nightNavigation')
     target.labelsPlacedFor = null
-    // The player's own route colour and weight go on over the appearance's: they're theirs, not the look's.
+    // The global accent and the route weight go on over the appearance's map palette.
     target.lookShown = ''
     // Names' colours follow the appearance.
     redrawPlaceIcons(target)

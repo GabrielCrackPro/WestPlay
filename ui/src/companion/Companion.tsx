@@ -271,6 +271,7 @@ function Room({
           '--signal-rgb': accent.rgb,
           '--primary-accent': accent.signal,
           '--primary-accent-rgb': accent.rgb,
+          '--blue': accent.signal,
         } as CSSProperties
       }
       onPointerMove={tilt}

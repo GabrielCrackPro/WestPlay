@@ -11,18 +11,18 @@ import type { MapData } from './mapData'
 import { PLACE_ICON_PREFIX, PLACE_ICON_SIZE, SHADOW_ROOM } from './placeIcons'
 import { pixelsPerMetre } from './projection'
 import {
-  type MapRouteColour,
+  routeColors,
   type MapRouteWeight,
   type MapStyle,
-  ROUTE_COLOURS,
   ROUTE_WEIGHT_SCALE,
 } from './routeLook'
+import { DEFAULT_ACCENT, type AccentId } from '../../shared/accent'
 
 /**
  * The map's look, in the spirit of Apple Maps: calm ground, white streets with faint casings, fast roads in
  * a heavier grey (Apple's own, sampled from its light and dark maps: neutral grey by day, lavender-grey by
  * night), green only where the game says green. No yellow: ETS2 players read yellow roads as explored ones.
- * Blue is kept for the route and the puck: the route (the game's GPS route, route.ts) over the roads.
+ * The app accent is used for the route (the game's GPS route, route.ts) over the roads.
  *
  * Data (vector tiles from crates/mapdata, area.rs), in five layers: `sea`, the whole area under
  * everything (the page draws the sea on beyond it, as the game's world lies in the sea: `beyond`); `land`
@@ -107,8 +107,6 @@ interface Palette {
   /** Roads in a tunnel (the tiles' `tunnel`): a faint band a shade off the ground, as Apple's, with no edge or
    * shadow (sampled from the owner's screenshot of Apple Maps, 2026-10-22). */
   tunnel: string
-  /** The GPS route over the roads, and its edge. */
-  route: { fill: string; casing: string }
   /** A route offered but not picked (Directions), and its edge. */
   offered: { fill: string; casing: string }
   /** Stronger width differences for road classes, used by the color-accessible treatment. */
@@ -142,8 +140,7 @@ const PALETTES: Record<Appearance, Palette> = {
     // without it), as it was before Apple's colours.
     roadShadow: 'rgb(50 42 25 / 0.42)',
     tunnel: '#e0dbcd',
-    route: { fill: '#2f7cf6', casing: '#1559c9' },
-    offered: { fill: '#a9c7f5', casing: '#7d9fd6' },
+    offered: { fill: '#b7b9bd', casing: '#8e9196' },
   },
   // AMOLED dark map: pure-black ground with restrained navy surfaces, teal parks, and roads that stay
   // legible at every zoom; the route remains the brightest navigation cue.
@@ -168,9 +165,7 @@ const PALETTES: Record<Appearance, Palette> = {
     },
     roadShadow: 'rgb(0 0 0 / 0)',
     tunnel: '#101923',
-    route: { fill: '#3d8bff', casing: '#1b4a96' },
-    // Lighter than the ground (the old dark grey-blue vanished into the slate).
-    offered: { fill: '#7f9bcb', casing: '#45608f' },
+    offered: { fill: '#65717e', casing: '#3e4853' },
   },
 }
 
@@ -333,14 +328,19 @@ export function groundColor(appearance: Appearance, style: MapStyle = 'standard'
   return paletteFor(appearance, style).ground
 }
 
-export function mapStylePreviewColors(appearance: Appearance, style: MapStyle) {
+export function mapStylePreviewColors(
+  appearance: Appearance,
+  style: MapStyle,
+  accent: AccentId = DEFAULT_ACCENT,
+) {
   const palette = paletteFor(appearance, style)
+  const routeAppearance = style === 'nightNavigation' ? 'dark' : appearance
   return {
     ground: palette.ground,
     water: palette.water,
     localRoad: palette.roads.local.fill,
     majorRoad: palette.roads.motorway.fill,
-    route: palette.route.fill,
+    route: routeColors(routeAppearance, accent).fill,
   }
 }
 
@@ -702,7 +702,7 @@ function trafficLayers(): LayerSpecification[] {
 }
 
 /** Other trucks are grouped into blue count badges at city zoom; at closer zoom their individual dots show. */
-function playerLayers(): LayerSpecification[] {
+function playerLayers(accent: string): LayerSpecification[] {
   return [
     {
       id: PLAYER_CLUSTERS_LAYER,
@@ -728,7 +728,7 @@ function playerLayers(): LayerSpecification[] {
       filter: ['!', ['has', 'point_count']],
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 13, 4, 16, 6, 18, 9],
-        'circle-color': '#0a84ff',
+        'circle-color': accent,
         'circle-opacity': 0.7,
         'circle-stroke-color': '#ffffff',
         'circle-stroke-opacity': 0.7,
@@ -739,7 +739,7 @@ function playerLayers(): LayerSpecification[] {
 }
 
 /** The routes offered, as Apple's: the others pale, the one picked in the route's blue over them. */
-function offeredLayers(palette: Palette): LayerSpecification[] {
+function offeredLayers(palette: Palette, route: { fill: string; casing: string }): LayerSpecification[] {
   const width = (extra: number): ExpressionSpecification =>
     [
       'interpolate',
@@ -758,8 +758,8 @@ function offeredLayers(palette: Palette): LayerSpecification[] {
   return [
     layer('offered-casing', false, palette.offered.casing, 4),
     layer('offered', false, palette.offered.fill, 0),
-    layer('offered-picked-casing', true, palette.route.casing, 4),
-    layer('offered-picked', true, palette.route.fill, 0),
+    layer('offered-picked-casing', true, route.casing, 4),
+    layer('offered-picked', true, route.fill, 0),
   ]
 }
 
@@ -782,10 +782,10 @@ const ROUTE_WIDTHS: [zoom: number, pixels: number][] = [
  */
 export function routeOverrides(
   appearance: Appearance,
-  colour: MapRouteColour,
+  accent: AccentId,
   weight: MapRouteWeight,
 ): { layer: string; property: string; value: unknown }[] {
-  const colours = ROUTE_COLOURS[appearance][colour]
+  const colors = routeColors(appearance, accent)
   const scale = ROUTE_WEIGHT_SCALE[weight]
   const width = (extra: number): ExpressionSpecification =>
     [
@@ -798,10 +798,10 @@ export function routeOverrides(
   for (let level = 0; level < ROAD_LEVELS; level++) {
     const suffix = level === 0 ? '' : `-${level}`
     out.push(
-      { layer: `route-casing${suffix}`, property: 'line-color', value: colours.casing },
-      { layer: `route-head-casing${suffix}`, property: 'line-color', value: colours.casing },
-      { layer: `route${suffix}`, property: 'line-color', value: colours.fill },
-      { layer: `route-head${suffix}`, property: 'line-color', value: colours.fill },
+      { layer: `route-casing${suffix}`, property: 'line-color', value: colors.casing },
+      { layer: `route-head-casing${suffix}`, property: 'line-color', value: colors.casing },
+      { layer: `route${suffix}`, property: 'line-color', value: colors.fill },
+      { layer: `route-head${suffix}`, property: 'line-color', value: colors.fill },
       { layer: `route-casing${suffix}`, property: 'line-width', value: width(4) },
       { layer: `route-head-casing${suffix}`, property: 'line-width', value: width(4) },
       { layer: `route${suffix}`, property: 'line-width', value: width(0) },
@@ -810,10 +810,11 @@ export function routeOverrides(
   }
   // The route picked among those offered (Directions) wears the same colour as the one driven.
   out.push(
-    { layer: 'offered-picked-casing', property: 'line-color', value: colours.casing },
-    { layer: 'offered-picked', property: 'line-color', value: colours.fill },
+    { layer: 'offered-picked-casing', property: 'line-color', value: colors.casing },
+    { layer: 'offered-picked', property: 'line-color', value: colors.fill },
     { layer: 'offered-picked-casing', property: 'line-width', value: width(4) },
     { layer: 'offered-picked', property: 'line-width', value: width(0) },
+    { layer: 'players', property: 'circle-color', value: colors.fill },
   )
   return out
 }
@@ -824,7 +825,7 @@ export function routeOverrides(
  * level's roads, so it passes under a bridge over the road it's on, and over the road beneath when it's on
  * the bridge. Both edges below both fills, so the head and the rest join without a seam.
  */
-function routeLayers(palette: Palette, level: number): LayerSpecification[] {
+function routeLayers(route: { fill: string; casing: string }, level: number): LayerSpecification[] {
   const width = (extra: number): ExpressionSpecification =>
     [
       'interpolate',
@@ -844,10 +845,10 @@ function routeLayers(palette: Palette, level: number): LayerSpecification[] {
     paint: { 'line-color': color, 'line-width': width(extra) },
   })
   return [
-    layer('route-casing', ROUTE_SOURCE, palette.route.casing, 4),
-    layer('route-head-casing', ROUTE_HEAD_SOURCE, palette.route.casing, 4),
-    layer('route', ROUTE_SOURCE, palette.route.fill, 0),
-    layer('route-head', ROUTE_HEAD_SOURCE, palette.route.fill, 0),
+    layer('route-casing', ROUTE_SOURCE, route.casing, 4),
+    layer('route-head-casing', ROUTE_HEAD_SOURCE, route.casing, 4),
+    layer('route', ROUTE_SOURCE, route.fill, 0),
+    layer('route-head', ROUTE_HEAD_SOURCE, route.fill, 0),
   ]
 }
 
@@ -930,8 +931,11 @@ export function mapStyle(
   appearance: Appearance,
   data: MapData | null,
   style: MapStyle = 'standard',
+  accent: AccentId = DEFAULT_ACCENT,
 ): StyleSpecification {
   const palette = paletteFor(appearance, style)
+  const routeAppearance = style === 'nightNavigation' ? 'dark' : appearance
+  const route = routeColors(routeAppearance, accent)
   const roads = roadLayers(palette)
   const [ground, ...raised] = roads.levels
   return {
@@ -995,10 +999,10 @@ export function mapStyle(
       ...ground,
       ...areaLayers(palette, true),
       buildingLayer(palette),
-      ...routeLayers(palette, 0),
+      ...routeLayers(route, 0),
       // Each raised level's roads over everything on the levels below, and the route on them over those.
-      ...raised.flatMap((level, index) => [...level, ...routeLayers(palette, index + 1)]),
-      ...(data ? [...offeredLayers(palette), ...trafficLayers(), ...playerLayers()] : []),
+      ...raised.flatMap((level, index) => [...level, ...routeLayers(route, index + 1)]),
+      ...(data ? [...offeredLayers(palette, route), ...trafficLayers(), ...playerLayers(route.fill)] : []),
       signLayer(),
       ...placeLayers(),
       ...(data ? nearbyLayers() : []),
@@ -1010,16 +1014,17 @@ export function mapStyle(
 export function paintFor(
   appearance: Appearance,
   style: MapStyle = 'standard',
+  accent: AccentId = DEFAULT_ACCENT,
 ): { layer: string; property: string; value: unknown }[] {
   // With the layers only a map with its data has (the routes offered, traffic, players), too: they'd keep
   // the appearance the map was made in otherwise (owner 2026-10-21: the other routes offered stayed dark
   // in light mode).
   const palette = paletteFor(appearance, style)
   const layers = [
-    ...mapStyle(appearance, null, style).layers,
-    ...offeredLayers(palette),
+    ...mapStyle(appearance, null, style, accent).layers,
+    ...offeredLayers(palette, routeColors(appearance, accent)),
     ...trafficLayers(),
-    ...playerLayers(),
+    ...playerLayers(routeColors(style === 'nightNavigation' ? 'dark' : appearance, accent).fill),
   ]
   return layers.flatMap((layer) =>
     Object.entries(('paint' in layer ? layer.paint : undefined) ?? {}).map(([property, value]) => ({

@@ -355,6 +355,12 @@ describe('the saved Settings choices', () => {
     expect(useCabin.getState().clusterReadings).toEqual(['coolant', 'battery', 'oilTemperature'])
   })
 
+  it('uses the app accent for the former route-only cluster choice', async () => {
+    vi.stubGlobal('localStorage', savedStorage({ clusterAccent: 'route' }))
+    const { useCabin } = await import('./store')
+    expect(useCabin.getState().clusterAccent).toBe('app')
+  })
+
   it('put the Instrument Cluster page back to a new dash’s choices', async () => {
     vi.stubGlobal(
       'localStorage',
@@ -374,7 +380,7 @@ describe('the saved Settings choices', () => {
       clusterTripInterval: 4,
       clusterShiftCoach: false,
       clusterMovingFocus: false,
-      clusterAccent: 'route',
+      clusterAccent: 'app',
       clusterTacho: true,
       clusterBrand: true,
       clusterReadings: ['oilTemperature', 'brakeAir', 'battery'],

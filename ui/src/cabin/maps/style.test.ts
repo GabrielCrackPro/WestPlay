@@ -9,6 +9,7 @@ import {
   mapStylePreviewColors,
   PLAYER_CLUSTERS_LAYER,
   PLAYERS_SOURCE,
+  routeOverrides,
 } from './style'
 
 const data: MapData = {
@@ -38,6 +39,17 @@ describe('the map style', () => {
   it('keeps Night Navigation AMOLED-black regardless of the app appearance', () => {
     expect(groundColor('light', 'nightNavigation')).toBe('#000000')
     expect(mapStylePreviewColors('light', 'nightNavigation').ground).toBe('#000000')
+  })
+
+  it('uses the selected app accent for the route in the live map and map previews', () => {
+    const style = mapStyle('light', data, 'standard', 'mint')
+    const layers = new Map(style.layers.map((layer) => [layer.id, layer]))
+    expect(layers.get('route')?.paint).toMatchObject({ 'line-color': '#14734e' })
+    expect(layers.get('route-casing')?.paint).toMatchObject({ 'line-color': '#0c432d' })
+    expect(mapStylePreviewColors('dark', 'standard', 'rose').route).toBe('#ff6f9f')
+    expect(routeOverrides('dark', 'gold', 'standard')).toContainEqual(
+      { layer: 'route', property: 'line-color', value: '#ffc857' },
+    )
   })
 
   it('hides secondary roads and raised buildings only in Minimal', () => {

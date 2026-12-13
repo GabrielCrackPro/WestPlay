@@ -29,8 +29,6 @@
   );
   --motion-duration: 650ms;
   --cabin-font-family: 'Instrument Sans Variable', 'Inter Variable', sans-serif;
-  --primary-accent: #ff5a1f;
-  --primary-accent-rgb: 255 90 31;
   --cabin-cluster-dark-bg: #05090e;
   --cabin-cluster-dark-surface-top: #0a0f16;
   --cabin-cluster-dark-glow-warm: rgb(40 92 112 / 0.22);

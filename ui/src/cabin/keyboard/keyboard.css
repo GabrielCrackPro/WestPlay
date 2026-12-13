@@ -8,7 +8,6 @@
   --key-fn: rgb(255 255 255 / 0.09);
   --key-bubble: #5c606a;
   --field: rgb(255 255 255 / 0.1);
-  --system-blue: #0a84ff;
 }
 
 .shell.appearance-light {
@@ -17,7 +16,6 @@
   --key-fn: rgb(255 255 255 / 0.4);
   --key-bubble: #fff;
   --field: rgb(20 22 26 / 0.07);
-  --system-blue: #007aff;
 }
 
 .keyboard {
@@ -264,8 +262,8 @@
 }
 
 /* Whether the player's own keyboard types (Keyboard.tsx): a chip above the keyboard's right end, clear of a
-   panel the field is in (on the left, or on the right during a route, which puts the chip on the left), blue
-   while it types, amber while it's paused. */
+   panel the field is in (on the left, or on the right during a route, which puts the chip on the left), in the
+   app accent while it types and amber while it's paused. */
 .keyboard-chip {
   position: absolute;
   right: 20px;
@@ -286,18 +284,13 @@
 }
 
 .keyboard-chip.typing {
-  color: #8ec0ff;
-  background: rgb(10 132 255 / 0.24);
+  color: var(--apple-blue);
+  background: color-mix(in srgb, var(--apple-blue) 24%, transparent);
 }
 
 .appearance-light .keyboard-chip {
   color: #a35a00;
   background: rgb(255 159 10 / 0.2);
-}
-
-.appearance-light .keyboard-chip.typing {
-  color: #0a5bd6;
-  background: rgb(10 132 255 / 0.16);
 }
 
 .keyboard-chip svg {

@@ -999,8 +999,8 @@ html[data-motion='reduced'] .shell .recent button[aria-current='page']::after {
   position: absolute;
   inset: 0;
   box-shadow:
-    inset 0 0 0 4px var(--accent, #3d8bff),
-    inset 0 0 48px color-mix(in srgb, var(--accent, #3d8bff) 40%, transparent);
+    inset 0 0 0 4px var(--accent),
+    inset 0 0 48px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 /* The ring talks with the voice rather than breathing on a clock of its own. The game's sound can't be heard here, so
@@ -1015,9 +1015,9 @@ html[data-motion='reduced'] .shell .recent button[aria-current='page']::after {
    reads as a hairline on a bright wallpaper and nothing more. */
 .shell.appearance-light .screen-voice-glow::after {
   box-shadow:
-    inset 0 0 0 4px var(--accent, #3d8bff),
-    inset 0 0 0 14px color-mix(in srgb, var(--accent, #3d8bff) 22%, transparent),
-    inset 0 0 72px color-mix(in srgb, var(--accent, #3d8bff) 52%, transparent);
+    inset 0 0 0 4px var(--accent),
+    inset 0 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent),
+    inset 0 0 72px color-mix(in srgb, var(--accent) 52%, transparent);
 }
 
 @keyframes screen-voice-glow {

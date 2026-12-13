@@ -175,7 +175,6 @@ export function ClusterScreen() {
   // step leaves it and zoomed to the texture, so the whole panel answers the setting without ever clipping.
   const textSize = useCabin((state) => state.textSize)
   const typeScale = clusterTextScale(textSize)
-  const routeColour = useCabin((state) => state.mapRoute)
   // The clock the dash and its route read (shared/clock.ts), subscribed so a change in Settings draws at once.
   useClock()
   const mode = useCabin((state) => state.appearanceMode)
@@ -446,8 +445,8 @@ export function ClusterScreen() {
   // already chose for "this is the way", on the needle, the cruise mark and the live readings — or a fixed colour for
   // a dash that is its own thing. The route's own fill does on the dark panel, its darker edge on the light one, so it
   // reads on either.
-  const accent = clusterAccent(accentChoice, appearance, routeColour, cabinAccent)
-  const routeCueAccent = routeAccent(appearance, routeColour)
+  const accent = clusterAccent(accentChoice, appearance, primaryAccent, cabinAccent)
+  const routeCueAccent = routeAccent(appearance, primaryAccent)
   const sharedAccent = accentOf(primaryAccent)
   const primarySignal = appearance === 'light' ? sharedAccent.lightSignal : sharedAccent.signal
   const primaryRgb = appearance === 'light' ? sharedAccent.lightRgb : sharedAccent.rgb

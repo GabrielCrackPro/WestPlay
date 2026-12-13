@@ -82,12 +82,7 @@ export interface Strings {
     mapTraffic: string
     mapRecentre: string
     mapNever: string
-    /** The route, the truck's marker and the map's furniture, each as the player likes it. */
-    routeColour: string
-    routeBlue: string
-    routeTeal: string
-    routePurple: string
-    routeAmber: string
+    /** The route's weight, the truck's marker and the map's furniture, each as the player likes it. */
     routeWeight: string
     weightThin: string
     weightStandard: string

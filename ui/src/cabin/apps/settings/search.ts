@@ -138,7 +138,6 @@ export function settingsEntries(text: Strings): SettingsEntry[] {
     { label: d.mapTraffic, page: 'mapTraffic', section: d.mapTraffic },
     { label: d.mapJunction, page: 'mapTraffic', section: d.mapTraffic },
     { label: d.mapTrucks, page: 'mapTraffic', section: d.mapTraffic },
-    { label: d.routeColour, page: 'mapRoute', section: s.mapsRoute },
     { label: d.routeWeight, page: 'mapRoute', section: s.mapsRoute },
     { label: d.marker, page: 'mapMarkers', section: s.mapsMarkers },
     { label: d.markerSize, page: 'mapMarkers', section: s.mapsMarkers },

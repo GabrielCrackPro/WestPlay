@@ -547,62 +547,139 @@
 .settings-accent-choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  padding: 10px;
+  gap: 10px;
+  padding: 14px;
 }
 
 .settings-accent-choice {
-  display: flex;
+  position: relative;
   min-width: 0;
-  min-height: 46px;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: 11px;
-  background: var(--apple-fill-quaternary);
-  color: var(--apple-label-secondary);
-  font: inherit;
-  font-size: calc(12px * var(--text-scale, 1));
-  text-align: left;
   cursor: pointer;
+}
+
+.settings-accent-choice > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.settings-accent-card {
+  position: relative;
+  display: grid;
+  min-height: 100px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: 1fr 22px;
+  align-items: center;
+  gap: 5px 10px;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--apple-fill-quaternary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--apple-separator), transparent 50%);
+  color: var(--apple-label-secondary);
   transition:
     background-color 160ms var(--motion-ease),
     box-shadow 160ms var(--motion-ease),
-    color 160ms var(--motion-ease);
+    color 160ms var(--motion-ease),
+    transform 160ms var(--motion-ease);
 }
 
-.settings-accent-choice[aria-checked='true'] {
-  background: color-mix(in srgb, var(--accent) 12%, var(--apple-card));
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+.settings-accent-choice:hover .settings-accent-card {
+  transform: translateY(-2px);
+}
+
+.settings-accent-choice:focus-within .settings-accent-card {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.settings-accent-choice > input:checked + .settings-accent-card {
+  background: color-mix(in srgb, var(--accent-sample) 11%, var(--apple-card));
+  box-shadow: inset 0 0 0 2px var(--accent-sample);
   color: var(--apple-label);
 }
 
-.settings-accent-choice:hover {
-  background: color-mix(in srgb, var(--accent) 8%, var(--apple-card));
-}
-
-.settings-accent-dot {
-  flex: none;
-  width: 14px;
-  height: 14px;
+.settings-accent-swatch {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.3),
-    0 1px 4px rgb(0 0 0 / 0.28);
+  background: linear-gradient(135deg, var(--accent-swatch-dark) 0 50%, var(--accent-swatch-light) 50% 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), 0 1px 4px rgb(0 0 0 / 0.28);
 }
 
-.settings-accent-choice > span {
-  flex: 1;
+.settings-accent-name {
+  min-width: 0;
   overflow: hidden;
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 650;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.settings-accent-choice > svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--accent);
+.settings-accent-route {
+  grid-column: 1 / -1;
+  display: block;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--apple-separator) 18%, transparent);
+}
+
+.settings-accent-route svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.settings-accent-street {
+  fill: none;
+  stroke: color-mix(in srgb, var(--apple-separator) 46%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.settings-accent-route-road,
+.settings-accent-route-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-accent-route-road {
+  stroke: var(--apple-card);
+  stroke-width: 7;
+}
+
+.settings-accent-route-line {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent-sample) 48%, transparent));
+  stroke: var(--accent-sample);
+  stroke-width: 3;
+}
+
+.settings-accent-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-sample);
+  color: var(--apple-background);
+}
+
+.settings-accent-check > svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 680px) {
+  .settings-accent-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .settings-radio {
@@ -1290,7 +1367,7 @@
 }
 
 .appearance-light .dashboard-preset-shot-map::before {
-  background: #0a84ff;
+  background: var(--route-accent);
 }
 
 .appearance-light .dashboard-preset-shot-column i {
