@@ -583,7 +583,7 @@ interface CabinState {
   /** How the clocks read (Settings › Appearance › Clock): the game's own 24-hour switch, or one chosen here. Every
    * clock on the glass follows it (shared/clock.ts), the sidebar's own time included. */
   clockFormat: ClockChoice
-  /** Album art on Now Playing and in Music (Settings, Now Playing): off, a plain note instead. */
+  /** Album art on the cabin and cluster's Now Playing displays (Settings › Now Playing). */
   albumArt: boolean
   /** The apps' text size, a step of `TEXT_SIZES` (Settings › Appearance › Text Size). */
   textSize: number

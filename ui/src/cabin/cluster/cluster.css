@@ -15,7 +15,7 @@
 /* Top bar: telltales, route line, cruise pill, phone, clock, limit sign, notices */
 @import 'cluster-status.css';
 
-/* Now playing: app icon, title, artist, progress bar */
+/* Now playing: cover or app icon, title, artist, progress bar */
 @import 'cluster-media.css';
 
 /* Left column: trip, engine, hours cards */

@@ -652,7 +652,9 @@ export function ClusterScreen() {
                   animate={{ opacity: nowPlaying.playing ? 1 : 0.72 }}
                   transition={reduceMotion ? { duration: 0 } : { duration: 0.26, delay: 0.06, ease: motionEase }}
                 >
-                  {playsFrom ? (
+                  {nowPlaying.artwork ? (
+                    <img className="cluster-media-cover" src={nowPlaying.artwork} alt="" />
+                  ) : playsFrom ? (
                     <img className="cluster-media-app" src={appIcon(playsFrom, appearance)} alt="" />
                   ) : (
                     <MusicIcon />

@@ -321,6 +321,7 @@ function useNowPlayingReport() {
           : showing === 'radio'
             ? (radio?.source ?? null)
             : null
+  const albumArt = useCabin((state) => state.albumArt)
   const progress = useProgress(source)
   const reported = useRef<string | null>(null)
   useEffect(() => {
@@ -329,6 +330,7 @@ function useNowPlayingReport() {
           title: track.title,
           artist: track.by,
           playing: track.playing,
+          artwork: albumArt ? track.artwork : null,
           app: showing,
           position: progress ? progress.position : null,
           at: progress ? Date.now() : null,
@@ -339,12 +341,12 @@ function useNowPlayingReport() {
     // part of the key then; while the track plays it moves by itself every second, which is no news at all.
     const held = report && !report.playing ? Math.round(report.position ?? 0) : ''
     const key = report
-      ? [report.title, report.artist, report.playing, report.app, report.duration, held].join('\u0000')
+      ? [report.title, report.artist, report.playing, report.app, report.artwork, report.duration, held].join('\u0000')
       : ''
     if (key === reported.current) return
     reported.current = key
     postToHost({ type: 'nowPlaying', playing: report })
-  }, [track, showing, progress])
+  }, [track, showing, progress, albumArt])
 }
 
 /** How long a reading must stay right before a warning on it may be raised again, ms. */

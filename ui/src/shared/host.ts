@@ -292,6 +292,8 @@ export interface NowPlayingInfo {
   title: string
   artist: string
   playing: boolean
+  /** The current track's cover, when album art is enabled and the source has one. */
+  artwork?: string | null
   /** Which player it comes from (`spotify`, `appleMusic`, `youtubeMusic`, `video`, `radio`): the cluster draws its
    * own icon for it, so the dash says where the sound is coming from as the screen does. */
   app?: string | null

@@ -2432,6 +2432,8 @@ struct NowPlayingPage {
     artist: String,
     #[serde(default)]
     playing: bool,
+    #[serde(default)]
+    artwork: Option<String>,
     /// Which player it comes from (`spotify`, `appleMusic`, `youtubeMusic`, `video`, `radio`), so the cluster can
     /// draw that app's own icon beside the track.
     #[serde(default)]
@@ -2972,13 +2974,14 @@ mod tests {
     fn reads_what_plays_with_its_source_and_progress() {
         assert_eq!(
             parse_page_message(
-                r#"{"type":"nowPlaying","playing":{"title":"Sultans of Swing","artist":"Dire Straits","playing":true,"app":"spotify","position":83.5,"at":1762700000000,"duration":348}}"#
+                r#"{"type":"nowPlaying","playing":{"title":"Sultans of Swing","artist":"Dire Straits","playing":true,"artwork":"https://example.test/cover.jpg","app":"spotify","position":83.5,"at":1762700000000,"duration":348}}"#
             ),
             Some(PageMessage::NowPlaying {
                 playing: Some(super::NowPlayingPage {
                     title: "Sultans of Swing".into(),
                     artist: "Dire Straits".into(),
                     playing: true,
+                    artwork: Some("https://example.test/cover.jpg".into()),
                     app: Some("spotify".into()),
                     position: Some(83.5),
                     at: Some(1_762_700_000_000.0),
@@ -2996,6 +2999,7 @@ mod tests {
                     title: "Radio 1".into(),
                     artist: String::new(),
                     playing: true,
+                    artwork: None,
                     app: Some("radio".into()),
                     position: Some(12.0),
                     at: Some(1_762_700_000_000.0),
@@ -3016,6 +3020,7 @@ mod tests {
                     title: "One".into(),
                     artist: String::new(),
                     playing: false,
+                    artwork: None,
                     app: None,
                     position: None,
                     at: None,

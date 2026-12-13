@@ -1,9 +1,9 @@
-/* A compact sound signature above the dial: source, live level, title and byline, with progress carried by the
-   lower lightpipe. The title leads; the artist stays readable without competing for the same line. */
+/* A compact sound signature above the dial: cover (or source), live level, title and byline, with progress carried
+   by the lower lightpipe. The title leads; the artist stays readable without competing for the same line. */
 .cluster-media {
   position: relative;
   display: grid;
-  grid-template-columns: 28px 24px minmax(0, 1fr);
+  grid-template-columns: 36px 24px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-width: 180px;
@@ -97,6 +97,16 @@
   border-radius: 8px;
   object-fit: cover;
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.cluster-media-cover {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--bg);
+  object-fit: cover;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.3);
 }
 
 .cluster-media-progress {
