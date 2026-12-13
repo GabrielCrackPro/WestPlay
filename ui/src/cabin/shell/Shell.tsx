@@ -186,6 +186,7 @@ export function Shell({ children, overlay, voice = true }: ShellProps) {
           {/* Over the whole screen, under nothing to press: it takes no presses itself. */}
           {nightDim > 0 && <div className="cab-night" style={{ opacity: nightDim }} aria-hidden />}
         </div>
+        <div className="display-glass" style={{ opacity: 1 - nightDim }} aria-hidden />
         {/* Over the whole CarPlay area, whatever screen is showing: the frame answers the voice on all of them. It stands
             here on every screen and fades in and out of the voice (`data-on`, shell.css), so the sign arrives and
             leaves with it rather than appearing and vanishing at the two edges of the window. Both voices share it —
