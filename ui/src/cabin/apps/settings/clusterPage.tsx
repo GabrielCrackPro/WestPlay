@@ -816,7 +816,7 @@ function matchesClusterLayout(layout: ClusterLayout, other: ClusterLayout): bool
   return layout.left.join() === other.left.join() && layout.right.join() === other.right.join()
 }
 
-/** A preset's picture: the two columns of the dash's own size, each card a bar, and the dial between them. */
+/** A preset's picture: its two side rails and the digital speed display between them. */
 function ClusterLayoutShot({
   layout,
   cards,

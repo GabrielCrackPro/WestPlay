@@ -8,8 +8,8 @@ import { useLive } from '../state/store'
 /**
  * The cluster's boot: synchronized with the cabin boot for a cohesive power-on experience.
  * Both screens start from pure black, then the veil fades to reveal the boot animation.
- * The dial shows the truck's brand and Cabin Play's mark inside the ring while the dial arc
- * sweeps as progress. The side columns and status bar are hidden until the veil clears.
+ * The display pairs the truck's brand and Cabin Play's mark with a horizontal progress ribbon,
+ * matching the speed-first cluster. The side columns and status bar are hidden until the veil clears.
  *
  * The veil fade is timed to match the cabin boot's content fade-in, so both screens feel
  * like they power on together — one cohesive moment across the cab.
@@ -41,7 +41,7 @@ export function ClusterBootScreen({ phase, elapsed, reduceMotion }: ClusterBootS
 
   // Always use the full boot duration (splash + connecting) for progress calculation.
   // The phase may change from 'splash' to 'connecting' mid-boot, but progress should
-  // be continuous — the arc sweeps from 0 to 1 over the entire boot, not reset at each phase.
+  // be continuous — the ribbon fills over the entire boot, not reset at each phase.
   const bootMs = SPLASH_MS + CONNECTING_MS
   const progress = Math.min(1, elapsed / bootMs)
 
@@ -51,7 +51,6 @@ export function ClusterBootScreen({ phase, elapsed, reduceMotion }: ClusterBootS
 
   // Determine which stage of the boot we're in for animation timing
   const isConnecting = phaseReached === 'connecting'
-  const isNearEnd = progress > 0.85
 
   // Black veil: holds for a moment, then fades to reveal the boot animation
   // The veil timing is synced with the cabin boot so both screens transition together
@@ -84,87 +83,95 @@ export function ClusterBootScreen({ phase, elapsed, reduceMotion }: ClusterBootS
         aria-hidden
       />
 
-      {/* The accent arc that sweeps as the boot progresses — drawn as an SVG overlay on the dial */}
-      <svg className="cluster-boot-arc" viewBox="0 0 300 300" aria-hidden>
-        <motion.circle
-          className="cluster-boot-arc-fill"
-          cx="150"
-          cy="150"
-          r="127"
-          strokeDasharray={`${2 * Math.PI * 127 * 0.75 * progress} ${2 * Math.PI * 127}`}
-          transform="rotate(135 150 150)"
-          style={{ strokeLinecap: 'round' }}
-          transition={reduceMotion ? { duration: 0 } : { duration: 0.3, ease: motionEase }}
-        />
-      </svg>
-
-      {/* Center content: brand logo and Cabin Play mark inside the ring */}
-      <div className="cluster-boot-center">
-        {/* Truck brand logo */}
-        {truck && source && (
-          <motion.img
-            className="cluster-boot-brand"
-            src={source.src}
-            alt=""
-            initial={reduceMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { duration: seconds(400), delay: seconds(200), ease: motionEase }
-            }
-            onError={() => setAttempt((current) => current + 1)}
-          />
-        )}
-        {truck && !source && (
-          <motion.span
-            className="cluster-boot-brand-word"
-            initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { duration: seconds(400), delay: seconds(200), ease: motionEase }
-            }
-          >
-            {truck.brand}
-          </motion.span>
-        )}
-
-        {/* Cabin Play mark: appears after the brand, when connecting phase starts */}
-        <motion.div
-          className="cluster-boot-app"
-          initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-          animate={
-            isConnecting
-              ? { opacity: 1, y: 0 }
-              : reduceMotion
-                ? { opacity: 0.5, y: 0 }
-                : { opacity: 0, y: 6 }
-          }
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : { duration: seconds(350), ease: motionEase }
-          }
+      <div className="cluster-boot-display">
+        {/* The ribbon fills continuously on the same scale as the live speed display. */}
+        <svg
+          className="cluster-boot-ribbon"
+          viewBox="0 0 320 150"
+          preserveAspectRatio="none"
+          aria-hidden
         >
-          <img src="/cabinplay-amoled.svg" alt="" className="cluster-boot-app-icon" />
-          <span className="cluster-boot-app-name">Cabin Play</span>
-        </motion.div>
+          <g className="cluster-boot-ticks">
+            {Array.from({ length: 11 }, (_, index) => {
+              const x = 32 + (256 * index) / 10
+              return <line key={index} x1={x} y1="109" x2={x} y2="123" />
+            })}
+          </g>
+          <line className="cluster-boot-ribbon-track" x1="32" y1="116" x2="288" y2="116" />
+          <motion.line
+            className="cluster-boot-ribbon-fill"
+            x1="32"
+            y1="116"
+            x2={32 + 256 * progress}
+            y2="116"
+            style={{ strokeLinecap: progress > 0 ? 'round' : 'butt' }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.3, ease: motionEase }}
+          />
+        </svg>
 
-        {/* Connecting indicator: subtle pulsing dots while in connecting phase */}
-        {isConnecting && !isNearEnd && (
+        {/* Center content: a compact brand and app lockup above the progress ribbon. */}
+        <div className="cluster-boot-center">
+          {/* Truck brand logo */}
+          {truck && source && (
+            <motion.img
+              className="cluster-boot-brand"
+              src={source.src}
+              alt=""
+              initial={reduceMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: seconds(400), delay: seconds(200), ease: motionEase }
+              }
+              onError={() => setAttempt((current) => current + 1)}
+            />
+          )}
+          {truck && !source && (
+            <motion.span
+              className="cluster-boot-brand-word"
+              initial={reduceMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: seconds(400), delay: seconds(200), ease: motionEase }
+              }
+            >
+              {truck.brand}
+            </motion.span>
+          )}
+
+          {/* Cabin Play mark: appears after the brand, when connecting phase starts */}
           <motion.div
-            className="cluster-boot-dots"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={reduceMotion ? { duration: 0 } : { duration: seconds(200) }}
+            className="cluster-boot-app"
+            initial={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
+            animate={
+              isConnecting
+                ? { opacity: 1, y: 0 }
+                : reduceMotion
+                  ? { opacity: 0.5, y: 0 }
+                  : { opacity: 0, y: 6 }
+            }
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: seconds(350), ease: motionEase }
+            }
           >
-            <span className="cluster-boot-dot" style={{ animationDelay: '0s' }} />
-            <span className="cluster-boot-dot" style={{ animationDelay: '0.2s' }} />
-            <span className="cluster-boot-dot" style={{ animationDelay: '0.4s' }} />
+            <img src="/cabinplay-amoled.svg" alt="" className="cluster-boot-app-icon" />
+            <span className="cluster-boot-app-name">Cabin Play</span>
           </motion.div>
-        )}
+        </div>
+
+        <div className="cluster-boot-status">
+          <span>
+            {progress >= 1 ? 'SYSTEM READY' : isConnecting ? 'CONNECTING' : 'SYSTEM CHECK'}
+          </span>
+          <span className="cluster-boot-progress-value">
+            {Math.round(progress * 100)}%
+          </span>
+        </div>
       </div>
     </motion.div>
   )

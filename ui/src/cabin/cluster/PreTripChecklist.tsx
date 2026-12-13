@@ -5,14 +5,12 @@ import { useText } from '../state/text'
 import { CheckIcon } from './ClusterIcons'
 
 /**
- * The pre-trip inspection checklist: a mode of the cluster dial that runs after every ignition.
- * The dial ring remains visible but dimmed, and its accent arc fills progressively as items check
- * — the arc itself is the progress indicator. Checklist items sit inside the ring where the speed
- * figure normally goes, and the header label takes the place of the brand mark above the ring.
+ * The pre-trip inspection checklist: a mode of the cluster display that runs after every ignition.
+ * The speed ribbon remains dimmed, and its accent line fills progressively as items check. Checklist
+ * items sit in the center where the speed figure normally goes, with a small header above them.
  *
  * This makes the pre-trip feel like a self-test mode of the instrument cluster, not a card placed
- * on top of it. Real Scania Smart Displays show system checks as part of the dial's own display
- * at power-up, with the arc sweeping to show progress.
+ * on top of it. The progress line fills with the checks as one clear signal.
  */
 
 /** How long each item takes to check. */
@@ -29,8 +27,7 @@ interface ChecklistItem {
 }
 
 /**
- * Returns the progress share (0-1) for the dial arc fill.
- * The arc sweeps smoothly as items check, giving a visual progress ring.
+ * Returns the progress share (0-1) for the progress line.
  */
 export function PreTripChecklist({ onComplete, reduceMotion }: { onComplete: () => void; reduceMotion: boolean }) {
   const text = useText()
@@ -89,21 +86,21 @@ export function PreTripChecklist({ onComplete, reduceMotion }: { onComplete: () 
       aria-live="polite"
       role="status"
     >
-      {/* The accent arc that sweeps as items check — drawn as an SVG overlay on the dial */}
-      <svg className="cluster-pretrip-arc" viewBox="0 0 300 300" aria-hidden>
-        <motion.circle
+      {/* The progress line that fills as items check — drawn over the speed ribbon */}
+      <svg className="cluster-pretrip-arc" viewBox="0 0 320 150" preserveAspectRatio="none" aria-hidden>
+        <line className="cluster-pretrip-arc-track" x1="32" y1="140" x2="288" y2="140" />
+        <motion.line
           className="cluster-pretrip-arc-fill"
-          cx="150"
-          cy="150"
-          r="127"
-          strokeDasharray={`${2 * Math.PI * 127 * 0.75 * (checkedCount / ITEMS.length)} ${2 * Math.PI * 127}`}
-          transform="rotate(135 150 150)"
+          x1="32"
+          y1="140"
+          x2={32 + 256 * (checkedCount / ITEMS.length)}
+          y2="140"
           style={{ strokeLinecap: checkedCount > 0 ? 'round' : 'butt' }}
           transition={reduceMotion ? { duration: 0 } : { duration: 0.4, ease: motionEase }}
         />
       </svg>
 
-      {/* Header: label and count, positioned above the ring (where brand normally sits) */}
+      {/* Header: label and count, positioned above the inspection list */}
       <motion.div
         className="cluster-pretrip-header"
         initial={{ opacity: 0, y: -4 }}
@@ -115,7 +112,7 @@ export function PreTripChecklist({ onComplete, reduceMotion }: { onComplete: () 
         </span>
       </motion.div>
 
-      {/* Items: centered inside the ring, where the speed figure normally goes */}
+      {/* Items: centered where the speed figure normally goes */}
       <div className="cluster-pretrip-list">
         {items.map((item, idx) => (
           <motion.div

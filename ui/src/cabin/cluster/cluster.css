@@ -32,3 +32,6 @@
 
 /* Reduced motion: disables animations while preserving blinker and bulb check */
 @import 'cluster-motion.css';
+
+/* A clean, digital instrument panel and horizontal speed/RPM ribbons */
+@import 'cluster-redesign.css';

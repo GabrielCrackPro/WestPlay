@@ -68,18 +68,16 @@ import './telltales.css'
  * dashboard scripts with its texture, and the host streams this page into it). Laid out at
  * `westplay_shared::CLUSTER_WIDTH` x `CLUSTER_HEIGHT`.
  *
- * It reads like the dash it replaces. The speedo is the middle: the driver's face (120 km/h, or 80 mph) with its
- * numbers on it, a lit arc running round the groove to the speed with the needle's tick at its head, the speed and
- * the truck's own brand under it, and the tacho as a thinner ring outside the face with Scania's own bands — blue
- * where the auxiliary brake is strongest, red past 2,400 rpm. The truck's readings run down the right, the trip,
- * engine and driver's clocks down the left, the lights and warnings sit either side of the route at the top, and
- * the cab's newest message has a line of its own over the dial instead of taking the route's place. What plays sits
- * in the dial's open bottom (owner 2026-11-08: "more icons and visuals, less text").
+ * It reads like a modern digital dash: a large live speed figure in the middle, with a thin horizontal speed ribbon
+ * beneath it and a quieter RPM trace below that. The road limit and cruise markers share the speed scale; the truck's
+ * readings run down the right, the trip, engine and driver's clocks down the left, the lights and warnings sit either
+ * side of the route at the top, and the cab's newest message has a line of its own over the display. What plays sits
+ * in the reserved row above the speed figure.
  *
- * The panel comes up rather than switches on, and only once the boot is over: the bezel and both grooves first, then
- * the scale's marks, then the face's numbers a frame apart, then the lit arcs, the cursor and the brand — all on the
- * cabin's own curve, and all cut by the reduced-motion setting with the rest of the cabin. As it clears, the panel
- * runs its own bulb check: every telltale it has lights for a moment, then drops back to the truck's real states, as a
+ * The panel comes up rather than switches on, and only once the boot is over: the speed scale and its markers first,
+ * then the speed figure, the RPM trace and the brand — all on the cabin's own curve, and all cut by the reduced-motion
+ * setting with the rest of the cabin. As it clears, the panel runs its own bulb check: every telltale it has lights
+ * for a moment, then drops back to the truck's real states, as a
  * cluster proves its lamps at power-up.
  *
  * Colour is the dash's own language: the ink for readings, the accent for what is live, and green, amber, blue and

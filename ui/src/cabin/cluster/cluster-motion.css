@@ -72,7 +72,3 @@ html[data-motion='reduced'] .cluster-telltale[data-blink] {
 :root[data-fps-quality='reduced'] .cluster-camera {
   animation: none;
 }
-
-:root[data-fps-quality='reduced'] .cluster-boot-dot {
-  animation-duration: 1.8s;
-}
