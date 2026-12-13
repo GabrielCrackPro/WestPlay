@@ -68,11 +68,12 @@ import './telltales.css'
  * dashboard scripts with its texture, and the host streams this page into it). Laid out at
  * `westplay_shared::CLUSTER_WIDTH` x `CLUSTER_HEIGHT`.
  *
- * It reads like a modern digital dash: a large live speed figure in the middle, with a thin horizontal speed ribbon
- * beneath it and a quieter RPM trace below that. The road limit and cruise markers share the speed scale; the truck's
- * readings run down the right, the trip, engine and driver's clocks down the left, the lights and warnings sit either
- * side of the route at the top, and the cab's newest message has a line of its own over the display. What plays sits
- * in the reserved row above the speed figure.
+ * It reads like a modern digital dash: a large live speed figure framed by a broad
+ * curved speed gauge, with a smaller RPM arc beneath. The road limit and cruise
+ * markers share the speed scale; the truck's readings run down the right, the trip,
+ * engine and driver's clocks down the left, and the lights and warnings sit either
+ * side of the route at the top. The cab's newest message has a line of its own over
+ * the display. What plays sits in the reserved row above the speed figure.
  *
  * The panel comes up rather than switches on, and only once the boot is over: the speed scale and its markers first,
  * then the speed figure, the RPM trace and the brand — all on the cabin's own curve, and all cut by the reduced-motion

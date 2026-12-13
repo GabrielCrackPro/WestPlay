@@ -742,8 +742,7 @@
 
 /* --- Cluster boot as a digital display ---------------------------------------------------------
  *
- * The truck and app marks sit above a horizontal, ticked progress ribbon, echoing the live cluster
- * without turning startup into a separate splash screen.
+ * The truck and app marks sit inside a curved, ticked progress gauge that shares the live dial's shape.
  */
 
 .cluster-boot {
@@ -762,8 +761,8 @@
   height: min(100%, 330px);
 }
 
-/* The boot's ribbon shares the live display's horizontal scale and selected accent. */
-.cluster-boot-ribbon {
+/* The boot gauge shares the live display's arc and selected accent. */
+.cluster-boot-gauge {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -773,25 +772,30 @@
 }
 
 .cluster-boot-ticks line {
-  stroke: color-mix(in srgb, var(--ink) 23%, transparent);
-  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--ink) 17%, transparent);
+  stroke-width: 0.9;
 }
 
-.cluster-boot-ribbon-track,
-.cluster-boot-ribbon-fill {
+.cluster-boot-ticks .cluster-boot-tick-major {
+  stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+  stroke-width: 1.1;
+}
+
+.cluster-boot-gauge-track,
+.cluster-boot-gauge-fill {
   fill: none;
   stroke-linecap: round;
 }
 
-.cluster-boot-ribbon-track {
-  stroke: color-mix(in srgb, var(--ink) 13%, transparent);
-  stroke-width: 4;
+.cluster-boot-gauge-track {
+  stroke: color-mix(in srgb, var(--ink) 15%, transparent);
+  stroke-width: 3.5;
 }
 
-.cluster-boot-ribbon-fill {
+.cluster-boot-gauge-fill {
   stroke: var(--accent);
   stroke-width: 4;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 38%, transparent));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 28%, transparent));
 }
 
 /* Center content: brand and app marks sit as one restrained horizontal lockup. */
@@ -853,7 +857,7 @@
 
 .cluster-boot-status {
   position: absolute;
-  top: 91.3%;
+  top: 96%;
   right: 10%;
   left: 10%;
   display: flex;

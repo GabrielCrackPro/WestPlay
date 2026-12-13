@@ -1,21 +1,19 @@
 import { motion } from 'motion/react'
 import { memo, useState } from 'react'
 import { motionEase, seconds } from '../motion'
+import { arcPath, arcSlice, pointOnArc, RPM_GAUGE, SPEED_GAUGE } from './clusterDialGeometry'
 import { useLingering } from './useLingering'
 import { useSmoothed } from './useSmoothed'
 
 /**
- * The dash's speed ribbon: the moving speed and RPM traces, with the road limit and cruise markers. It is a module of
+ * The dash's curved speed and RPM gauges, with the road limit and cruise markers. It is a module of
  * its own because it keeps a clock of its own — `useSmoothed` carries the two readings towards the truck's a frame at a
  * time, and only this SVG is redrawn while they travel, where the panel around it carries on at the rate the telemetry
  * arrives.
  */
 
-/** The shared horizontal scale for speed, limit, cruise and engine speed. */
-const RIBBON_START = 32
-const RIBBON_WIDTH = 256
-const SPEED_RIBBON_Y = 90
-const RPM_RIBBON_Y = 117
+const SPEED_TICK_COUNT = 20
+const RPM_TICK_COUNT = 10
 /* The self-test a dash runs at power-up, as the electrics come on: the face lit to its far end, held there while the
    bezel, the scale and its numbers come up (`hold`), then falling back to the reading over `sweep`. It lands inside the
    dash's first second, since the panel is only put on the glass once the boot is over and the driver is waiting on it. */
@@ -51,17 +49,22 @@ export const RPM_MAX = 2500
 /* Scania's redline begins at 2,400 rpm. */
 const RPM_REDLINE = 2400 / RPM_MAX
 
+function markerTransform(point: { x: number; y: number }, fraction: number): string {
+  const angle = SPEED_GAUGE.startAngle + SPEED_GAUGE.sweepAngle * fraction - 90
+  return `translate(${point.x}px, ${point.y}px) rotate(${angle}deg)`
+}
+
 /** What the dial draws, as plain numbers: a face (its top speed) and the two readings on it. */
 interface ClusterDialProps {
   /** How far round the face the truck is, 0 (at rest) to 1 (the face's top speed). */
   speedShare: number
   /** The engine's share of its own scale, 0 to 1. */
   rpm: number
-  /** The limit the route knows, in the face's own units (0 when there is none): marked across the ribbon. */
+  /** The limit the route knows, in the face's own units (0 when there is none): marked across the speed arc. */
   limit: number
-  /** The speed the cruise is holding, in the face's own units (0 when it holds none): marked on the ribbon. */
+  /** The speed the cruise is holding, in the face's own units (0 when it holds none): marked on the speed arc. */
   cruise: number
-  /** The face's top speed, in the driver's units: the end of the speed ribbon. */
+  /** The face's top speed, in the driver's units: the end of the speed arc. */
   max: number
   /** Whether the RPM trace is drawn (Settings › Instrument Cluster). */
   tacho: boolean
@@ -154,16 +157,15 @@ const SpeedPlace = memo(function SpeedPlace({ digit, reduced }: { digit: number;
 })
 
 /**
- * The speed ribbon makes the digital speed the focal point and keeps related thresholds on one simple horizontal line.
- * The road limit and cruise set point use markers on the speed trace; the RPM trace is quieter and appears only when
- * selected in Settings.
+ * A broad curved speed gauge makes the digital speed the focal point; the road limit and cruise set point share its
+ * scale, while a smaller curved RPM gauge sits below the figure and appears only when selected in Settings.
  *
  * It is a component of its own because it keeps a clock of its own: `useSmoothed` carries the two readings towards the
  * truck's a frame at a time, and only this SVG is redrawn while they travel — the panels, the route and the notices
  * carry on at the rate the telemetry actually arrives. Memoised on plain numbers, so a reading that leaves the dial
  * alone costs it nothing.
  *
- * It opens the way a dash does when the electrics come on: the ribbon lit to the far end of its scale, held while the
+ * It opens the way a dash does when the electrics come on: the speed arc lit to the far end of its scale, held while the
  * display comes up, then falling back to the reading as the boot clears (SWEEP_HOLD_MS, SWEEP_MS). The panel is put on
  * the glass when the boot is over, which is what puts that sweep where the driver can see it rather than behind the
  * splash.
@@ -178,14 +180,14 @@ export const ClusterDial = memo(function ClusterDial({
   retarder,
   reduced,
 }: ClusterDialProps) {
-  // The two readings as the ribbon shows them: eased a frame at a time, the speed opening with the power-up sweep.
+  // The two readings as the gauges show them: eased a frame at a time, the speed opening with the power-up sweep.
   const shownSpeed = useSmoothed(speedShare, { from: 1, hold: SWEEP_HOLD_MS, sweep: SWEEP_MS })
   const shownRpm = useSmoothed(rpm)
   // The limit's mark: the sign's own clock (LIMIT_LEAVE_MS), so the mark and the sign leave the panel together. A
-  // limit past the scale's top speed has no place on this ribbon and so isn't marked at all.
+  // limit past the scale's top speed has no place on this arc and so isn't marked at all.
   const mark = useLingering(limit > 0 && limit <= max ? limit : null, LIMIT_LEAVE_MS)
   // The cruise's mark, by the same rules: the speed it holds, kept for one fade after the cruise is switched off,
-  // and no mark at all for a set speed past the scale's top (there is nowhere on this ribbon to put it).
+  // and no mark at all for a set speed past the scale's top (there is nowhere on this arc to put it).
   const cruiseMark = useLingering(cruise > 0 && cruise <= max ? cruise : null, CRUISE_LEAVE_MS)
 
   // The face's parts each fade in at their own moment, on the groove's own clock: the remount as the boot clears plays
@@ -195,163 +197,126 @@ export const ClusterDial = memo(function ClusterDial({
       ? { initial: false, animate: { opacity: 1 }, transition: { duration: 0 } }
       : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration, delay, ease: motionEase } }
 
-  const speedEnd = RIBBON_START + RIBBON_WIDTH * shownSpeed
-  const limitX = RIBBON_START + RIBBON_WIDTH * ((mark.value ?? 0) / max)
-  const cruiseX = RIBBON_START + RIBBON_WIDTH * ((cruiseMark.value ?? 0) / max)
-  const speedOverLimit = mark.value !== null && shownSpeed > mark.value / max
+  const speedFraction = Math.max(0, Math.min(1, shownSpeed))
+  const rpmFraction = Math.max(0, Math.min(1, shownRpm))
+  const limitFraction = mark.value === null ? 0 : mark.value / max
+  const cruiseFraction = cruiseMark.value === null ? 0 : cruiseMark.value / max
+  const limitPoint = pointOnArc(SPEED_GAUGE, limitFraction)
+  const cruisePoint = pointOnArc(SPEED_GAUGE, cruiseFraction)
+  const speedStart = pointOnArc(SPEED_GAUGE, 0, 89)
+  const speedEnd = pointOnArc(SPEED_GAUGE, 1, 89)
+  const speedOverLimit = mark.value !== null && speedFraction > limitFraction
 
   return (
     <svg className="cluster-dial-ring" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid meet" aria-hidden>
-      <g transform="translate(20 0)">
-        <path
-          className="cluster-dial-speed-frame"
-          d="M76 29h19l13 13M76 71h19l13-13M244 29h-19l-13 13M244 71h-19l-13-13"
-        />
-        <path className="cluster-dial-speed-frame-accent" d="M96 29h5l4 4M96 71h5l4-4M224 29h-5l-4 4M224 71h-5l-4-4" />
-        <g className="cluster-dial-ticks cluster-speed-ticks">
-          {Array.from({ length: 21 }, (_, index) => {
-            const x = RIBBON_START + (RIBBON_WIDTH * index) / 20
-            const major = index % 5 === 0
-            return (
-              <line
-                key={index}
-                className={major ? 'cluster-dial-tick-major' : undefined}
-                x1={x}
-                y1="93"
-                x2={x}
-                y2={major ? '100' : '97'}
-              />
-            )
-          })}
-        </g>
-        <text className="cluster-dial-ribbon-label" x="4" y={SPEED_RIBBON_Y + 2.5}>
-          SPD
-        </text>
-        <motion.line
-          className="cluster-dial-track"
-          x1={RIBBON_START}
-          y1={SPEED_RIBBON_Y}
-          x2={RIBBON_START + RIBBON_WIDTH}
-          y2={SPEED_RIBBON_Y}
-          {...marks(0.04, 0.3)}
-        />
-        <motion.line
-          className="cluster-dial-fill"
-          x1={RIBBON_START}
-          y1={SPEED_RIBBON_Y}
-          x2={speedEnd}
-          y2={SPEED_RIBBON_Y}
-          style={{ strokeLinecap: shownSpeed > 0 ? 'round' : 'butt' }}
-          {...marks(0.06, 0.3)}
-        />
-        {speedOverLimit && (
-          <line
-            className="cluster-dial-speed-over-limit"
-            x1={limitX}
-            y1={SPEED_RIBBON_Y}
-            x2={speedEnd}
-            y2={SPEED_RIBBON_Y}
-          />
-        )}
-        <text className="cluster-dial-scale-label" x={RIBBON_START} y="107">
-          0
-        </text>
-        <text className="cluster-dial-scale-label" x={RIBBON_START + RIBBON_WIDTH} y="107" textAnchor="end">
-          {max}
-        </text>
-        {cruiseMark.value !== null && (
-          <motion.g
-            className="cluster-dial-cruise"
-            data-leaving={cruiseMark.leaving ? '' : undefined}
-            style={{ transform: `translateX(${cruiseX}px)` }}
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: cruiseMark.leaving ? 0 : 1 }}
-            transition={reduced ? { duration: 0 } : { duration: 0.42, ease: motionEase }}
-          >
-            <line className="cluster-dial-cruise-mark" x1="0" y1="80" x2="0" y2="92" />
-          </motion.g>
-        )}
-        {mark.value !== null && (
-          <motion.g
-            className="cluster-limit"
-            data-leaving={mark.leaving ? '' : undefined}
-            style={{ transform: `translateX(${limitX}px)` }}
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: mark.leaving ? 0 : 1 }}
-            transition={reduced ? { duration: 0 } : { duration: 0.42, ease: motionEase }}
-          >
-            <line className="cluster-limit-mark" x1="0" y1="76" x2="0" y2="96" />
-          </motion.g>
-        )}
-        {tacho && (
-          <>
-            <g className="cluster-dial-ticks cluster-rpm-ticks">
-              {Array.from({ length: 11 }, (_, index) => {
-                const x = RIBBON_START + (RIBBON_WIDTH * index) / 10
-                const major = index % 2 === 0
-                return (
-                  <line
-                    key={index}
-                    className={major ? 'cluster-dial-tick-major' : undefined}
-                    x1={x}
-                    y1="120"
-                    x2={x}
-                    y2={major ? '126' : '124'}
-                  />
-                )
-              })}
-            </g>
-            <text className="cluster-dial-ribbon-label" x="4" y={RPM_RIBBON_Y + 2.5}>
-              RPM
-            </text>
-            <motion.line
-              className="cluster-dial-rpm-track"
-              x1={RIBBON_START}
-              y1={RPM_RIBBON_Y}
-              x2={RIBBON_START + RIBBON_WIDTH}
-              y2={RPM_RIBBON_Y}
-              {...marks(0.05, 0.3)}
+      <g className="cluster-dial-ticks cluster-speed-ticks">
+        {Array.from({ length: SPEED_TICK_COUNT + 1 }, (_, index) => {
+          const major = index % 5 === 0
+          const fraction = index / SPEED_TICK_COUNT
+          const inner = pointOnArc(SPEED_GAUGE, fraction, major ? 69 : 73)
+          const outer = pointOnArc(SPEED_GAUGE, fraction, major ? 88 : 83)
+          return (
+            <line
+              key={index}
+              className={major ? 'cluster-dial-tick-major' : undefined}
+              x1={inner.x}
+              y1={inner.y}
+              x2={outer.x}
+              y2={outer.y}
             />
-            <text className="cluster-dial-scale-label" x={RIBBON_START} y="137">
-              0
-            </text>
-            <text className="cluster-dial-scale-label" x={RIBBON_START + RIBBON_WIDTH} y="137" textAnchor="end">
-              2.5k
-            </text>
-            <motion.line
-              className="cluster-dial-rpm"
-              data-redline={shownRpm >= RPM_REDLINE ? '' : undefined}
-              x1={RIBBON_START}
-              y1={RPM_RIBBON_Y}
-              x2={RIBBON_START + RIBBON_WIDTH * shownRpm}
-              y2={RPM_RIBBON_Y}
-              style={{ strokeLinecap: shownRpm > 0 ? 'round' : 'butt' }}
-              {...marks(0.07, 0.3)}
-            />
-            <motion.line
-              className="cluster-rpm-redline"
-              x1={RIBBON_START + RIBBON_WIDTH * RPM_REDLINE}
-              y1={RPM_RIBBON_Y}
-              x2={RIBBON_START + RIBBON_WIDTH}
-              y2={RPM_RIBBON_Y}
-              {...marks(0.12, 0.52)}
-            />
-            {retarder > 0 && (
-              <motion.line
-                className="cluster-retarder-arc"
-                x1={RIBBON_START}
-                y1={RPM_RIBBON_Y}
-                x2={RIBBON_START + RIBBON_WIDTH * Math.min(1, retarder / 8)}
-                y2={RPM_RIBBON_Y}
-                style={{ strokeLinecap: 'butt' }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.7 }}
-                transition={{ duration: 0.3, ease: motionEase }}
-              />
-            )}
-          </>
-        )}
+          )
+        })}
       </g>
+      <motion.path className="cluster-dial-track" d={arcPath(SPEED_GAUGE)} {...marks(0.04, 0.3)} />
+      <motion.path
+        className="cluster-dial-fill"
+        d={arcPath(arcSlice(SPEED_GAUGE, 0, speedFraction))}
+        style={{ strokeLinecap: speedFraction > 0 ? 'round' : 'butt' }}
+        {...marks(0.06, 0.3)}
+      />
+      {speedOverLimit && (
+        <path
+          className="cluster-dial-speed-over-limit"
+          d={arcPath(arcSlice(SPEED_GAUGE, limitFraction, speedFraction))}
+        />
+      )}
+      <text className="cluster-dial-scale-label" x={speedStart.x} y={speedStart.y} textAnchor="end">
+        0
+      </text>
+      <text className="cluster-dial-scale-label" x={speedEnd.x} y={speedEnd.y} textAnchor="start">
+        {max}
+      </text>
+      {cruiseMark.value !== null && (
+        <motion.g
+          className="cluster-dial-cruise"
+          data-leaving={cruiseMark.leaving ? '' : undefined}
+          style={{ transform: markerTransform(cruisePoint, cruiseFraction) }}
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: cruiseMark.leaving ? 0 : 1 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.42, ease: motionEase }}
+        >
+          <line className="cluster-dial-cruise-mark" x1="0" y1="7" x2="0" y2="1" />
+        </motion.g>
+      )}
+      {mark.value !== null && (
+        <motion.g
+          className="cluster-limit"
+          data-leaving={mark.leaving ? '' : undefined}
+          style={{ transform: markerTransform(limitPoint, limitFraction) }}
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: mark.leaving ? 0 : 1 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.42, ease: motionEase }}
+        >
+          <line className="cluster-limit-mark" x1="0" y1="-10" x2="0" y2="10" />
+        </motion.g>
+      )}
+      {tacho && (
+        <>
+          <g className="cluster-dial-ticks cluster-rpm-ticks">
+            {Array.from({ length: RPM_TICK_COUNT + 1 }, (_, index) => {
+              const major = index % 2 === 0
+              const fraction = index / RPM_TICK_COUNT
+              const inner = pointOnArc(RPM_GAUGE, fraction, 31)
+              const outer = pointOnArc(RPM_GAUGE, fraction, major ? 41 : 38)
+              return (
+                <line
+                  key={index}
+                  className={major ? 'cluster-dial-tick-major' : undefined}
+                  x1={inner.x}
+                  y1={inner.y}
+                  x2={outer.x}
+                  y2={outer.y}
+                />
+              )
+            })}
+          </g>
+          <motion.path className="cluster-dial-rpm-track" d={arcPath(RPM_GAUGE)} {...marks(0.05, 0.3)} />
+          <text className="cluster-dial-scale-label" x="147" y="130" textAnchor="end">0</text>
+          <text className="cluster-dial-scale-label" x="213" y="130">2.5k</text>
+          <text className="cluster-dial-gauge-label" x="180" y="108" textAnchor="middle">RPM</text>
+          <motion.path
+            className="cluster-dial-rpm"
+            data-redline={rpmFraction >= RPM_REDLINE ? '' : undefined}
+            d={arcPath(arcSlice(RPM_GAUGE, 0, rpmFraction))}
+            style={{ strokeLinecap: rpmFraction > 0 ? 'round' : 'butt' }}
+            {...marks(0.07, 0.3)}
+          />
+          {retarder > 0 && (
+            <motion.path
+              className="cluster-retarder-arc"
+              d={arcPath(arcSlice(RPM_GAUGE, 0, Math.min(1, retarder / 8)))}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.7 }}
+              transition={{ duration: 0.3, ease: motionEase }}
+            />
+          )}
+          <motion.path
+            className="cluster-rpm-redline"
+            d={arcPath(arcSlice(RPM_GAUGE, RPM_REDLINE, 1))}
+            {...marks(0.12, 0.52)}
+          />
+        </>
+      )}
     </svg>
   )
 })
