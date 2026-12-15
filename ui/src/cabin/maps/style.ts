@@ -12,6 +12,7 @@ import { PLACE_ICON_PREFIX, PLACE_ICON_SIZE, SHADOW_ROOM } from './placeIcons'
 import { pixelsPerMetre } from './projection'
 import {
   routeColors,
+  type MapTheme,
   type MapRouteWeight,
   type MapStyle,
   ROUTE_WEIGHT_SCALE,
@@ -19,10 +20,9 @@ import {
 import { DEFAULT_ACCENT, type AccentId } from '../../shared/accent'
 
 /**
- * The map's look, in the spirit of Apple Maps: calm ground, white streets with faint casings, fast roads in
- * a heavier grey (Apple's own, sampled from its light and dark maps: neutral grey by day, lavender-grey by
- * night), green only where the game says green. No yellow: ETS2 players read yellow roads as explored ones.
- * The app accent is used for the route (the game's GPS route, route.ts) over the roads.
+ * CarPlay's default map uses calm ground, white streets with faint casings and fast roads in a heavier grey,
+ * sampled from Apple Maps. Android Auto uses a separate Google Maps-inspired hierarchy with warm major roads.
+ * The selected theme supplies the GPS route colour; the game still supplies all road and land geometry.
  *
  * Data (vector tiles from crates/mapdata, area.rs), in five layers: `sea`, the whole area under
  * everything (the page draws the sea on beyond it, as the game's world lies in the sea: `beyond`); `land`
@@ -169,9 +169,53 @@ const PALETTES: Record<Appearance, Palette> = {
   },
 }
 
+/** Google's map-like road hierarchy: quiet neutral streets, warm major roads, clear parks and blue water. */
+const ANDROID_AUTO_PALETTES: Record<Appearance, Palette> = {
+  light: {
+    ground: '#f8f9fa',
+    water: '#a8d7f0',
+    areas: ['#f8f9fa', '#f1f3f4', '#e8eaed', '#d3ead0'],
+    buildings: '#e3e7e9',
+    roads: {
+      rail: { fill: '#b7bec4', casing: '#b7bec4' },
+      minor: { fill: '#ffffff', casing: '#dadce0' },
+      local: { fill: '#ffffff', casing: '#cdd2d7' },
+      trunk: { fill: '#fce8b2', casing: '#e5c46b' },
+      motorway: { fill: '#f9d56e', casing: '#d9ac42' },
+    },
+    roadShadow: 'rgb(60 64 67 / 0.16)',
+    tunnel: '#e1e5e8',
+    offered: { fill: '#9aa0a6', casing: '#5f6368' },
+  },
+  dark: {
+    ground: '#202124',
+    water: '#17212b',
+    areas: ['#202124', '#24272c', '#292d32', '#1e3528'],
+    buildings: '#30343b',
+    roads: {
+      rail: { fill: '#454a50', casing: '#454a50' },
+      minor: { fill: '#2d3136', casing: '#24282d' },
+      local: { fill: '#3a3f45', casing: '#25292f' },
+      trunk: { fill: '#46515e', casing: '#252a30' },
+      motorway: { fill: '#536171', casing: '#2b3138' },
+    },
+    roadsFar: {
+      rail: { fill: '#3b4046', casing: '#3b4046' },
+      minor: { fill: '#30343a', casing: '#202328' },
+      local: { fill: '#3a4047', casing: '#202328' },
+      trunk: { fill: '#46515e', casing: '#202328' },
+      motorway: { fill: '#536171', casing: '#202328' },
+    },
+    roadShadow: 'rgb(0 0 0 / 0)',
+    tunnel: '#1b1e22',
+    offered: { fill: '#8a9098', casing: '#4b5158' },
+  },
+}
+
 /** Alternative treatments use only the vector data WestPlay has; routes and place pins remain prominent. */
-function paletteFor(appearance: Appearance, style: MapStyle): Palette {
-  const base = PALETTES[appearance]
+function paletteFor(appearance: Appearance, style: MapStyle, theme: MapTheme = 'carplay'): Palette {
+  const palettes = theme === 'android-auto' ? ANDROID_AUTO_PALETTES : PALETTES
+  const base = palettes[appearance]
   if (style === 'standard') return base
 
   if (style === 'highContrast') {
@@ -259,7 +303,7 @@ function paletteFor(appearance: Appearance, style: MapStyle): Palette {
 
   if (style === 'nightNavigation') {
     return {
-      ...PALETTES.dark,
+      ...palettes.dark,
       water: '#03080d',
       areas: ['#030507', '#070b10', '#0b1016', '#06150f'],
       buildings: '#0c1117',
@@ -324,23 +368,28 @@ function paletteFor(appearance: Appearance, style: MapStyle): Palette {
   }
 }
 
-export function groundColor(appearance: Appearance, style: MapStyle = 'standard'): string {
-  return paletteFor(appearance, style).ground
+export function groundColor(
+  appearance: Appearance,
+  style: MapStyle = 'standard',
+  theme: MapTheme = 'carplay',
+): string {
+  return paletteFor(appearance, style, theme).ground
 }
 
 export function mapStylePreviewColors(
   appearance: Appearance,
   style: MapStyle,
   accent: AccentId = DEFAULT_ACCENT,
+  theme: MapTheme = 'carplay',
 ) {
-  const palette = paletteFor(appearance, style)
+  const palette = paletteFor(appearance, style, theme)
   const routeAppearance = style === 'nightNavigation' ? 'dark' : appearance
   return {
     ground: palette.ground,
     water: palette.water,
     localRoad: palette.roads.local.fill,
     majorRoad: palette.roads.motorway.fill,
-    route: routeColors(routeAppearance, accent).fill,
+    route: routeColors(routeAppearance, accent, theme).fill,
   }
 }
 
@@ -784,8 +833,9 @@ export function routeOverrides(
   appearance: Appearance,
   accent: AccentId,
   weight: MapRouteWeight,
+  theme: MapTheme = 'carplay',
 ): { layer: string; property: string; value: unknown }[] {
-  const colors = routeColors(appearance, accent)
+  const colors = routeColors(appearance, accent, theme)
   const scale = ROUTE_WEIGHT_SCALE[weight]
   const width = (extra: number): ExpressionSpecification =>
     [
@@ -932,10 +982,11 @@ export function mapStyle(
   data: MapData | null,
   style: MapStyle = 'standard',
   accent: AccentId = DEFAULT_ACCENT,
+  theme: MapTheme = 'carplay',
 ): StyleSpecification {
-  const palette = paletteFor(appearance, style)
+  const palette = paletteFor(appearance, style, theme)
   const routeAppearance = style === 'nightNavigation' ? 'dark' : appearance
-  const route = routeColors(routeAppearance, accent)
+  const route = routeColors(routeAppearance, accent, theme)
   const roads = roadLayers(palette)
   const [ground, ...raised] = roads.levels
   return {
@@ -1015,16 +1066,17 @@ export function paintFor(
   appearance: Appearance,
   style: MapStyle = 'standard',
   accent: AccentId = DEFAULT_ACCENT,
+  theme: MapTheme = 'carplay',
 ): { layer: string; property: string; value: unknown }[] {
   // With the layers only a map with its data has (the routes offered, traffic, players), too: they'd keep
   // the appearance the map was made in otherwise (owner 2026-10-21: the other routes offered stayed dark
   // in light mode).
-  const palette = paletteFor(appearance, style)
+  const palette = paletteFor(appearance, style, theme)
   const layers = [
-    ...mapStyle(appearance, null, style, accent).layers,
-    ...offeredLayers(palette, routeColors(appearance, accent)),
+    ...mapStyle(appearance, null, style, accent, theme).layers,
+    ...offeredLayers(palette, routeColors(appearance, accent, theme)),
     ...trafficLayers(),
-    ...playerLayers(routeColors(style === 'nightNavigation' ? 'dark' : appearance, accent).fill),
+    ...playerLayers(routeColors(style === 'nightNavigation' ? 'dark' : appearance, accent, theme).fill),
   ]
   return layers.flatMap((layer) =>
     Object.entries(('paint' in layer ? layer.paint : undefined) ?? {}).map(([property, value]) => ({

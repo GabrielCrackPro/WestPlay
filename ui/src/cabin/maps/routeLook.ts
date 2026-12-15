@@ -1,23 +1,31 @@
 import type { Appearance } from '../state/appearance'
 import { accentOf, type AccentId } from '../../shared/accent'
 
-/**
- * The route follows the app accent; only its weight is independently configurable in Settings › Maps.
- */
+export type MapTheme = 'carplay' | 'android-auto'
+
+/** CarPlay follows the app accent; Android Auto keeps its blue route. Weight is configurable in Settings › Maps. */
 export type MapRouteWeight = 'thin' | 'standard' | 'bold'
 export const MAP_ROUTE_WEIGHTS: readonly MapRouteWeight[] = ['thin', 'standard', 'bold']
 
 function shade(hex: string, factor: number): string {
   const channels = hex.match(/[0-9a-f]{2}/gi)
   if (!channels || channels.length !== 3) throw new Error(`Invalid accent color: ${hex}`)
-  return `#${channels.map((channel) => Math.round(parseInt(channel, 16) * factor).toString(16).padStart(2, '0')).join('')}`
+  return `#${channels
+    .map((channel) => Math.round(parseInt(channel, 16) * factor).toString(16).padStart(2, '0'))
+    .join('')}`
 }
 
-/** A route fill and darker casing derived from the selected app accent for the current appearance. */
+/** CarPlay follows the selected app accent; Android Auto uses its Google Maps-style blue navigation route. */
 export function routeColors(
   appearance: Appearance,
   accent: AccentId,
+  theme: MapTheme = 'carplay',
 ): { fill: string; casing: string } {
+  if (theme === 'android-auto') {
+    return appearance === 'light'
+      ? { fill: '#4285f4', casing: '#174ea6' }
+      : { fill: '#8ab4f8', casing: '#174ea6' }
+  }
   const fill = appearance === 'light' ? accentOf(accent).lightSignal : accentOf(accent).signal
   return { fill, casing: shade(fill, 0.58) }
 }

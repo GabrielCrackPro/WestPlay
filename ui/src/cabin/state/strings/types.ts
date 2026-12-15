@@ -555,6 +555,16 @@ export interface Strings {
   /** The Settings app: its pages, rows and the words under them. */
   settings: {
     appearance: string
+    cabinStyle: string
+    cabinStyleFooter: string
+    cabinStyleCarPlay: string
+    cabinStyleCarPlayDescription: string
+    cabinStyleAndroidAuto: string
+    cabinStyleAndroidAutoDescription: string
+    androidAutoSettings: string
+    androidAutoSettingsFooter: string
+    androidDockAutoHide: string
+    androidDockAutoHideFooter: string
     light: string
     dark: string
     automatic: string

@@ -18,6 +18,39 @@ afterEach(() => {
 })
 
 describe('the saved Settings choices', () => {
+  it('keeps the cabin style across saves and driver profiles', async () => {
+    const storage = savedStorage({})
+    vi.stubGlobal('localStorage', storage)
+    const { getProfileSnapshot, applyProfileSnapshot, useCabin } = await import('./store')
+    expect(useCabin.getState().cabinStyle).toBe('carplay')
+
+    useCabin.getState().setCabinStyle('android-auto')
+
+    expect(JSON.parse(storage.getItem('westplay.cabin') ?? '{}').state.cabinStyle).toBe('android-auto')
+    expect(getProfileSnapshot(useCabin.getState()).cabinStyle).toBe('android-auto')
+    expect(applyProfileSnapshot({ cabinStyle: 'carplay' })).toMatchObject({ cabinStyle: 'carplay' })
+  })
+
+  it('falls back to the CarPlay style for an invalid saved cabin style', async () => {
+    vi.stubGlobal('localStorage', savedStorage({ cabinStyle: 'unknown' }, 10))
+    const { useCabin } = await import('./store')
+    expect(useCabin.getState().cabinStyle).toBe('carplay')
+  })
+
+  it('keeps the Android Auto taskbar choice across saves and driver profiles', async () => {
+    const storage = savedStorage({})
+    vi.stubGlobal('localStorage', storage)
+    const { getProfileSnapshot, applyProfileSnapshot, useCabin } = await import('./store')
+    expect(useCabin.getState().androidDockAutoHide).toBe(true)
+
+    useCabin.getState().setAndroidDockAutoHide(false)
+
+    expect(JSON.parse(storage.getItem('westplay.cabin') ?? '{}').state.androidDockAutoHide).toBe(false)
+    expect(getProfileSnapshot(useCabin.getState()).androidDockAutoHide).toBe(false)
+    expect(applyProfileSnapshot({ androidDockAutoHide: false })).toMatchObject({ androidDockAutoHide: false })
+    expect(applyProfileSnapshot({}).androidDockAutoHide).toBe(true)
+  })
+
   it('come back as they were', async () => {
     vi.stubGlobal(
       'localStorage',
@@ -108,6 +141,7 @@ describe('the saved Settings choices', () => {
       }),
     ).toEqual({
       drivingFocus: false,
+      androidDockAutoHide: true,
       reverseArticulationWarning: true,
       reverseArticulationThreshold: 30,
       clusterTripMode: 'rotate',
@@ -117,6 +151,7 @@ describe('the saved Settings choices', () => {
     })
     expect(applyProfileSnapshot({})).toEqual({
       drivingFocus: false,
+      androidDockAutoHide: true,
       reverseArticulationWarning: false,
       reverseArticulationThreshold: 45,
       clusterTripMode: 'rotate',

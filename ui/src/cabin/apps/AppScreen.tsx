@@ -62,11 +62,17 @@ export function AppScreen({ app }: { app: AppId }) {
   if (!live && copy !== null) {
     // The copy: markup this page saved from its own app, shown as it was (no script in it).
     return (
-      <div ref={appWindow} className="screen app-window" style={launch} dangerouslySetInnerHTML={{ __html: copy }} />
+      <div
+        ref={appWindow}
+        className="screen app-window"
+        data-app={app}
+        style={launch}
+        dangerouslySetInnerHTML={{ __html: copy }}
+      />
     )
   }
   return (
-    <div ref={appWindow} className="screen app-window" style={launch}>
+    <div ref={appWindow} className="screen app-window" data-app={app} style={launch}>
       <AppContent app={app} />
     </div>
   )

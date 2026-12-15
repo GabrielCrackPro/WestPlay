@@ -78,7 +78,7 @@
   clip-path: inset(0 round var(--panel-radius));
 }
 
-/* The drawn map, tilted like CarPlay's driving view. */
+/* The drawn map, tilted to suggest the live driving view. */
 .map-plane {
   position: absolute;
   left: -35%;
@@ -158,10 +158,10 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--accent);
+  background: var(--map-accent);
   border: 4px solid #fff;
   box-shadow:
-    0 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 0 0 10px color-mix(in srgb, var(--map-accent) 22%, transparent),
     0 6px 16px rgb(0 0 0 / 0.45);
 }
 
@@ -171,7 +171,7 @@
   content: '';
   position: absolute;
   inset: -5px;
-  border: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  border: 2px solid color-mix(in srgb, var(--map-accent) 65%, transparent);
   border-radius: 50%;
   pointer-events: none;
   animation: puck-ping 2.6s var(--motion-ease) infinite;

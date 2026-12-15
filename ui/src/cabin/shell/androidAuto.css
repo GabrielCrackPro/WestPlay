@@ -1,0 +1,1938 @@
+/* Coolwalk-inspired cabin presentation: the existing app rail becomes a persistent bottom taskbar. */
+.shell.cabin-style-android-auto {
+  --content-left: var(--edge);
+  --sidebar-width: auto;
+  --sidebar-scale: 1;
+  --sidebar-radius: 26px;
+  --panel-radius: 24px;
+  --tile-gap: 16px;
+  --android-dock-height: 82px;
+  --android-dock-space: 112px;
+  --android-dock-peek: 8px;
+  --android-surface: #1d2026;
+  --android-surface-raised: #292d34;
+  --android-surface-rim: rgb(255 255 255 / 0.08);
+  --android-card-radius: 22px;
+
+  --text: #e8eaed;
+  --text-dim: rgb(232 234 237 / 0.72);
+  --focus: #a8c7fa;
+  --glass: rgb(255 255 255 / 0.1);
+  --glass-rim: rgb(255 255 255 / 0.16);
+  --chip: rgb(255 255 255 / 0.1);
+  --popover-surface: #25282e;
+  --popover-text: #f1f3f4;
+  --popover-text-dim: rgb(241 243 244 / 0.72);
+  --app-background: #000;
+  --apple-background: #000;
+  --apple-card: #1d2026;
+  --apple-card-raised: #292d34;
+  --apple-label: #f1f3f4;
+  --apple-label-secondary: rgb(232 234 237 / 0.72);
+  --apple-label-tertiary: rgb(232 234 237 / 0.48);
+  --apple-label-quaternary: rgb(232 234 237 / 0.3);
+  --apple-separator: rgb(232 234 237 / 0.14);
+  --apple-separator-opaque: #41454d;
+  --apple-fill: rgb(232 234 237 / 0.16);
+  --apple-fill-secondary: rgb(232 234 237 / 0.12);
+  --apple-fill-tertiary: rgb(232 234 237 / 0.08);
+  --apple-fill-quaternary: rgb(232 234 237 / 0.06);
+  --android-dock: rgb(29 32 38 / 0.96);
+  --android-dock-rim: rgb(255 255 255 / 0.08);
+
+  font-family: 'Roboto Variable', 'Inter Variable', sans-serif;
+}
+
+.shell.cabin-style-android-auto.appearance-light {
+  --text: #202124;
+  --text-dim: rgb(32 33 36 / 0.72);
+  --focus: #315f9b;
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-rim: rgb(255 255 255 / 0.88);
+  --chip: rgb(255 255 255 / 0.74);
+  --popover-surface: #f7f8fa;
+  --popover-text: #202124;
+  --popover-text-dim: rgb(32 33 36 / 0.72);
+  --app-background: #f1f3f4;
+  --android-surface: #fff;
+  --android-surface-raised: #e9edf2;
+  --android-surface-rim: rgb(32 33 36 / 0.1);
+  --apple-background: #f1f3f4;
+  --apple-card: #fff;
+  --apple-card-raised: #e9edf2;
+  --apple-label: #202124;
+  --apple-label-secondary: rgb(32 33 36 / 0.72);
+  --apple-label-tertiary: rgb(32 33 36 / 0.52);
+  --apple-label-quaternary: rgb(32 33 36 / 0.3);
+  --apple-separator: rgb(32 33 36 / 0.14);
+  --apple-separator-opaque: #c4c7cc;
+  --apple-fill: rgb(32 33 36 / 0.12);
+  --apple-fill-secondary: rgb(32 33 36 / 0.09);
+  --apple-fill-tertiary: rgb(32 33 36 / 0.06);
+  --apple-fill-quaternary: rgb(32 33 36 / 0.04);
+  --android-dock: rgb(248 249 250 / 0.96);
+  --android-dock-rim: rgb(32 33 36 / 0.12);
+}
+
+.shell.cabin-style-android-auto .carplay {
+  background: var(--app-background);
+}
+
+.shell.cabin-style-android-auto .screen,
+.shell.cabin-style-android-auto .app-panel {
+  top: var(--edge);
+  right: var(--edge);
+  bottom: calc(var(--edge) + var(--android-dock-space));
+  left: var(--edge);
+}
+
+.shell.cabin-style-android-auto .screen.app-window,
+.shell.cabin-style-android-auto .app-window .app-panel {
+  inset: 0;
+}
+
+.shell.cabin-style-android-auto .sidebar {
+  top: auto;
+  right: var(--edge);
+  bottom: var(--edge);
+  left: var(--edge);
+  width: auto;
+  height: var(--android-dock-height);
+  z-index: 10;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 8px 18px;
+  border: 1px solid var(--android-dock-rim);
+  border-radius: var(--sidebar-radius);
+  background: var(--android-dock);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.26);
+  backdrop-filter: blur(26px) saturate(135%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+  transition:
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 240ms ease-out,
+    box-shadow 240ms ease-out;
+}
+
+.shell.cabin-style-android-auto .sidebar-reveal {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shell.cabin-style-android-auto .carplay-content:has(.sidebar[data-auto-hide='true']) .sidebar-reveal {
+    position: absolute;
+    z-index: 10;
+    right: var(--edge);
+    bottom: 0;
+    left: var(--edge);
+    display: block;
+    height: 24px;
+  }
+
+  .shell.cabin-style-android-auto .sidebar-reveal::after {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 42px;
+    height: 3px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--text);
+    content: '';
+    opacity: 0.48;
+    transition: opacity 180ms ease-out;
+  }
+
+  .shell.cabin-style-android-auto .sidebar[data-auto-hide='true'] {
+    transform: translateY(calc(100% + var(--edge) - var(--android-dock-peek)));
+    opacity: 0.92;
+  }
+
+  .shell.cabin-style-android-auto .carplay-content:has(.screen.dashboard) .sidebar[data-auto-hide='true'] {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .shell.cabin-style-android-auto .sidebar[data-auto-hide='true']:hover,
+  .shell.cabin-style-android-auto .sidebar[data-auto-hide='true']:focus-within,
+  .shell.cabin-style-android-auto .carplay-content:has(.sidebar-reveal:hover) .sidebar[data-auto-hide='true'] {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .shell.cabin-style-android-auto
+    .carplay-content:has(.sidebar[data-auto-hide='true']:hover, .sidebar[data-auto-hide='true']:focus-within)
+    .sidebar-reveal::after {
+    opacity: 0;
+  }
+}
+
+.shell.cabin-style-android-auto .sidebar-actions {
+  order: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.shell.cabin-style-android-auto .sidebar-actions::after {
+  width: 1px;
+  height: 38px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  content: '';
+}
+
+.shell.cabin-style-android-auto .recent {
+  order: 1;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.shell.cabin-style-android-auto .recent::-webkit-scrollbar {
+  display: none;
+}
+
+.shell.cabin-style-android-auto .sidebar-divider {
+  width: 1px;
+  height: 38px;
+  flex: none;
+  margin: 0 2px;
+}
+
+.shell.cabin-style-android-auto .sidebar-app {
+  flex: none;
+}
+
+.shell.cabin-style-android-auto .recent button {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 19px;
+}
+
+.shell.cabin-style-android-auto .recent button[aria-current='page'] {
+  background: color-mix(in srgb, var(--apple-blue) 23%, transparent);
+}
+
+.shell.cabin-style-android-auto .recent button[aria-current='page']::after {
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  animation: none;
+}
+
+.shell.cabin-style-android-auto .recent img,
+.shell.cabin-style-android-auto .recent .brand-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.shell.cabin-style-android-auto .sidebar-button {
+  width: 58px;
+  height: 58px;
+  border-radius: 19px;
+}
+
+.shell.cabin-style-android-auto .home-button:has(svg.shown) {
+  background: color-mix(in srgb, var(--apple-blue) 23%, transparent);
+  color: var(--apple-blue);
+}
+
+.shell.cabin-style-android-auto .status {
+  order: 2;
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 0 12px;
+  text-align: right;
+}
+
+.shell.cabin-style-android-auto .status .brand {
+  display: none;
+}
+
+.shell.cabin-style-android-auto .time {
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.shell.cabin-style-android-auto .sidebar-phone {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.shell.cabin-style-android-auto .sidebar-phone-open {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 18px;
+}
+
+.shell.cabin-style-android-auto .sidebar-phone-status {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.shell.cabin-style-android-auto .sidebar-phone-name {
+  right: 0;
+  bottom: calc(100% + 12px);
+  left: auto;
+}
+
+.shell.cabin-style-android-auto .sidebar-menu {
+  top: auto;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.shell.cabin-style-android-auto .home-grid .app {
+  gap: 10px;
+}
+
+.shell.cabin-style-android-auto .home-grid .app img {
+  width: 112px;
+  height: 112px;
+  filter: var(--shadow-icon);
+}
+
+.shell.cabin-style-android-auto .home-grid .label {
+  padding: 0 8px;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  color: var(--text);
+  font-size: calc(22px * var(--text-scale, 1));
+  font-weight: 500;
+}
+
+.shell.cabin-style-android-auto .display-glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.018), transparent 3% 97%, rgb(0 0 0 / 0.025));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+@media (max-height: 560px) {
+  .shell.cabin-style-android-auto {
+    --android-dock-height: 68px;
+    --android-dock-space: 96px;
+  }
+
+  .shell.cabin-style-android-auto .sidebar {
+    padding: 4px 12px;
+  }
+
+  .shell.cabin-style-android-auto .recent button,
+  .shell.cabin-style-android-auto .sidebar-button {
+    width: 52px;
+    height: 52px;
+  }
+
+  .shell.cabin-style-android-auto .recent img,
+  .shell.cabin-style-android-auto .recent .brand-icon {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Home's app drawer: text labels, not the floating pills used in the CarPlay launcher. */
+.shell.cabin-style-android-auto .home-pages.compact .app {
+  gap: 8px;
+}
+
+.shell.cabin-style-android-auto .home-pages.compact .app img {
+  width: 84px;
+  height: 84px;
+}
+
+.shell.cabin-style-android-auto .home-pages.compact .label {
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .home-dot::before {
+  width: 8px;
+  height: 8px;
+  transition:
+    width 200ms var(--motion-ease),
+    opacity 200ms var(--motion-ease);
+}
+
+.shell.cabin-style-android-auto .home-dot.shown::before {
+  width: 24px;
+  border-radius: 999px;
+  transform: none;
+}
+
+/* Coolwalk's map-and-card split: solid, raised surfaces keep the live readings legible over the map. */
+.shell.cabin-style-android-auto .screen.dashboard .widgets {
+  width: 38%;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget {
+  border-radius: var(--android-card-radius);
+  box-shadow:
+    inset 0 0 0 1px var(--android-surface-rim),
+    0 6px 18px rgb(0 0 0 / 0.16);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget:not(.now-playing) {
+  background-color: var(--android-surface);
+  background-image: linear-gradient(118deg, color-mix(in srgb, var(--widget-accent) 9%, transparent), transparent 58%);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget-slot[data-size='standard'].open:has(> .now-playing) {
+  flex-grow: 1.45;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget-slot[data-size='expanded'].open:has(> .now-playing) {
+  flex-grow: 2.2;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing {
+  background-color: var(--android-surface);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .np-tint {
+  opacity: 0.42;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .art {
+  width: 92px;
+  height: 92px;
+  border-radius: 18px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .title {
+  font-size: calc(27px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .controls {
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .controls button {
+  width: 68px;
+  height: 68px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .controls button.side {
+  width: 52px;
+  height: 52px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls:not(.with-extras) button:nth-child(2),
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls.with-extras button:nth-child(3) {
+  border-radius: 20px;
+  background: var(--focus);
+  color: #202124;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button.side.on {
+  color: var(--focus);
+}
+
+@container widgets (max-width: 300px) or (max-height: 520px) {
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .art {
+    width: 64px;
+    height: 64px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .title {
+    font-size: calc(23px * var(--text-scale, 1));
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .controls {
+    gap: 2px;
+    padding: 0;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .controls button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .controls button.side {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .glance-card {
+  border-radius: var(--android-card-radius);
+  background:
+    linear-gradient(118deg, color-mix(in srgb, var(--widget-accent) 9%, transparent), transparent 58%),
+    var(--android-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--android-surface-rim),
+    0 6px 18px rgb(0 0 0 / 0.16);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .dashboard-switch {
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 18px;
+  background: var(--android-surface-raised);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .dashboard-switch.on,
+.shell.cabin-style-android-auto .screen.dashboard .dashboard-switch:hover {
+  background: color-mix(in srgb, var(--focus) 18%, var(--android-surface));
+  color: var(--focus);
+}
+
+/* Native cabin apps share the selected appearance's Material surfaces and quieter card corners. */
+.shell.cabin-style-android-auto .app-window :is(.settings-card, .diag-card, .driver-card, .notes-list) {
+  border-radius: var(--android-card-radius);
+  background-color: var(--android-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--android-surface-rim),
+    0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.shell.cabin-style-android-auto .settings-back {
+  border-radius: 18px;
+  background: var(--android-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--android-surface-rim);
+}
+
+.shell.cabin-style-android-auto .app-tabs:not(.pills) {
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 20px;
+  background: var(--android-surface-raised);
+  box-shadow: none;
+}
+
+.shell.cabin-style-android-auto .app-tab.on,
+.shell.cabin-style-android-auto .app-tab.on:hover {
+  background: color-mix(in srgb, var(--focus) 18%, var(--android-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus) 34%, transparent);
+  color: var(--focus);
+}
+
+.shell.cabin-style-android-auto .app-tab.on:not(.warn) .app-tab-icon {
+  color: var(--focus);
+}
+
+/* App interiors: shared behaviour stays the same, while each released app adopts Android Auto's selected surfaces. */
+.shell.cabin-style-android-auto .app-window[data-app] {
+  --android-control-radius: 18px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .map-tile,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile {
+  --map-ground: #202124;
+  --map-glass: #202124;
+  --map-glass-rim: rgb(255 255 255 / 0.12);
+  --map-text: #f1f3f4;
+  --map-text-dim: rgb(241 243 244 / 0.72);
+  --map-accent: #8ab4f8;
+  --map-control-surface: #292d34;
+  --map-label-text: #e8eaed;
+  --map-label-halo: #202124;
+  border-radius: var(--android-card-radius);
+  box-shadow:
+    inset 0 0 0 1px var(--android-surface-rim),
+    0 6px 18px rgb(0 0 0 / 0.16);
+}
+
+.shell.cabin-style-android-auto.appearance-light .screen.dashboard .map-tile,
+.shell.cabin-style-android-auto.appearance-light .app-window[data-app='maps'] .map-tile {
+  --map-ground: #f8f9fa;
+  --map-glass: #fff;
+  --map-glass-rim: rgb(60 64 67 / 0.14);
+  --map-text: #202124;
+  --map-text-dim: #5f6368;
+  --map-accent: #1a73e8;
+  --map-control-surface: #fff;
+  --map-label-text: #5f6368;
+  --map-label-halo: #f8f9fa;
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='maps'] {
+  background: #000;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .map-tile .map-controls .glass,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-controls .glass,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-search-button,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-stops-button,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-search {
+  border: 1px solid var(--map-glass-rim);
+  background: var(--map-glass);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.shell.cabin-style-android-auto .map-tile .map-search-button.android-auto {
+  width: auto;
+  min-width: 128px;
+  height: 56px;
+  padding: 0 18px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.shell.cabin-style-android-auto .map-tile .map-search-button.android-auto svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.shell.cabin-style-android-auto .map-tile .map-stops-button {
+  left: 164px;
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+}
+
+.shell.cabin-style-android-auto .map-tile:has(.guidance-banner) .map-stops-button {
+  right: 164px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .map-tile .map-controls .glass,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-controls .glass,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-search-button,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-stops-button {
+  background: var(--map-control-surface);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-search-button,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-stops-button,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-control {
+  border-radius: 18px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .map-tile .map-overview.on,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-overview.on {
+  border-color: transparent;
+  background: var(--map-accent);
+  color: #202124;
+  box-shadow: none;
+}
+
+.shell.cabin-style-android-auto.appearance-light .screen.dashboard .map-tile .map-overview.on,
+.shell.cabin-style-android-auto.appearance-light .app-window[data-app='maps'] .map-tile .map-overview.on {
+  color: #fff;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .map-tile .map-control,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-control {
+  border-radius: 18px;
+}
+
+.shell.cabin-style-android-auto .map-tile .map-zoom {
+  border-radius: 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .map-tile .map-compass-north,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-compass-north {
+  fill: var(--map-accent);
+}
+
+.shell.cabin-style-android-auto .map-tile .map-puck {
+  background: linear-gradient(135deg, #8ab4f8, #4285f4);
+  box-shadow:
+    0 0 0 9px rgb(66 133 244 / 0.2),
+    0 4px 12px rgb(0 0 0 / 0.35),
+    inset 0 1px 2px rgb(255 255 255 / 0.25);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .map-tile .guidance,
+.shell.cabin-style-android-auto .screen.dashboard .map-tile .map-arrived,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .guidance,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .map-arrived {
+  border-color: var(--map-glass-rim);
+  background: var(--map-glass);
+  box-shadow: inset 0 0 0 1px var(--map-glass-rim);
+}
+
+.shell.cabin-style-android-auto
+  .map-tile
+  :is(.map-stops, .eta-alert, .services-ahead, .nearby-stop-card, .map-confirmation) {
+  border: 1px solid var(--map-glass-rim);
+  background: var(--map-glass);
+  box-shadow: none;
+}
+
+.shell.cabin-style-android-auto .map-tile .map-stop-number {
+  background: var(--map-accent);
+  color: #202124;
+  box-shadow: none;
+}
+
+.shell.cabin-style-android-auto.appearance-light .map-tile .map-stop-number {
+  color: #fff;
+}
+
+.shell.cabin-style-android-auto .map-tile .map-search {
+  border-radius: 24px;
+  background: var(--map-control-surface);
+}
+
+.shell.cabin-style-android-auto .map-tile .map-search .text-field,
+.shell.cabin-style-android-auto .map-tile .map-search-close,
+.shell.cabin-style-android-auto .map-tile .stops-card {
+  border-radius: 18px;
+  background: var(--android-surface-raised);
+  color: var(--map-text);
+}
+
+.shell.cabin-style-android-auto .map-tile .destination-row,
+.shell.cabin-style-android-auto .map-tile .direction,
+.shell.cabin-style-android-auto .map-tile .destinations-nearby button,
+.shell.cabin-style-android-auto .map-tile .destination-action {
+  border-radius: 16px;
+  border-color: var(--map-glass-rim);
+}
+
+.shell.cabin-style-android-auto .map-tile .direction[data-picked] {
+  border-color: color-mix(in srgb, var(--map-accent) 72%, transparent);
+  background: color-mix(in srgb, var(--map-accent) 16%, var(--map-control-surface));
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .direction-go,
+.shell.cabin-style-android-auto .app-window[data-app='maps'] .map-tile .destination-action.primary {
+  background: #8ab4f8;
+  color: #202124;
+  box-shadow: none;
+}
+
+.shell.cabin-style-android-auto.appearance-light .app-window[data-app='maps'] .map-tile .direction-go,
+.shell.cabin-style-android-auto.appearance-light .app-window[data-app='maps'] .map-tile .destination-action.primary {
+  background: #1a73e8;
+  color: #fff;
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='settings'] .settings-app,
+.shell.cabin-style-android-auto .app-window[data-app='diagnostics'] .diagnostics-app,
+.shell.cabin-style-android-auto .app-window[data-app='driver'] .driver-app,
+.shell.cabin-style-android-auto .app-window[data-app='phone'] .phone-app,
+.shell.cabin-style-android-auto .app-window[data-app='notifications'] .notifications-app,
+.shell.cabin-style-android-auto .app-window[data-app='radio'] .radio-app {
+  background: var(--app-background);
+  color: var(--text);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='settings'] .settings-card,
+.shell.cabin-style-android-auto .app-window[data-app='diagnostics'] .diag-card,
+.shell.cabin-style-android-auto .app-window[data-app='driver'] .driver-card,
+.shell.cabin-style-android-auto .app-window[data-app='notifications'] .notes-list,
+.shell.cabin-style-android-auto
+  .app-window[data-app='phone']
+  :is(.phone-call, .phone-block, .phone-keypad-card, .phone-note-group),
+.shell.cabin-style-android-auto .app-window[data-app='radio'] .radio-now {
+  border-radius: var(--android-card-radius);
+  background-color: var(--android-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--android-surface-rim),
+    0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='settings'] .settings-back {
+  color: var(--focus);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='settings'] .settings-search .text-field {
+  border-radius: var(--android-control-radius);
+  background: var(--android-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--android-surface-rim);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='driver'] .driver-card::before {
+  display: none;
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='notifications'] .notes-filter {
+  border-radius: var(--android-control-radius);
+  background: var(--android-surface-raised);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='notifications'] .notes-filter.on {
+  background: color-mix(in srgb, var(--focus) 18%, var(--android-surface));
+  color: var(--focus);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus) 34%, transparent);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='phone'] .phone-figure,
+.shell.cabin-style-android-auto .app-window[data-app='phone'] .phone-keypad-key {
+  border-radius: var(--android-control-radius);
+  background: var(--android-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--android-surface-rim);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='radio'] .radio-now {
+  background:
+    linear-gradient(118deg, color-mix(in srgb, hsl(var(--hue, 218) 74% 54%) 12%, transparent), transparent 58%),
+    var(--android-surface);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='weather'] .wx-card {
+  border-radius: var(--android-card-radius);
+  background: color-mix(in srgb, var(--android-surface) 92%, transparent);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--android-surface-rim),
+    0 4px 14px rgb(0 0 0 / 0.14);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='weather'] .wx-card-title,
+.shell.cabin-style-android-auto .app-window[data-app='weather'] .wx-note {
+  color: var(--text-dim);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='music'] .am-app {
+  --apple-background: var(--app-background);
+  --apple-card: var(--android-surface);
+  --apple-card-raised: var(--android-surface-raised);
+  --apple-label: var(--text);
+  --apple-label-secondary: var(--text-dim);
+  --apple-separator: var(--android-surface-rim);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='spotify'] .spotify-app {
+  --sp-base: var(--app-background);
+  --sp-raised: var(--android-surface);
+  --sp-highlight: var(--android-surface-raised);
+  --sp-tinted: color-mix(in srgb, var(--text) 10%, transparent);
+  --sp-pressed: color-mix(in srgb, var(--text) 18%, transparent);
+  --sp-text: var(--text);
+  --sp-dim: var(--text-dim);
+  --sp-on-colour: color-mix(in srgb, var(--text) 72%, transparent);
+  --sp-track: color-mix(in srgb, var(--text) 28%, transparent);
+  --sp-corner: 12px;
+  --sp-corner-card: var(--android-card-radius);
+  --sp-corner-float: var(--android-card-radius);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='youtube'] .youtube-app,
+.shell.cabin-style-android-auto .yt-player {
+  --yt-surface: var(--app-background);
+  --yt-text: var(--text);
+  --yt-dim: var(--text-dim);
+  --yt-chip: var(--android-surface-raised);
+  --yt-chip-on: color-mix(in srgb, var(--focus) 24%, var(--android-surface));
+  --yt-chip-on-text: var(--text);
+  --yt-field: var(--android-surface-raised);
+  --yt-field-rim: var(--android-surface-rim);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='youtubeMusic'] .ytm-app {
+  --ytm-black: var(--app-background);
+  --ytm-raised: var(--android-surface);
+  --ytm-raised-2: var(--android-surface-raised);
+  --ytm-text: var(--text);
+  --ytm-dim: var(--text-dim);
+  --ytm-faint: var(--android-surface-raised);
+  --ytm-line: var(--android-surface-rim);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='whatsapp'] .whatsapp-page {
+  background: var(--app-background);
+}
+
+.shell.cabin-style-android-auto .app-window[data-app='whatsapp'] .whatsapp-preview {
+  color: var(--text-dim);
+}
+
+/* Settings: replace the translucent, centered iOS treatment with a full-bleed Android Auto control surface. */
+.shell.cabin-style-android-auto .settings-app {
+  border-radius: 0;
+  background: var(--app-background);
+  color: var(--text);
+}
+
+.shell.cabin-style-android-auto .settings-scroll {
+  gap: 26px;
+  padding: 92px clamp(24px, 3.4vw, 48px) 40px;
+}
+
+.shell.cabin-style-android-auto .settings-scroll.list {
+  padding-top: 30px;
+}
+
+.shell.cabin-style-android-auto .settings-large-title {
+  margin: 0 0 -8px 2px;
+  font-size: calc(42px * var(--text-scale, 1));
+  font-weight: 720;
+  letter-spacing: -0.035em;
+}
+
+.shell.cabin-style-android-auto .settings-bar {
+  z-index: 1;
+  height: 78px;
+  align-items: center;
+  padding-inline: clamp(24px, 3.4vw, 48px);
+}
+
+.shell.cabin-style-android-auto .settings-bar::before {
+  inset: 0 0 -20px;
+  background: linear-gradient(var(--app-background) 72%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.shell.cabin-style-android-auto .settings-bar-title {
+  position: relative;
+  left: auto;
+  transform: none;
+  margin-left: 16px;
+  color: var(--text);
+  font-size: calc(23px * var(--text-scale, 1));
+  font-weight: 650;
+  text-align: left;
+}
+
+.shell.cabin-style-android-auto .settings-page:has(.settings-scroll:not(.list)) .settings-bar-title {
+  opacity: 1;
+}
+
+.shell.cabin-style-android-auto .settings-back {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 15px;
+  background: var(--android-surface-raised);
+  color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--android-surface-rim);
+}
+
+.shell.cabin-style-android-auto .settings-back:active {
+  background: color-mix(in srgb, var(--focus) 18%, var(--android-surface));
+}
+
+.shell.cabin-style-android-auto .settings-group {
+  gap: 10px;
+}
+
+.shell.cabin-style-android-auto .settings-group-header {
+  margin-inline: 20px;
+  color: var(--focus);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 750;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.shell.cabin-style-android-auto .settings-group-footer {
+  margin-inline: 20px;
+  color: var(--text-dim);
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .settings-card {
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 22px;
+  background: var(--android-surface);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+}
+
+.shell.cabin-style-android-auto .settings-card > * + *::before {
+  left: 20px;
+  background: var(--android-surface-rim);
+}
+
+.shell.cabin-style-android-auto .settings-card > .with-tile + *::before,
+.shell.cabin-style-android-auto .settings-card > * + .with-tile::before {
+  left: 78px;
+}
+
+.shell.cabin-style-android-auto .settings-row {
+  min-height: 68px;
+  gap: 16px;
+  padding-inline: 22px;
+  color: var(--text);
+  font-size: calc(20px * var(--text-scale, 1));
+  transition: background-color 160ms var(--motion-ease);
+}
+
+.shell.cabin-style-android-auto .settings-row.with-tile {
+  padding-left: 18px;
+}
+
+.shell.cabin-style-android-auto button.settings-row:active {
+  background: color-mix(in srgb, var(--focus) 12%, var(--android-surface));
+}
+
+.shell.cabin-style-android-auto .settings-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.shell.cabin-style-android-auto .settings-detail,
+.shell.cabin-style-android-auto .settings-value {
+  color: var(--text-dim);
+}
+
+.shell.cabin-style-android-auto .settings-chevron {
+  color: var(--text-dim);
+}
+
+.shell.cabin-style-android-auto .apple-switch {
+  width: 58px;
+  height: 34px;
+  border: 2px solid color-mix(in srgb, var(--text) 48%, transparent);
+  border-radius: 999px;
+  background: transparent;
+}
+
+.shell.cabin-style-android-auto .apple-switch.on {
+  border-color: var(--focus);
+  background: var(--focus);
+}
+
+.shell.cabin-style-android-auto .apple-switch-thumb {
+  top: 5px;
+  left: 5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 72%, var(--app-background));
+  box-shadow: none;
+}
+
+.shell.cabin-style-android-auto .apple-switch.on .apple-switch-thumb {
+  transform: translateX(24px);
+  background: var(--android-surface);
+  box-shadow: none;
+}
+
+.shell.cabin-style-android-auto .settings-search .text-field {
+  height: 58px;
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 18px;
+  background: var(--android-surface-raised);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.shell.cabin-style-android-auto .settings-search .text-field.typing {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.shell.cabin-style-android-auto .settings-app button:focus-visible,
+.shell.cabin-style-android-auto .settings-app [role='slider']:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--focus);
+}
+
+.shell.cabin-style-android-auto .settings-check {
+  color: var(--focus);
+}
+
+.shell.cabin-style-android-auto .settings-more {
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 14px;
+  background: var(--android-surface-raised);
+  color: var(--focus);
+}
+
+.shell.cabin-style-android-auto .dashboard-preview-widget {
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 18px;
+  background: var(--android-surface);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+.shell.cabin-style-android-auto .dashboard-preview-icon {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--widget-accent) 24%, var(--android-surface));
+  box-shadow: none;
+}
+
+/* Dashboard cards: a fresh Coolwalk-inspired tile system built around glanceable information, not glass. */
+.shell.cabin-style-android-auto .screen.dashboard .widgets {
+  width: 39%;
+  gap: 12px;
+  padding: 2px 3px 6px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard[data-reversing='true'] > .widgets {
+  width: 30%;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget-slot.open {
+  min-height: 104px;
+  margin-bottom: 0;
+  border-radius: var(--android-card-radius);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget-slot[data-size='compact'].open {
+  min-height: 88px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget {
+  --widget-accent: var(--focus);
+  min-height: 0;
+  padding: 18px 22px;
+  gap: 14px;
+  border: 1px solid var(--android-surface-rim);
+  border-radius: var(--android-card-radius);
+  background-color: var(--android-surface);
+  background-image: radial-gradient(
+    125% 115% at 100% 0%,
+    color-mix(in srgb, var(--widget-accent) 12%, transparent),
+    transparent 64%
+  );
+  box-shadow: 0 7px 20px rgb(0 0 0 / 0.2);
+  color: var(--text);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget:not(.now-playing)::before {
+  top: 0;
+  right: 22px;
+  bottom: auto;
+  left: 22px;
+  width: 36px;
+  height: 4px;
+  border-radius: 0 0 99px 99px;
+  background: var(--widget-accent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--widget-accent) 32%, transparent);
+  opacity: 1;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget .kicker {
+  color: var(--text-dim);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 750;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.trip-card {
+  --widget-accent: #a8c7fa;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding-block: 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .destination {
+  max-width: 100%;
+  color: var(--text);
+  font-size: calc(28px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .place,
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .deadline {
+  color: var(--text-dim);
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .job-meta {
+  color: var(--text);
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.driver-hours {
+  --widget-accent: #f9ab72;
+  padding: 16px 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-value {
+  color: var(--text);
+  font-size: calc(27px * var(--text-scale, 1));
+  font-weight: 720;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-value.warn {
+  color: #f9ab72;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-value.alarm {
+  color: #f28b82;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-glyph {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--widget-accent) 18%, var(--android-surface));
+  color: var(--widget-accent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics {
+  --widget-accent: #80cbc4;
+  align-items: center;
+  padding: 16px 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .destination {
+  font-size: calc(27px * var(--text-scale, 1));
+  font-weight: 720;
+  line-height: 1.15;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .place {
+  color: var(--text-dim);
+  font-size: calc(19px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diagnostics-glyph {
+  width: 52px;
+  height: 52px;
+  color: var(--widget-accent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diag-extra {
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diag-extra-item {
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diag-extra-label {
+  color: var(--text-dim);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diag-extra-value {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.driver-widget {
+  --widget-accent: #a8c7fa;
+  align-items: flex-start;
+  padding: 18px 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-portrait {
+  width: 56px;
+  height: 56px;
+  border: 2px solid color-mix(in srgb, var(--focus) 60%, transparent);
+  border-radius: 18px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-name {
+  font-size: calc(19px * var(--text-scale, 1));
+  font-weight: 700;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-distance {
+  color: var(--focus);
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-totals {
+  gap: 5px 10px;
+  margin-top: 8px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-total-label {
+  color: var(--text-dim);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-total-value {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.weather {
+  --widget-accent: #80cbc4;
+  padding: 16px 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .weather .place {
+  color: var(--text-dim);
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .weather .condition {
+  font-size: calc(28px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .weather .weather-glyph {
+  width: 60px;
+  height: 60px;
+  color: var(--widget-accent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.now-playing {
+  --widget-accent: #a8c7fa;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  background-color: var(--android-surface);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-tint {
+  opacity: 0.14;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-tint img {
+  filter: blur(36px) saturate(125%);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-top {
+  gap: 14px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .art {
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.26);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .title {
+  font-size: calc(23px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .artist,
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .service {
+  color: var(--text-dim);
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-progress {
+  gap: 8px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-bar {
+  height: 4px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  color: var(--focus);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls {
+  justify-content: center;
+  gap: 14px;
+  padding: 0;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  color: var(--text);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button.side {
+  width: 42px;
+  height: 42px;
+  color: var(--text-dim);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button.side.on {
+  color: var(--focus);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls:not(.with-extras) button:nth-child(2),
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls.with-extras button:nth-child(3) {
+  width: 58px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--focus);
+  color: var(--android-surface);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact {
+  gap: 8px 12px;
+  padding: 14px 18px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .title {
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .artist {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .controls {
+  gap: 4px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .controls button {
+  width: 42px;
+  height: 42px;
+}
+
+@container widgets (max-width: 300px) or (max-height: 520px) {
+  .shell.cabin-style-android-auto .screen.dashboard .widget-slot.open {
+    min-height: 88px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .widget {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .widget .kicker {
+    font-size: calc(12px * var(--text-scale, 1));
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .trip-card .destination,
+  .shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .destination,
+  .shell.cabin-style-android-auto .screen.dashboard .weather .condition {
+    font-size: calc(21px * var(--text-scale, 1));
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .widget.driver-hours .hours-glyph,
+  .shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diagnostics-glyph,
+  .shell.cabin-style-android-auto .screen.dashboard .weather .weather-glyph {
+    width: 38px;
+    height: 38px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .art {
+    width: 58px;
+    height: 58px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing .controls {
+    gap: 2px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .driver-widget-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .shell.cabin-style-android-auto .settings-scroll {
+    padding-inline: 20px;
+  }
+
+  .shell.cabin-style-android-auto .settings-bar {
+    padding-inline: 20px;
+  }
+}
+
+/* Android Auto dashboard: a high-contrast drive console, with one visual language across the live cards. */
+.shell.cabin-style-android-auto .screen.dashboard .widgets {
+  width: 38%;
+  gap: 12px;
+  padding: 2px 3px 6px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard[data-reversing='true'] > .widgets {
+  width: 30%;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget-slot.open {
+  min-height: 112px;
+  margin-bottom: 0;
+  border-radius: 24px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget-slot[data-size='compact'].open {
+  min-height: 92px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget {
+  --widget-accent: var(--focus);
+  min-height: 0;
+  padding: 18px 22px;
+  gap: 16px;
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 24px;
+  background-color: var(--android-surface);
+  background-image:
+    radial-gradient(110% 130% at 100% 0%, color-mix(in srgb, var(--widget-accent) 15%, transparent), transparent 68%),
+    linear-gradient(145deg, color-mix(in srgb, var(--text) 3%, transparent), transparent 54%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 7%, transparent),
+    0 8px 22px rgb(0 0 0 / 0.2);
+  color: var(--text);
+  transition:
+    border-color 180ms var(--motion-ease),
+    background-color 180ms var(--motion-ease),
+    transform 180ms var(--motion-ease),
+    box-shadow 180ms var(--motion-ease);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget:not(.now-playing)::before {
+  top: 18px;
+  right: auto;
+  bottom: 18px;
+  left: 0;
+  width: 4px;
+  height: auto;
+  border-radius: 0 99px 99px 0;
+  background: var(--widget-accent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--widget-accent) 36%, transparent);
+  opacity: 0.96;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget .kicker {
+  color: var(--text-dim);
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 750;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard button.widget:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .shell.cabin-style-android-auto .screen.dashboard button.widget:not(:active):hover {
+    border-color: color-mix(in srgb, var(--widget-accent) 52%, var(--android-surface-rim));
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent),
+      0 12px 26px rgb(0 0 0 / 0.24);
+    transform: translateY(-2px);
+  }
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.trip-card {
+  --widget-accent: #8ab4f8;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  padding-block: 18px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .destination {
+  max-width: 100%;
+  color: var(--text);
+  font-size: calc(28px * var(--text-scale, 1));
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .place,
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .deadline {
+  color: var(--text-dim);
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1.25;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .deadline.late {
+  color: #f28b82;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .job-meta {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--android-surface-rim);
+  color: var(--text);
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .trip-card .job-glyph {
+  width: 22px;
+  height: 22px;
+  color: var(--widget-accent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.driver-hours {
+  --widget-accent: #f9ab72;
+  padding: 16px 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-value {
+  color: var(--text);
+  font-size: calc(26px * var(--text-scale, 1));
+  font-weight: 740;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-value.warn {
+  color: #f9ab72;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-value.alarm {
+  color: #f28b82;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-glyph {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--widget-accent) 30%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--widget-accent) 17%, var(--android-surface));
+  color: var(--widget-accent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics {
+  --widget-accent: #80cbc4;
+  align-items: center;
+  padding: 16px 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .fuel-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .destination {
+  font-size: calc(26px * var(--text-scale, 1));
+  font-weight: 740;
+  line-height: 1.12;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .place {
+  color: var(--text-dim);
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diagnostics-glyph {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  color: var(--widget-accent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diag-extra {
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diag-extra-item {
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diag-extra-label {
+  color: var(--text-dim);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diag-extra-value {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.driver-widget {
+  --widget-accent: #a8c7fa;
+  align-items: flex-start;
+  padding: 17px 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-portrait {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border: 2px solid color-mix(in srgb, var(--widget-accent) 68%, transparent);
+  border-radius: 18px;
+  background: var(--android-surface-raised);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-text {
+  gap: 2px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-name {
+  font-size: calc(19px * var(--text-scale, 1));
+  font-weight: 720;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-distance {
+  color: var(--focus);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 700;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-totals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin-top: 9px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-total-label {
+  color: var(--text-dim);
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .driver-widget-total-value {
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.weather {
+  --widget-accent: #80cbc4;
+  justify-content: space-between;
+  padding: 17px 20px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .weather .weather-text {
+  gap: 4px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .weather .place {
+  color: var(--text-dim);
+  font-size: calc(15px * var(--text-scale, 1));
+  font-weight: 650;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .weather .condition {
+  font-size: calc(27px * var(--text-scale, 1));
+  font-weight: 720;
+  letter-spacing: -0.035em;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .weather .weather-glyph {
+  width: 62px;
+  height: 62px;
+  color: var(--widget-accent);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.now-playing {
+  --widget-accent: #a8c7fa;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 20px 16px;
+  background-color: var(--android-surface);
+  background-image:
+    radial-gradient(110% 140% at 100% 0%, color-mix(in srgb, var(--focus) 18%, transparent), transparent 70%),
+    linear-gradient(145deg, color-mix(in srgb, var(--text) 3%, transparent), transparent 54%);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-tint {
+  opacity: 0.2;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-tint img {
+  filter: blur(40px) saturate(135%);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-top {
+  gap: 15px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .art {
+  width: 80px;
+  height: 80px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 20px;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.28);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .title {
+  font-size: calc(23px * var(--text-scale, 1));
+  font-weight: 740;
+  letter-spacing: -0.025em;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .artist,
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .service {
+  color: var(--text-dim);
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-progress {
+  gap: 9px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .np-bar {
+  height: 5px;
+  background: color-mix(in srgb, var(--text) 21%, transparent);
+  color: var(--focus);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls {
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--android-surface-rim);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button.side {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button.side.on {
+  color: var(--focus);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls:not(.with-extras) button:nth-child(2),
+.shell.cabin-style-android-auto .screen.dashboard .now-playing .controls.with-extras button:nth-child(3) {
+  width: 58px;
+  height: 52px;
+  border: 0;
+  background: var(--focus);
+  color: var(--android-surface);
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact {
+  gap: 0 12px;
+  padding: 14px 18px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .title {
+  font-size: calc(19px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .artist {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .controls {
+  gap: 5px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .controls button {
+  width: 42px;
+  height: 42px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .now-playing.compact .controls button:nth-child(2) {
+  width: 48px;
+  height: 46px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .widget.yt-widget {
+  min-height: 0;
+  padding: 0;
+  border-color: var(--android-surface-rim);
+  border-radius: 24px;
+  background: #000;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .yt-widget-over {
+  padding: 16px 18px;
+}
+
+.shell.cabin-style-android-auto .screen.dashboard .yt-widget-controls button.main {
+  border: 0;
+  background: var(--focus);
+  color: var(--android-surface);
+}
+
+@container widgets (max-width: 320px) or (max-height: 560px) {
+  .shell.cabin-style-android-auto .screen.dashboard .widgets {
+    gap: 9px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .widget-slot.open {
+    min-height: 92px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .widget-slot[data-size='compact'].open {
+    min-height: 78px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .widget {
+    padding: 12px 15px;
+    gap: 10px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .widget .kicker {
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .trip-card .destination,
+  .shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .destination,
+  .shell.cabin-style-android-auto .screen.dashboard .weather .condition {
+    font-size: calc(21px * var(--text-scale, 1));
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-value {
+    font-size: calc(22px * var(--text-scale, 1));
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .driver-hours .hours-glyph,
+  .shell.cabin-style-android-auto .screen.dashboard .widget.diagnostics .diagnostics-glyph,
+  .shell.cabin-style-android-auto .screen.dashboard .weather .weather-glyph {
+    width: 40px;
+    height: 40px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing:not(.compact) .art {
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing .title {
+    font-size: calc(19px * var(--text-scale, 1));
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing .controls {
+    gap: 4px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing .controls button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing .controls:not(.with-extras) button:nth-child(2),
+  .shell.cabin-style-android-auto .screen.dashboard .now-playing .controls.with-extras button:nth-child(3) {
+    width: 46px;
+    height: 42px;
+  }
+
+  .shell.cabin-style-android-auto .screen.dashboard .driver-widget-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell.cabin-style-android-auto .settings-row {
+    transition: none;
+  }
+}

@@ -49,7 +49,7 @@ import {
 } from './route'
 import { guidanceOf } from './guidance'
 import { type PinPlace, pinFeatures } from './nearbyPins'
-import { routeColors, type MapMarker, type MapStyle } from './routeLook'
+import { routeColors, type MapMarker, type MapStyle, type MapTheme } from './routeLook'
 import {
   BUILDING_LAYER,
   MAP_SOURCE,
@@ -188,6 +188,8 @@ interface LiveMap {
   painted: Appearance
   wantedStyle: MapStyle
   paintedStyle: MapStyle
+  wantedTheme: MapTheme
+  paintedTheme: MapTheme
   /** The owned garages' cities the place icons show as the player's (`null`: not applied yet). */
   garagesShown: string | null
   /** TruckersMP's other players: how many were last drawn, when, and when the part of the map shown was last
@@ -298,13 +300,13 @@ function collectSamples() {
   })
 }
 
-function create(data: MapData, appearance: Appearance, style: MapStyle): LiveMap {
+function create(data: MapData, appearance: Appearance, style: MapStyle, theme: MapTheme): LiveMap {
   const element = document.createElement('div')
   element.className = 'road-map'
   element.classList.toggle('night-navigation', style === 'nightNavigation')
   const map = new maplibregl.Map({
     container: element,
-    style: mapStyle(appearance, data, style, useCabin.getState().primaryAccent),
+    style: mapStyle(appearance, data, style, useCabin.getState().primaryAccent, theme),
     center: data.centre,
     zoom: 15,
     pitch: PITCH,
@@ -421,6 +423,8 @@ function create(data: MapData, appearance: Appearance, style: MapStyle): LiveMap
     painted: appearance,
     wantedStyle: style,
     paintedStyle: style,
+    wantedTheme: theme,
+    paintedTheme: theme,
     garagesShown: null,
     playersShown: 0,
     playersDrawn: 0,
@@ -460,7 +464,9 @@ function create(data: MapData, appearance: Appearance, style: MapStyle): LiveMap
       if (!map.hasImage(id)) {
         const appearance = created.paintedStyle === 'nightNavigation' ? 'dark' : created.painted
         const accent = useCabin.getState().primaryAccent
-        map.addImage(id, drawPlayerCluster(count, routeColors(appearance, accent).fill), { pixelRatio: 2 })
+        map.addImage(id, drawPlayerCluster(count, routeColors(appearance, accent, created.paintedTheme).fill), {
+          pixelRatio: 2,
+        })
       }
       return
     }
@@ -529,17 +535,22 @@ function syncMapSettings(target: LiveMap) {
 }
 
 /**
- * The app accent colours every route line; the route's weight and the truck's marker remain Maps settings.
- * Appearance changes repaint the map, so syncAppearance lets go of the key and this puts the accent back.
+ * CarPlay uses the app accent for routes; Android Auto uses its blue route. Route weight and the truck marker
+ * remain Maps settings. Appearance changes repaint the map, so syncAppearance lets go of the key first.
  */
 function syncMapLook(target: LiveMap) {
   const { primaryAccent, mapWeight, mapMarker, mapMarkerSize } = useCabin.getState()
-  const key = `${primaryAccent}:${mapWeight}:${mapMarker}:${mapMarkerSize}`
+  const key = `${primaryAccent}:${mapWeight}:${mapMarker}:${mapMarkerSize}:${target.paintedTheme}`
   if (target.lookShown === key) return
   try {
     const appearance = target.paintedStyle === 'nightNavigation' ? 'dark' : target.painted
-    const colors = routeColors(appearance, primaryAccent)
-    for (const { layer, property, value } of routeOverrides(appearance, primaryAccent, mapWeight)) {
+    const colors = routeColors(appearance, primaryAccent, target.paintedTheme)
+    for (const { layer, property, value } of routeOverrides(
+      appearance,
+      primaryAccent,
+      mapWeight,
+      target.paintedTheme,
+    )) {
       if (target.map.getLayer(layer)) target.map.setPaintProperty(layer, property, value)
     }
     for (const id of target.map.listImages()) {
@@ -802,12 +813,19 @@ function setInteractive(target: LiveMap, interactive: boolean) {
  * loaded" check also waits for every tile, which never settles while driving: a switch made then was lost.)
  */
 function syncAppearance(target: LiveMap) {
-  if (target.painted === target.wanted && target.paintedStyle === target.wantedStyle) return
+  if (
+    target.painted === target.wanted &&
+    target.paintedStyle === target.wantedStyle &&
+    target.paintedTheme === target.wantedTheme
+  ) {
+    return
+  }
   try {
     for (const { layer, property, value } of paintFor(
       target.wanted,
       target.wantedStyle,
       useCabin.getState().primaryAccent,
+      target.wantedTheme,
     )) {
       target.map.setPaintProperty(layer, property, value)
     }
@@ -816,9 +834,10 @@ function syncAppearance(target: LiveMap) {
     }
     target.painted = target.wanted
     target.paintedStyle = target.wantedStyle
+    target.paintedTheme = target.wantedTheme
     target.element.classList.toggle('night-navigation', target.paintedStyle === 'nightNavigation')
     target.labelsPlacedFor = null
-    // The global accent and the route weight go on over the appearance's map palette.
+    // The route colour and weight go on over the appearance's map palette.
     target.lookShown = ''
     // Names' colours follow the appearance.
     redrawPlaceIcons(target)
@@ -1066,6 +1085,7 @@ export function showLiveMap(
   data: MapData,
   appearance: Appearance,
   interactive: boolean,
+  theme: MapTheme = 'carplay',
 ): () => void {
   collectSamples()
   const style = useCabin.getState().mapStyle
@@ -1073,12 +1093,13 @@ export function showLiveMap(
     if (frame !== null) cancelAnimationFrame(frame)
     frame = null
     live?.map.remove()
-    live = create(data, appearance, style)
+    live = create(data, appearance, style, theme)
     // Development: the map, for inspecting it from the browser's console.
     if (import.meta.env.DEV) Object.assign(window, { westplayMap: live.map })
   }
   live.wanted = appearance
   live.wantedStyle = style
+  live.wantedTheme = theme
   syncAppearance(live)
   const entry = { element: host, interactive }
   hosts.push(entry)

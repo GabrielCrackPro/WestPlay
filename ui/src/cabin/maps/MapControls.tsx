@@ -4,7 +4,7 @@ import { useText } from '../state/text'
 import { followBearing, northUpLiveMap, overviewLiveMap, recentreLiveMap, useMapBrowsing, zoomLiveMap } from './liveMap'
 
 /**
- * The Maps app's buttons over the map, like CarPlay's: zoom in and out; the compass right over the zoom pair,
+ * The Maps app's buttons over the map: zoom in and out; the compass right over the zoom pair,
  * which turns the map north up; and the arrow, once the map has been moved away from the truck or turned
  * north up, which brings the chase view back. (The wheel, dragging and right-dragging do the same with the
  * mouse.)
@@ -118,8 +118,8 @@ function MapZoom() {
 }
 
 /**
- * The map's north, as Apple Maps shows it: a compass whose red mark and "N" point north, turned against the
- * map as it turns with the truck (owner 2026-10-21: the north was nowhere to be seen). Turned in place, not
+ * The map's north: a compass whose accent mark and "N" point north, turned against the map as it turns with
+ * the truck (owner 2026-10-21: the north was nowhere to be seen). Turned in place, not
  * re-rendered, every time the map turns. Tapped, the map turns north up, seen from above.
  */
 function MapCompass({ label }: { label: string }) {

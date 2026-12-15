@@ -28,6 +28,7 @@ import { useYouTubeMusic } from '../apps/youtubeMusic/youtubeMusic'
 import { useWhatsApp } from '../apps/whatsapp/whatsapp'
 import type { Hole } from '../apps/youtube/youtube'
 import './transitions.css'
+import './androidAuto.css'
 import { Wallpaper } from './Wallpaper'
 import { useSettings } from '../apps/settings/settings'
 
@@ -54,6 +55,7 @@ export function Shell({ children, overlay, voice = true }: ShellProps) {
   // a soft light or shadow sweeps across the CarPlay area as the look lands — dark to light lifts a warm band
   // across it, light to dark lets a quiet shadow pass over it — on the same curve the boot moves on.
   const reduced = useMotionReduced()
+  const cabinStyle = useCabin((state) => state.cabinStyle)
   // The sweep's tint follows the direction of the change: going to dark, a quiet shadow passes over (the
   // multiply band); going to light, a warm band lifts across (the plus-lighter band).
   const sweepClass = appearance === 'dark' ? 'light' : ''
@@ -154,7 +156,7 @@ export function Shell({ children, overlay, voice = true }: ShellProps) {
   }, [peek])
 
   return (
-    <main className={`shell appearance-${appearance}`} ref={shellRef} style={style}>
+    <main className={`shell appearance-${appearance} cabin-style-${cabinStyle}`} ref={shellRef} style={style}>
       {strip && !isInHost() && <GameStripPreview name={strip.name} />}
       <div
         ref={carplay}
@@ -176,6 +178,7 @@ export function Shell({ children, overlay, voice = true }: ShellProps) {
         <Wallpaper src={wallpaperSrc} />
         <div className="carplay-content">
           <Sidebar />
+          <div className="sidebar-reveal" aria-hidden="true" />
           {children}
           <Player />
           <Keyboard />

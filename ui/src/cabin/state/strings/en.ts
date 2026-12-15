@@ -562,6 +562,17 @@ export const ENGLISH_STRINGS: Strings = {
   },
   settings: {
     appearance: 'Appearance',
+    cabinStyle: 'Cabin Style',
+    cabinStyleFooter: 'Choose a visual shell. Apps and live data are shared; the instrument cluster is unchanged.',
+    cabinStyleCarPlay: 'CarPlay',
+    cabinStyleCarPlayDescription: 'Translucent side rail, wallpaper and a familiar app grid.',
+    cabinStyleAndroidAuto: 'Android Auto',
+    cabinStyleAndroidAutoDescription: 'Coolwalk-inspired bottom dock and Material-style surfaces.',
+    androidAutoSettings: 'Taskbar',
+    androidAutoSettingsFooter: 'Choose how the Android Auto taskbar behaves.',
+    androidDockAutoHide: 'Auto-hide taskbar',
+    androidDockAutoHideFooter:
+      'When enabled, the dock tucks behind a slim bottom reveal strip while idle. Hover along the bottom edge or focus a dock control to reveal it; touch displays keep it visible.',
     light: 'Light',
     dark: 'Dark',
     automatic: 'Automatic',

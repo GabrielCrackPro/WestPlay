@@ -573,6 +573,17 @@ export const SPANISH_STRINGS: Strings = {
   },
   settings: {
     appearance: 'Apariencia',
+    cabinStyle: 'Estilo de cabina',
+    cabinStyleFooter: 'Elige una interfaz visual. Las apps y los datos en directo se comparten; el cuadro de instrumentos no cambia.',
+    cabinStyleCarPlay: 'CarPlay',
+    cabinStyleCarPlayDescription: 'Barra lateral translúcida, fondo de pantalla y cuadrícula de apps.',
+    cabinStyleAndroidAuto: 'Android Auto',
+    cabinStyleAndroidAutoDescription: 'Barra inferior inspirada en Coolwalk y superficies de estilo Material.',
+    androidAutoSettings: 'Barra de tareas',
+    androidAutoSettingsFooter: 'Elige cómo se comporta la barra de Android Auto.',
+    androidDockAutoHide: 'Ocultar la barra automáticamente',
+    androidDockAutoHideFooter:
+      'Al activarlo, la barra se recoge tras una franja inferior mientras está inactiva. Pasa el puntero por el borde inferior o enfoca un control para mostrarla; en pantallas táctiles permanece visible.',
     light: 'Claro',
     dark: 'Oscuro',
     automatic: 'Automático',

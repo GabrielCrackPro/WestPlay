@@ -561,6 +561,17 @@ export const TURKISH_STRINGS: Strings = {
   },
   settings: {
     appearance: 'Görünüm',
+    cabinStyle: 'Kabin Stili',
+    cabinStyleFooter: 'Görsel arayüzü seçin. Uygulamalar ve canlı veriler aynıdır; gösterge paneli değişmez.',
+    cabinStyleCarPlay: 'CarPlay',
+    cabinStyleCarPlayDescription: 'Yarı saydam kenar çubuğu, duvar kâğıdı ve tanıdık uygulama ızgarası.',
+    cabinStyleAndroidAuto: 'Android Auto',
+    cabinStyleAndroidAutoDescription: 'Coolwalk esintili alt bağlantı çubuğu ve Material tarzı yüzeyler.',
+    androidAutoSettings: 'Görev çubuğu',
+    androidAutoSettingsFooter: 'Android Auto görev çubuğunun davranışını seçin.',
+    androidDockAutoHide: 'Görev çubuğunu otomatik gizle',
+    androidDockAutoHideFooter:
+      'Açıkken çubuk, boşta kaldığında alt kenardaki ince bir şeridin arkasına çekilir. Göstermek için alt kenara gelin veya bir çubuk denetimine odaklanın; dokunmatik ekranlarda görünür kalır.',
     light: 'Açık',
     dark: 'Koyu',
     automatic: 'Otomatik',

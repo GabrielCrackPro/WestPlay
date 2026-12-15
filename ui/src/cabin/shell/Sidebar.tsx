@@ -34,6 +34,7 @@ export function Sidebar() {
   const route = useCabin((state) => state.navigation.route)
   const homeTarget = useCabin((state) => homeButtonTarget(state.navigation))
   const clock = useCabin((state) => state.clock)
+  const androidDockAutoHide = useCabin((state) => state.androidDockAutoHide)
   const gameTime = useLive((state) => (state.telemetry ? cabClock(state.telemetry, state.clockShift) : null))
   const realTime = useRealTime()
   const shown = useScreenProfile().recents ?? 3
@@ -83,6 +84,7 @@ export function Sidebar() {
     // goes over the screen beside it, which the screens' own layers would otherwise cover.
     <aside
       className="sidebar glass"
+      data-auto-hide={androidDockAutoHide ? 'true' : undefined}
       style={{ viewTransitionName: 'sidebar', zIndex: menuFor === null ? undefined : 25 }}
     >
       <div className="status">

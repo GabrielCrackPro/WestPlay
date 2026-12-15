@@ -30,11 +30,14 @@ describe('the map style', () => {
     expect(groundColor('light')).not.toBe('#000000')
   })
 
-  it.each(MAP_STYLES.filter((style) => style !== 'standard'))('applies the selected %s vector palette', (style) => {
-    const standard = mapStyle('light', data)
-    const selected = mapStyle('light', data, style)
-    expect(selected.layers[0]).not.toEqual(standard.layers[0])
-  })
+  it.each(MAP_STYLES.filter((style) => style !== 'standard'))(
+    'applies the selected %s vector palette',
+    (style) => {
+      const standard = mapStyle('light', data)
+      const selected = mapStyle('light', data, style)
+      expect(selected.layers[0]).not.toEqual(standard.layers[0])
+    },
+  )
 
   it('keeps Night Navigation AMOLED-black regardless of the app appearance', () => {
     expect(groundColor('light', 'nightNavigation')).toBe('#000000')
@@ -49,6 +52,35 @@ describe('the map style', () => {
     expect(mapStylePreviewColors('dark', 'standard', 'rose').route).toBe('#ff6f9f')
     expect(routeOverrides('dark', 'gold', 'standard')).toContainEqual(
       { layer: 'route', property: 'line-color', value: '#ffc857' },
+    )
+  })
+
+  it.each([
+    ['light', '#f8f9fa', '#a8d7f0', '#ffffff', '#f9d56e', '#4285f4'],
+    ['dark', '#202124', '#17212b', '#3a3f45', '#536171', '#8ab4f8'],
+  ] as const)(
+    'uses the Android Auto %s map palette and navigation route',
+    (appearance, ground, water, localRoad, majorRoad, route) => {
+      const style = mapStyle(appearance, data, 'standard', 'blue', 'android-auto')
+      const layers = new Map(style.layers.map((layer) => [layer.id, layer]))
+      expect(layers.get('ground')?.paint).toMatchObject({ 'background-color': ground })
+      expect(layers.get('route')?.paint).toMatchObject({ 'line-color': route })
+      expect(mapStylePreviewColors(appearance, 'standard', 'blue', 'android-auto')).toMatchObject({
+        ground,
+        water,
+        localRoad,
+        majorRoad,
+        route,
+      })
+    },
+  )
+
+  it('keeps CarPlay route colours configurable and uses Android Auto blue for route overrides', () => {
+    expect(routeOverrides('dark', 'mint', 'standard')).toContainEqual(
+      { layer: 'route', property: 'line-color', value: '#5ee0a0' },
+    )
+    expect(routeOverrides('dark', 'mint', 'standard', 'android-auto')).toContainEqual(
+      { layer: 'route', property: 'line-color', value: '#8ab4f8' },
     )
   })
 
@@ -84,8 +116,12 @@ describe('the map style', () => {
   // A style MapLibre refuses draws no map at all: the tunnels' colour wrapped round the dark map's zoom curve
   // did (a zoom curve may only be an expression's outermost), and the cab showed none (owner 2026-10-22).
   it.each(['light', 'dark'] as const)('is one MapLibre takes, in %s', (appearance) => {
-    for (const style of MAP_STYLES) {
-      expect(validateStyleMin(mapStyle(appearance, data, style)).map((error) => error.message)).toEqual([])
+    for (const theme of ['carplay', 'android-auto'] as const) {
+      for (const style of MAP_STYLES) {
+        expect(validateStyleMin(mapStyle(appearance, data, style, 'blue', theme)).map((error) => error.message)).toEqual(
+          [],
+        )
+      }
     }
   })
 })

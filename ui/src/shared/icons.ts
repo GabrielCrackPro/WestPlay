@@ -6,10 +6,23 @@
  * for the music services their companies' own marks, from their official files (on their own background in the
  * light look, on WestPlay's dark card in the dark look).
  *
- * Each also has an `android` look: Android Auto's, the flat tinted tile with a white mark, which the companion's
- * Customize offers beside Light and Dark.
+ * Each also has an `android` look: Android Auto's compact, high-contrast launcher variant, preserving each app's
+ * recognizable mark and colors. Custom icon sets provide Light and Dark looks; Android Auto uses these built-ins.
  */
 export type IconLook = 'light' | 'dark' | 'android'
+
+export type CabinPresentation = 'carplay' | 'android-auto'
+export type IconPreference = 'auto' | IconLook
+
+/** The icon look for the selected cabin presentation and icon preference. */
+export function appIconLook(
+  cabin: CabinPresentation,
+  preference: IconPreference,
+  appearance: 'light' | 'dark',
+): IconLook {
+  if (cabin === 'android-auto') return 'android'
+  return preference === 'auto' ? appearance : preference
+}
 
 export type AppIconRole =
   | 'maps'

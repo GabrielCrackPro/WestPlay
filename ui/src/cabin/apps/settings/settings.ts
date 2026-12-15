@@ -5,6 +5,7 @@ import { create } from 'zustand'
 export type SettingsPage =
   | 'list'
   | 'general'
+  | 'androidAuto'
   | 'appearance'
   | 'textSize'
   | 'wallpaper'

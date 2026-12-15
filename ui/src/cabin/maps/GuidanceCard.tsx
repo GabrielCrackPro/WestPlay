@@ -98,11 +98,11 @@ function useKept<T>(value: T | null): T | null {
 }
 
 /**
- * Turn-by-turn, CarPlay's way: the next step's arrow, how far it is and what to do, and the step right
+ * Turn-by-turn: the next step's arrow, how far it is and what to do, and the step right
  * after it when it's close behind. A banner over the map, on the Dashboard and in the Maps app alike (owner
  * 2026-11-01: guidance belongs on the map, not on a card of its own). Nothing without a route.
  *
- * In motion with Apple's curves: the card springs in when a route starts and fades away when it ends; a
+ * In motion with the cabin's curves: the card springs in when a route starts and fades away when it ends; a
  * step done slides up and away as the next rises in its place; and the "then" row opens and closes.
  *
  * Nothing on the card answers the game's GPS voice: the sign for it is the screens' own, their frames glowing at

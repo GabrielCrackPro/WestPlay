@@ -146,9 +146,18 @@ export interface DriverProfile {
   settingsSnapshot?: Record<string, unknown>
 }
 
+/** The cabin's presentation shell; this never changes the instrument cluster. */
+export type CabinStyle = 'carplay' | 'android-auto'
+
+function isCabinStyle(style: unknown): style is CabinStyle {
+  return style === 'carplay' || style === 'android-auto'
+}
+
 /** Cabin settings fields that are saved per profile (excluding runtime state like power, telemetry). */
 export interface ProfileSnapshot extends Record<string, unknown> {
   appearanceMode: string
+  cabinStyle: CabinStyle
+  androidDockAutoHide: boolean
   wallpaperId: string
   accentColor: string
   textSize: number
@@ -220,6 +229,8 @@ export interface ProfileSnapshot extends Record<string, unknown> {
 export function getProfileSnapshot(state: CabinState): ProfileSnapshot {
   return {
     appearanceMode: state.appearanceMode,
+    cabinStyle: state.cabinStyle,
+    androidDockAutoHide: state.androidDockAutoHide,
     wallpaperId: state.wallpaperId,
     accentColor: state.accentColor,
     textSize: state.textSize,
@@ -292,6 +303,8 @@ export function getProfileSnapshot(state: CabinState): ProfileSnapshot {
 export function applyProfileSnapshot(snapshot: Record<string, unknown>): Partial<CabinState> {
   const result: Partial<CabinState> = {}
   if (typeof snapshot.appearanceMode === 'string') result.appearanceMode = snapshot.appearanceMode as any
+  if (isCabinStyle(snapshot.cabinStyle)) result.cabinStyle = snapshot.cabinStyle
+  result.androidDockAutoHide = snapshot.androidDockAutoHide !== false
   if (typeof snapshot.wallpaperId === 'string') result.wallpaperId = snapshot.wallpaperId
   if (typeof snapshot.accentColor === 'string') result.accentColor = snapshot.accentColor
   if (typeof snapshot.textSize === 'number') result.textSize = snapshot.textSize
@@ -532,6 +545,9 @@ export const MAP_RECENTRES: readonly MapRecentre[] = [5, 15, 30, 0]
 interface CabinState {
   navigation: NavigationState
   appearanceMode: AppearanceMode
+  cabinStyle: CabinStyle
+  /** Whether the Android Auto dock tucks away until hovered or focused (Settings › Android Auto). */
+  androidDockAutoHide: boolean
   wallpaperId: string
   /** The Dashboard's widgets shown (Settings, Dashboard). */
   dashboardWidgets: Record<DashboardWidget, boolean>
@@ -681,6 +697,8 @@ interface CabinState {
   resumeCabin: boolean
   navigate(action: NavigationAction): void
   setAppearanceMode(mode: AppearanceMode): void
+  setCabinStyle(style: CabinStyle): void
+  setAndroidDockAutoHide(on: boolean): void
   setWallpaper(id: string): void
   setDashboardWidget(widget: DashboardWidget, shown: boolean): void
   setDashboardWidgetSize(widget: DashboardWidget, size: DashboardWidgetSize): void
@@ -812,6 +830,8 @@ type Persisted = Pick<
   CabinState,
   | 'navigation'
   | 'appearanceMode'
+  | 'cabinStyle'
+  | 'androidDockAutoHide'
   | 'wallpaperId'
   | 'dashboardWidgets'
   | 'dashboardWidgetSizes'
@@ -979,6 +999,8 @@ export const useCabin = create<CabinState>()(
     (set) => ({
       navigation: INITIAL_NAVIGATION,
       appearanceMode: 'auto',
+      cabinStyle: 'carplay',
+      androidDockAutoHide: true,
       wallpaperId: DEFAULT_WALLPAPER_ID,
       dashboardWidgets: { ...STARTER_WIDGETS },
       dashboardWidgetSizes: { ...STANDARD_WIDGET_SIZES },
@@ -1058,6 +1080,8 @@ export const useCabin = create<CabinState>()(
       power: INITIAL_POWER,
       navigate: (action) => set((state) => ({ navigation: navigate(state.navigation, action) })),
       setAppearanceMode: (appearanceMode) => set({ appearanceMode }),
+      setCabinStyle: (cabinStyle) => set({ cabinStyle }),
+      setAndroidDockAutoHide: (androidDockAutoHide) => set({ androidDockAutoHide }),
       setWallpaper: (id) => {
         set({ wallpaperId: id })
         // Kept with WestPlay's settings, where the companion's Customize sees it.
@@ -1387,7 +1411,9 @@ export const useCabin = create<CabinState>()(
       // instrument cluster's switch and cards, on by default. 9: the cluster's accent, its dial's tacho and maker's
       // mark, and the engine card's three readings (2026-11-11), all of which a saved dash takes the new defaults for.
       // 10: the cluster's layout, its cards either side of the dial (the same day), the dash's own when none was saved.
-      version: 10,
+      // 11: the cabin's presentation style, defaulting to CarPlay for earlier saves. 12: Android Auto's dock hides by
+      // default for earlier saves.
+      version: 12,
       migrate: (stored, version) => {
         const kept = (stored ?? {}) as Partial<Persisted>
         let next = kept
@@ -1415,6 +1441,8 @@ export const useCabin = create<CabinState>()(
         // fresh session is kept, so every launch opens on the Dashboard.
         navigation: state.resumeCabin ? state.navigation : INITIAL_NAVIGATION,
         appearanceMode: state.appearanceMode,
+        cabinStyle: state.cabinStyle,
+        androidDockAutoHide: state.androidDockAutoHide,
         wallpaperId: state.wallpaperId,
         dashboardWidgets: state.dashboardWidgets,
         dashboardWidgetSizes: state.dashboardWidgetSizes,
@@ -1503,6 +1531,8 @@ function sanitize(stored: Partial<Persisted> | undefined): Partial<Persisted> {
   if (stored.appearanceMode === 'auto' || stored.appearanceMode === 'dark' || stored.appearanceMode === 'light') {
     result.appearanceMode = stored.appearanceMode
   }
+  if (isCabinStyle(stored.cabinStyle)) result.cabinStyle = stored.cabinStyle
+  if (typeof stored.androidDockAutoHide === 'boolean') result.androidDockAutoHide = stored.androidDockAutoHide
   // Any id: one of the player's wallpapers is only known once the host lists them (one gone shows the default).
   if (typeof stored.wallpaperId === 'string') result.wallpaperId = stored.wallpaperId
   if (typeof stored.drivingFocus === 'boolean') result.drivingFocus = stored.drivingFocus

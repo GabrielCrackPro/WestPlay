@@ -13,7 +13,14 @@ import { type AppIconRole, appIcon, type IconLook } from '../../../shared/icons'
 import { pickVariant, prepareWallpaper } from '../../wallpapers'
 import type { Appearance } from '../../state/appearance'
 import { useLook, useScreenProfile } from '../../state/hooks'
-import { type GpsDuckLead, type MapDetail, type ThemePresetId, useCabin, useLive } from '../../state/store'
+import {
+  type CabinStyle,
+  type GpsDuckLead,
+  type MapDetail,
+  type ThemePresetId,
+  useCabin,
+  useLive,
+} from '../../state/store'
 import { THEME_PRESET_DEFINITIONS, THEME_PRESETS } from '../../state/store'
 import { PINNED_LIMIT } from '../../state/apps'
 import { useLanguage, useText } from '../../state/text'
@@ -37,6 +44,7 @@ import {
 import { type SettingsEntry, searchSettings, settingsEntries } from './search'
 import { type SettingsPage, useSettings } from './settings'
 import './settings.css'
+import './cabinStyle.css'
 import '../../cluster/telltales.css'
 import { EQUALIZER_BANDS, isInHost, postToHost } from '../../../shared/host'
 import { ClusterPage } from './clusterPage'
@@ -87,6 +95,8 @@ function PageContent({ page }: { page: SettingsPage }) {
       return <ListPage />
     case 'general':
       return <GeneralPage />
+    case 'androidAuto':
+      return <AndroidAutoPage />
     case 'appearance':
       return <AppearancePage />
     case 'wallpaper':
@@ -134,6 +144,27 @@ function PageContent({ page }: { page: SettingsPage }) {
 
 /** The Settings search field's id (one on screen: the keyboard types into it). */
 const SEARCH_FIELD = 'settings-search'
+
+/** Android Auto's taskbar behavior, kept out of the list unless that cabin style is active. */
+function AndroidAutoPage() {
+  const text = useText()
+  const cabinStyle = useCabin((state) => state.cabinStyle)
+  const autoHide = useCabin((state) => state.androidDockAutoHide)
+  const setAutoHide = useCabin((state) => state.setAndroidDockAutoHide)
+  const back = useSettings((state) => state.back)
+
+  useEffect(() => {
+    if (cabinStyle !== 'android-auto') back()
+  }, [cabinStyle, back])
+
+  return (
+    <Page title={text.settings.cabinStyleAndroidAuto}>
+      <Group footer={text.settings.androidDockAutoHideFooter}>
+        <SwitchRow label={text.settings.androidDockAutoHide} on={autoHide} onToggle={setAutoHide} />
+      </Group>
+    </Page>
+  )
+}
 
 /**
  * General: the app's version, and the controls to reset or back up the player's choices.
@@ -230,7 +261,9 @@ function ListPage() {
   const text = useText()
   const open = useSettings((state) => state.open)
   const [query, setQuery] = useState('')
-  const entries = useMemo(() => settingsEntries(text), [text])
+  const cabinStyle = useCabin((state) => state.cabinStyle)
+  const androidDockAutoHide = useCabin((state) => state.androidDockAutoHide)
+  const entries = useMemo(() => settingsEntries(text, cabinStyle === 'android-auto'), [text, cabinStyle])
   const results = useMemo(() => searchSettings(entries, query), [entries, query])
   // A result opens its page, the keyboard going away with the results.
   const openResult = (page: SettingsPage) => {
@@ -325,6 +358,18 @@ function ListPage() {
               onOpen={() => open('icons')}
             />
           </Group>
+          {cabinStyle === 'android-auto' && (
+            <Group header={text.settings.cabinStyleAndroidAuto}>
+              <NavRow
+                tile="var(--apple-blue)"
+                icon={<DashboardGlyph />}
+                label={text.settings.androidAutoSettings}
+                detail={text.settings.androidAutoSettingsFooter}
+                value={androidDockAutoHide ? text.diagnostics.on : text.diagnostics.off}
+                onOpen={() => open('androidAuto')}
+              />
+            </Group>
+          )}
           <Group header={text.settings.cabSection}>
             <NavRow
               tile="var(--apple-indigo)"
@@ -434,6 +479,8 @@ function AppearancePage() {
   const text = useText()
   const mode = useCabin((state) => state.appearanceMode)
   const setMode = useCabin((state) => state.setAppearanceMode)
+  const cabinStyle = useCabin((state) => state.cabinStyle)
+  const setCabinStyle = useCabin((state) => state.setCabinStyle)
   const wanted = useWantedAppearance()
   const primaryAccent = useCabin((state) => state.primaryAccent)
   const setPrimaryAccent = useCabin((state) => state.setPrimaryAccent)
@@ -453,6 +500,64 @@ function AppearancePage() {
   const open = useSettings((state) => state.open)
   return (
     <Page title={text.settings.appearance}>
+      <Group header={text.settings.cabinStyle} footer={text.settings.cabinStyleFooter}>
+        <div className="cabin-style-options" role="group" aria-label={text.settings.cabinStyle}>
+          {(['carplay', 'android-auto'] as const).map((style: CabinStyle) => {
+            const selected = cabinStyle === style
+            const androidAuto = style === 'android-auto'
+            return (
+              <button
+                key={style}
+                type="button"
+                className={selected ? 'cabin-style-option selected' : 'cabin-style-option'}
+                aria-pressed={selected}
+                onClick={() => setCabinStyle(style)}
+              >
+                <span className={`cabin-style-preview ${androidAuto ? 'android-auto' : 'carplay'}`} aria-hidden="true">
+                  {androidAuto ? (
+                    <>
+                      <span className="cabin-preview-map" />
+                      <span className="cabin-preview-card primary" />
+                      <span className="cabin-preview-card secondary" />
+                      <span className="cabin-preview-taskbar">
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="cabin-preview-wallpaper" />
+                      <span className="cabin-preview-sidebar">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span className="cabin-preview-icon first" />
+                      <span className="cabin-preview-icon second" />
+                      <span className="cabin-preview-icon third" />
+                    </>
+                  )}
+                </span>
+                <span className="cabin-style-option-copy">
+                  <span className="cabin-style-option-name">
+                    {androidAuto ? text.settings.cabinStyleAndroidAuto : text.settings.cabinStyleCarPlay}
+                  </span>
+                  <span className="cabin-style-option-description">
+                    {androidAuto
+                      ? text.settings.cabinStyleAndroidAutoDescription
+                      : text.settings.cabinStyleCarPlayDescription}
+                  </span>
+                </span>
+                <span className="cabin-style-option-check" aria-hidden="true">
+                  {selected && <CheckGlyph />}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </Group>
       <Group footer={text.settings.automaticFooter}>
         <div className="appearance-choices">
           {(['light', 'dark'] as const).map((appearance) => (

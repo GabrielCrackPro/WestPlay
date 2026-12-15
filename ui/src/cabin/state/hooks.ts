@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { create } from 'zustand'
 import { fileUrl } from '../../shared/customize'
-import { type AppIconRole, appIcon } from '../../shared/icons'
+import { type AppIconRole, appIcon, appIconLook } from '../../shared/icons'
 import { findWallpaper, pickVariant } from '../wallpapers'
 import { type Appearance, resolveAppearance } from './appearance'
 import { animateAppearance } from './launch'
@@ -58,14 +58,14 @@ export function useLookChanges(): void {
 }
 
 /**
- * An app's icon, in the look the icon style asks for (`auto`: the screen's own): the chosen icon set's, or
- * WestPlay's own where the set has none for that look. Android Auto's look is always WestPlay's own: an icon
- * set has a light and a dark file, not its flat tiles.
+ * An app's icon in the selected cabin look: CarPlay follows the icon preference and chosen icon set, while Android
+ * Auto uses WestPlay's own app-specific variants (custom icon sets only provide Light and Dark).
  */
 export function useAppIcon(role: AppIconRole): string {
   const { appearance } = useLook()
+  const cabinStyle = useCabin((state) => state.cabinStyle)
   return useLooks((state) => {
-    const look = state.iconStyle === 'auto' ? appearance : state.iconStyle
+    const look = appIconLook(cabinStyle, state.iconStyle, appearance)
     const icon = state.custom.iconSets.find((set) => set.name === state.iconSet)?.icons[role]
     const path = look === 'android' ? undefined : icon?.[look]
     return path ? fileUrl(state.base, path) : appIcon(role, look)

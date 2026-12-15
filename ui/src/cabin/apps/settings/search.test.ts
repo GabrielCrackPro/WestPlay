@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { searchSettings, type SettingsEntry } from './search'
+import { ENGLISH_STRINGS } from '../../state/strings/en'
+import { searchSettings, settingsEntries, type SettingsEntry } from './search'
 
 const entries: SettingsEntry[] = [
   { label: 'Dim at Night', page: 'mapDisplay', section: 'Maps' },
@@ -30,5 +31,21 @@ describe('settings search', () => {
 
   it('doesn’t repeat a row', () => {
     expect(searchSettings([...entries, entries[0]], 'dim')).toHaveLength(1)
+  })
+
+  it('only exposes Android Auto settings while that cabin style is active', () => {
+    expect(settingsEntries(ENGLISH_STRINGS).some((entry) => entry.page === 'androidAuto')).toBe(false)
+
+    const androidEntries = settingsEntries(ENGLISH_STRINGS, true)
+    expect(androidEntries).toContainEqual({
+      label: ENGLISH_STRINGS.settings.androidAutoSettings,
+      page: 'androidAuto',
+      section: ENGLISH_STRINGS.settings.cabinStyleAndroidAuto,
+    })
+    expect(searchSettings(androidEntries, ENGLISH_STRINGS.settings.androidDockAutoHide)).toContainEqual({
+      label: ENGLISH_STRINGS.settings.androidDockAutoHide,
+      page: 'androidAuto',
+      section: ENGLISH_STRINGS.settings.cabinStyleAndroidAuto,
+    })
   })
 })

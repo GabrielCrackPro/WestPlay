@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SearchGlyph } from '../keyboard/glyphs'
 import { useKeyboard } from '../keyboard/store'
 import { TextField } from '../keyboard/TextField'
-import { useLive } from '../state/store'
+import { useCabin, useLive } from '../state/store'
 import { useText } from '../state/text'
 import { Destinations } from './Destinations'
 import { guidanceOf } from './guidance'
@@ -21,14 +21,16 @@ const CLOSING_MS = 280
 const FIELD = 'map-search'
 
 /**
- * Maps' search, always at hand: a button over the map's top left, where CarPlay keeps it, or its top right
- * while a route is guided (the turn-by-turn banner has the left), since a route can still take more stops
+ * Maps' search, always at hand: an icon button in CarPlay and a labeled pill in Android Auto, at the map's
+ * top left or top right while a route is guided (the turn-by-turn banner has the left), since a route can still
+ * take more stops
  * (the game's waypoints, put in order by the game). It opens Destinations (Destinations.tsx) under the search
  * field, selected, the keyboard up: the panel grows out of the button, and shrinks back into it when it closes.
  * A change the game takes closes it, with a word over the map.
  */
 export function MapSearch() {
   const text = useText()
+  const androidAuto = useCabin((state) => state.cabinStyle === 'android-auto')
   const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed')
   // Grows from where its button is: the map's top left, or top right beside the turn-by-turn banner. Open, it
   // stays on that side: Go hands the route to the game, whose route comes, goes and comes back as it takes it
@@ -47,7 +49,12 @@ export function MapSearch() {
       setQuery('')
     }
   }
-  useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current) }, [])
+  useEffect(
+    () => () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+    },
+    [],
+  )
   const [confirmation, setConfirmation] = useState<{ text: string; id: number } | null>(null)
   const typing = useKeyboard((state) => state.field?.id === FIELD)
   const guided = useLive(({ route, routeNext, telemetry }) => {
@@ -118,7 +125,9 @@ export function MapSearch() {
   return (
     <>
       {phase !== 'closed' ? (
-        <div className={`map-search glass${side}${typing ? ' typing' : ''}${phase === 'closing' ? ' closing' : ''}`}>
+        <div
+          className={`map-search glass${side}${typing ? ' typing' : ''}${phase === 'closing' ? ' closing' : ''}`}
+        >
           <div className="map-search-top">
             <TextField
               id={FIELD}
@@ -150,7 +159,7 @@ export function MapSearch() {
       ) : (
         <button
           type="button"
-          className={guided ? 'map-search-button glass guided' : 'map-search-button glass'}
+          className={`map-search-button glass${guided ? ' guided' : ''}${androidAuto ? ' android-auto' : ''}`}
           aria-label={text.search}
           onClick={() => {
             setOpenedRight(guided)
@@ -160,6 +169,7 @@ export function MapSearch() {
           }}
         >
           <SearchGlyph />
+          {androidAuto && <span>{text.search}</span>}
         </button>
       )}
       {confirmation && (

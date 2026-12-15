@@ -14,6 +14,7 @@ export function RoadMap({ data, interactive }: { data: MapData; interactive: boo
   const host = useRef<HTMLDivElement>(null)
   const { appearance } = useLook()
   const style = useCabin((state) => state.mapStyle)
+  const theme = useCabin((state) => state.cabinStyle)
   // The appearance as of now, for when the map is shown (outside render).
   const appearanceRef = useRef(appearance)
   useLayoutEffect(() => {
@@ -22,8 +23,8 @@ export function RoadMap({ data, interactive }: { data: MapData; interactive: boo
 
   useEffect(() => {
     if (!host.current) return
-    return showLiveMap(host.current, data, appearanceRef.current, interactive)
-  }, [data, interactive])
+    return showLiveMap(host.current, data, appearanceRef.current, interactive, theme)
+  }, [data, interactive, theme])
 
   // Light and dark: restyled in place, fading like the rest of the UI.
   useEffect(() => setLiveMapAppearance(appearance), [appearance])

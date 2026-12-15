@@ -11,6 +11,7 @@ import {
   type MapPinStyle,
   type MapRouteWeight,
   type MapStyle,
+  type MapTheme,
 } from '../../maps/routeLook'
 import { mapStylePreviewColors } from '../../maps/style'
 import { accentOf, type AccentId } from '../../../shared/accent'
@@ -52,12 +53,14 @@ function MapStylePreview({
   style,
   appearance,
   accent,
+  theme,
 }: {
   style: MapStyle
   appearance: 'light' | 'dark'
   accent: AccentId
+  theme: MapTheme
 }) {
-  const colors = mapStylePreviewColors(appearance, style, accent)
+  const colors = mapStylePreviewColors(appearance, style, accent, theme)
   return (
     <svg className="map-style-preview" viewBox="0 0 124 66" aria-hidden="true">
       <rect width="124" height="66" rx="12" fill={colors.ground} />
@@ -188,6 +191,7 @@ export function MapDisplayPage() {
   const style = useCabin((state) => state.mapStyle)
   const setStyle = useCabin((state) => state.setMapStyle)
   const accent = useCabin((state) => state.primaryAccent)
+  const theme = useCabin((state) => state.cabinStyle)
   const night = useCabin((state) => state.mapNight)
   const setNight = useCabin((state) => state.setMapNight)
   const nightStart = useCabin((state) => state.mapNightStart)
@@ -227,7 +231,7 @@ export function MapDisplayPage() {
             className="settings-row map-style-option"
             onClick={() => setStyle(each)}
           >
-            <MapStylePreview style={each} appearance={appearance} accent={accent} />
+            <MapStylePreview style={each} appearance={appearance} accent={accent} theme={theme} />
             <span className="settings-copy">
               <span className="settings-label">{styles[each]}</span>
               <span className="settings-detail">{styleDescriptions[each]}</span>

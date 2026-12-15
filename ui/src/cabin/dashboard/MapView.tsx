@@ -26,8 +26,8 @@ import { cabClock } from '../../shared/host'
  * The map tile (Dashboard and the Maps app): the live map following the truck (with the game's GPS route),
  * the trip's arrival, time and distance left while there's a route, the road's speed limit and the live
  * speed; in the Maps app, turn-by-turn over the map (the Dashboard has its own widget for it). Without map
- * data it shows a drawn stand-in map (dark or daytime, following the appearance) tilted like CarPlay's
- * driving view. `interactive` (the Maps app): the player can move the map, with its buttons; on the
+ * data it shows a drawn stand-in map (dark or daytime, following the appearance) tilted for the driving
+ * view. `interactive` (the Maps app): the player can move the map, with its buttons; on the
  * Dashboard, it only zooms (its buttons fading while unused).
  * On a map WestPlay doesn't allow (by HVT), it says so instead, in the game's language.
  */
